@@ -4,6 +4,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
 import { ProjectionChartComponent } from '../../../dashboard/components/projection-chart/projection-chart.component';
 import { ComparacaoProjecao, ProjecaoService } from '../../../projecao/services/projecao.service';
+import { ToastService } from '../../../../shared/toast/toast.service';
 import {
   formatCurrency,
   formatMonthLabel,
@@ -40,7 +41,8 @@ export class SimuladorPageComponent implements OnInit {
 
   constructor(
     private readonly fb: FormBuilder,
-    private readonly projecaoService: ProjecaoService
+    private readonly projecaoService: ProjecaoService,
+    private readonly toast: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -134,12 +136,38 @@ export class SimuladorPageComponent implements OnInit {
         next: (data) => {
           this.comparacao.set(data);
           this.loading.set(false);
+          this.notifyVerdict(data);
         },
         error: (error: HttpErrorResponse) => {
           this.loading.set(false);
-          this.errorMessage.set(this.resolveError(error, 'Não foi possível simular a compra.'));
+          const message = this.resolveError(error, 'Não foi possível simular a compra.');
+          this.errorMessage.set(message);
+          this.toast.danger('Falha na simulação', message);
         }
       });
+  }
+
+  private notifyVerdict(data: ComparacaoProjecao): void {
+    if (data.compraAfetaSaldoMinimo || data.compraPrecisariaUsarReserva) {
+      this.toast.danger(
+        'Essa compra aperta demais',
+        `Menor saldo projetado: ${formatCurrency(data.projecaoComSimulacao.menorSaldo)}.`
+      );
+      return;
+    }
+
+    if (data.projecaoComSimulacao.menorSaldo < data.projecaoAtual.saldoMinimoDesejado * 1.1) {
+      this.toast.warning(
+        'Dá pra fazer, mas com atenção',
+        `Menor saldo do ano: ${formatCurrency(data.projecaoComSimulacao.menorSaldo)}.`
+      );
+      return;
+    }
+
+    this.toast.success(
+      'Compra tranquila',
+      'Mesmo com a compra, a reserva se mantém ao longo do ano.'
+    );
   }
 
   private dataCompraFromOffset(offset: number): string {

@@ -10,6 +10,17 @@
       </span>
     </a>
 
+    @if (perfil(); as data) {
+      <div class="balance-pill">
+        <p class="balance-pill__label">Saldo disponível</p>
+        <p class="balance-pill__value">{{ formatCurrency(data.saldoDisponivel) }}</p>
+        <div class="balance-pill__row">
+          <span>Reserva</span>
+          <strong>{{ formatCurrency(data.reserva.valorAtual) }}</strong>
+        </div>
+      </div>
+    }
+
     <nav class="nav">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
         <i class="bi bi-grid-1x2" aria-hidden="true"></i>
@@ -38,6 +49,14 @@
       </a>
     </nav>
 
+    <div class="sidebar-tip">
+      <p class="sidebar-tip__title">Planeje com antecedência</p>
+      <p class="sidebar-tip__text">
+        Use o simulador antes de assumir uma nova parcela e veja o impacto nos próximos 12 meses.
+      </p>
+      <a routerLink="/simulador" class="sidebar-tip__link">Abrir simulador</a>
+    </div>
+
     <button type="button" class="logout" (click)="logout()">
       <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
       <span>Sair</span>
@@ -47,4 +66,6 @@
   <main class="content">
     <router-outlet />
   </main>
+
+  <app-toast-host />
 </div>

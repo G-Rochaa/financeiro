@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Despesa, DespesaRecorrente, Parcelamento } from '../../models/despesa.model';
 import { DespesaService } from '../../services/despesa.service';
 import { formatCurrency, formatMonthLabel } from '../../../../shared/utils/format';
+import { ToastService } from '../../../../shared/toast/toast.service';
 
 type FormKind = 'fixo' | 'variavel' | 'parcela' | null;
 
@@ -41,7 +42,8 @@ export class DespesasPageComponent implements OnInit {
 
   constructor(
     private readonly fb: FormBuilder,
-    private readonly despesaService: DespesaService
+    private readonly despesaService: DespesaService,
+    private readonly toast: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -138,36 +140,57 @@ export class DespesasPageComponent implements OnInit {
         this.saving.set(false);
         this.formKind.set(null);
         this.resetForm();
+        this.toast.success('Despesa salva', 'A projeção já considera esse gasto.');
         this.carregar();
       },
       error: (error: HttpErrorResponse) => {
         this.saving.set(false);
-        this.errorMessage.set(this.resolveError(error, 'Não foi possível salvar a despesa.'));
+        const message = this.resolveError(error, 'Não foi possível salvar a despesa.');
+        this.errorMessage.set(message);
+        this.toast.danger('Erro ao salvar', message);
       }
     });
   }
 
   removerFixo(id: string): void {
     this.despesaService.desativarRecorrente(id).subscribe({
-      next: () => this.carregar(),
-      error: (error: HttpErrorResponse) =>
-        this.errorMessage.set(this.resolveError(error, 'Não foi possível remover.'))
+      next: () => {
+        this.toast.info('Gasto fixo removido');
+        this.carregar();
+      },
+      error: (error: HttpErrorResponse) => {
+        const message = this.resolveError(error, 'Não foi possível remover.');
+        this.errorMessage.set(message);
+        this.toast.danger('Erro ao remover', message);
+      }
     });
   }
 
   removerVariavel(id: string): void {
     this.despesaService.cancelar(id).subscribe({
-      next: () => this.carregar(),
-      error: (error: HttpErrorResponse) =>
-        this.errorMessage.set(this.resolveError(error, 'Não foi possível remover.'))
+      next: () => {
+        this.toast.info('Despesa removida');
+        this.carregar();
+      },
+      error: (error: HttpErrorResponse) => {
+        const message = this.resolveError(error, 'Não foi possível remover.');
+        this.errorMessage.set(message);
+        this.toast.danger('Erro ao remover', message);
+      }
     });
   }
 
   removerParcelamento(id: string): void {
     this.despesaService.cancelarParcelasFuturas(id).subscribe({
-      next: () => this.carregar(),
-      error: (error: HttpErrorResponse) =>
-        this.errorMessage.set(this.resolveError(error, 'Não foi possível remover.'))
+      next: () => {
+        this.toast.info('Parcelas futuras canceladas');
+        this.carregar();
+      },
+      error: (error: HttpErrorResponse) => {
+        const message = this.resolveError(error, 'Não foi possível remover.');
+        this.errorMessage.set(message);
+        this.toast.danger('Erro ao remover', message);
+      }
     });
   }
 

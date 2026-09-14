@@ -13,6 +13,11 @@
   gap: 1rem;
 }
 
+.page-header .btn-cta {
+  flex-shrink: 0;
+  align-self: flex-end;
+}
+
 .eyebrow {
   margin: 0 0 0.35rem;
   color: var(--primary);
@@ -53,10 +58,12 @@
 
 .btn-primary,
 .btn-outline,
+.btn-cta,
 .state button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   border-radius: 0.85rem;
   padding: 0.75rem 1rem;
   font-weight: 600;
@@ -64,10 +71,30 @@
   cursor: pointer;
 }
 
-.btn-primary {
+.btn-primary,
+.btn-cta {
   border: 0;
   background: var(--primary);
   color: var(--primary-foreground);
+}
+
+.btn-cta {
+  padding: 0.85rem 1.15rem;
+  border-radius: 0.95rem;
+  font-size: 0.95rem;
+  box-shadow: 0 10px 22px rgba(31, 138, 106, 0.22);
+  transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.btn-cta i {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.btn-cta:hover {
+  background: var(--primary-hover);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px rgba(31, 138, 106, 0.28);
 }
 
 .btn-outline,

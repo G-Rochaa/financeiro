@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Receita, ReceitaRecorrente } from '../../models/receita.model';
 import { ReceitaService } from '../../services/receita.service';
 import { formatCurrency, formatMonthLabel } from '../../../../shared/utils/format';
+import { ToastService } from '../../../../shared/toast/toast.service';
 
 type Frequencia = 'mensal' | 'unica';
 
@@ -38,7 +39,8 @@ export class ReceitasPageComponent implements OnInit {
 
   constructor(
     private readonly fb: FormBuilder,
-    private readonly receitaService: ReceitaService
+    private readonly receitaService: ReceitaService,
+    private readonly toast: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -125,28 +127,43 @@ export class ReceitasPageComponent implements OnInit {
           dataInicio: this.hoje(),
           dataPrevista: this.hoje()
         });
+        this.toast.success('Receita salva', 'A projeção já considera essa entrada.');
         this.carregar();
       },
       error: (error: HttpErrorResponse) => {
         this.saving.set(false);
-        this.errorMessage.set(this.resolveError(error, 'Não foi possível salvar a receita.'));
+        const message = this.resolveError(error, 'Não foi possível salvar a receita.');
+        this.errorMessage.set(message);
+        this.toast.danger('Erro ao salvar', message);
       }
     });
   }
 
   removerUnica(id: string): void {
     this.receitaService.cancelar(id).subscribe({
-      next: () => this.carregar(),
-      error: (error: HttpErrorResponse) =>
-        this.errorMessage.set(this.resolveError(error, 'Não foi possível remover a receita.'))
+      next: () => {
+        this.toast.info('Receita removida');
+        this.carregar();
+      },
+      error: (error: HttpErrorResponse) => {
+        const message = this.resolveError(error, 'Não foi possível remover a receita.');
+        this.errorMessage.set(message);
+        this.toast.danger('Erro ao remover', message);
+      }
     });
   }
 
   removerRecorrente(id: string): void {
     this.receitaService.desativarRecorrente(id).subscribe({
-      next: () => this.carregar(),
-      error: (error: HttpErrorResponse) =>
-        this.errorMessage.set(this.resolveError(error, 'Não foi possível remover a receita.'))
+      next: () => {
+        this.toast.info('Receita recorrente desativada');
+        this.carregar();
+      },
+      error: (error: HttpErrorResponse) => {
+        const message = this.resolveError(error, 'Não foi possível remover a receita.');
+        this.errorMessage.set(message);
+        this.toast.danger('Erro ao remover', message);
+      }
     });
   }
 

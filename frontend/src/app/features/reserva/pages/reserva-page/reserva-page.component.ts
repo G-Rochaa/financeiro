@@ -7,6 +7,7 @@ import { ReservaService } from '../../services/reserva.service';
 import { ProjecaoService } from '../../../projecao/services/projecao.service';
 import { Projecao } from '../../../dashboard/models/dashboard.model';
 import { formatCurrency, formatMonthLabel } from '../../../../shared/utils/format';
+import { ToastService } from '../../../../shared/toast/toast.service';
 
 @Component({
   selector: 'app-reserva-page',
@@ -43,7 +44,8 @@ export class ReservaPageComponent implements OnInit {
   constructor(
     private readonly fb: FormBuilder,
     private readonly reservaService: ReservaService,
-    private readonly projecaoService: ProjecaoService
+    private readonly projecaoService: ProjecaoService,
+    private readonly toast: ToastService
   ) {}
 
   ngOnInit(): void {
@@ -123,11 +125,14 @@ export class ReservaPageComponent implements OnInit {
       .subscribe({
         next: () => {
           this.saving.set(false);
+          this.toast.success('Ajustes salvos', 'Saldo, mínimo e meta atualizados.');
           this.carregar();
         },
         error: (error: HttpErrorResponse) => {
           this.saving.set(false);
-          this.errorMessage.set(this.resolveError(error, 'Não foi possível salvar os ajustes.'));
+          const message = this.resolveError(error, 'Não foi possível salvar os ajustes.');
+          this.errorMessage.set(message);
+          this.toast.danger('Erro ao salvar', message);
         }
       });
   }
@@ -158,11 +163,17 @@ export class ReservaPageComponent implements OnInit {
             data: this.hoje(),
             descricao: ''
           });
+          this.toast.success(
+            value.tipo === 'Aporte' ? 'Aporte registrado' : 'Retirada registrada',
+            'A reserva atual foi atualizada.'
+          );
           this.carregar();
         },
         error: (error: HttpErrorResponse) => {
           this.savingMov.set(false);
-          this.errorMessage.set(this.resolveError(error, 'Não foi possível registrar a movimentação.'));
+          const message = this.resolveError(error, 'Não foi possível registrar a movimentação.');
+          this.errorMessage.set(message);
+          this.toast.danger('Erro ao registrar', message);
         }
       });
   }

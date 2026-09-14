@@ -1,0 +1,16 @@
+<div class="toast-host" aria-live="polite" aria-relevant="additions">
+  @for (message of toast.messages(); track message.id) {
+    <article class="toast" [class]="'toast--' + message.tone" role="status">
+      <i class="bi" [class]="iconClass(message.tone)" aria-hidden="true"></i>
+      <div class="toast__body">
+        <p class="toast__title">{{ message.title }}</p>
+        @if (message.detail) {
+          <p class="toast__detail">{{ message.detail }}</p>
+        }
+      </div>
+      <button type="button" class="toast__close" (click)="toast.dismiss(message.id)" aria-label="Fechar">
+        <i class="bi bi-x" aria-hidden="true"></i>
+      </button>
+    </article>
+  }
+</div>
