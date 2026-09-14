@@ -1,20 +1,47 @@
 <div class="layout">
   <aside class="sidebar">
-    <div class="brand">
-      <span class="brand__name">Horizonte</span>
-      <span class="brand__tag">Previsibilidade</span>
-    </div>
+    <a routerLink="/" class="brand">
+      <span class="brand__mark" aria-hidden="true">
+        <i class="bi bi-graph-up-arrow"></i>
+      </span>
+      <span class="brand__text">
+        <span class="brand__name">Horizonte</span>
+        <span class="brand__tag">Previsibilidade</span>
+      </span>
+    </a>
 
     <nav class="nav">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Visão Geral</a>
-      <a routerLink="/projecao" routerLinkActive="active">Projeção Financeira</a>
-      <a routerLink="/receitas" routerLinkActive="active">Receitas</a>
-      <a routerLink="/despesas" routerLinkActive="active">Despesas</a>
-      <a routerLink="/reserva" routerLinkActive="active">Reserva</a>
-      <a routerLink="/simulador" routerLinkActive="active">Simulador</a>
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        <i class="bi bi-grid-1x2" aria-hidden="true"></i>
+        <span>Visão Geral</span>
+      </a>
+      <a routerLink="/projecao" routerLinkActive="active">
+        <i class="bi bi-graph-up" aria-hidden="true"></i>
+        <span>Projeção Financeira</span>
+      </a>
+      <a routerLink="/receitas" routerLinkActive="active">
+        <i class="bi bi-wallet2" aria-hidden="true"></i>
+        <span>Receitas</span>
+      </a>
+      <a routerLink="/despesas" routerLinkActive="active">
+        <i class="bi bi-arrow-down-circle" aria-hidden="true"></i>
+        <span>Despesas</span>
+      </a>
+      <a routerLink="/reserva" routerLinkActive="active">
+        <i class="bi bi-piggy-bank" aria-hidden="true"></i>
+        <span>Reserva</span>
+      </a>
+      <a routerLink="/simulador" routerLinkActive="active" class="nav__simulador">
+        <i class="bi bi-calculator" aria-hidden="true"></i>
+        <span>Simulador</span>
+        <span class="nav__badge">Novo</span>
+      </a>
     </nav>
 
-    <button type="button" class="logout" (click)="logout()">Sair</button>
+    <button type="button" class="logout" (click)="logout()">
+      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+      <span>Sair</span>
+    </button>
   </aside>
 
   <main class="content">

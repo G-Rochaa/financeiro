@@ -24,27 +24,37 @@ export const routes: Routes = [
       {
         path: 'projecao',
         loadComponent: () =>
-          import('./features/projecao/pages/projecao-page.component').then((m) => m.ProjecaoPageComponent)
+          import('./features/projecao/pages/projecao-page/projecao-page.component').then(
+            (m) => m.ProjecaoPageComponent
+          )
       },
       {
         path: 'receitas',
         loadComponent: () =>
-          import('./features/receitas/pages/receitas-page.component').then((m) => m.ReceitasPageComponent)
+          import('./features/receitas/pages/receitas-page/receitas-page.component').then(
+            (m) => m.ReceitasPageComponent
+          )
       },
       {
         path: 'despesas',
         loadComponent: () =>
-          import('./features/despesas/pages/despesas-page.component').then((m) => m.DespesasPageComponent)
+          import('./features/despesas/pages/despesas-page/despesas-page.component').then(
+            (m) => m.DespesasPageComponent
+          )
       },
       {
         path: 'reserva',
         loadComponent: () =>
-          import('./features/reserva/pages/reserva-page.component').then((m) => m.ReservaPageComponent)
+          import('./features/reserva/pages/reserva-page/reserva-page.component').then(
+            (m) => m.ReservaPageComponent
+          )
       },
       {
         path: 'simulador',
         loadComponent: () =>
-          import('./features/simulador/pages/simulador-page.component').then((m) => m.SimuladorPageComponent)
+          import('./features/simulador/pages/simulador-page/simulador-page.component').then(
+            (m) => m.SimuladorPageComponent
+          )
       }
     ]
   },

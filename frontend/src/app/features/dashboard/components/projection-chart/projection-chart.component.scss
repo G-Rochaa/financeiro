@@ -24,6 +24,16 @@
   vector-effect: non-scaling-stroke;
 }
 
+.chart__line--compare {
+  stroke: var(--danger);
+  stroke-dasharray: 3 2;
+  stroke-width: 1.6;
+}
+
+.chart__legend-compare {
+  color: var(--danger);
+}
+
 .chart__reserve {
   stroke: var(--danger);
   stroke-width: 1;

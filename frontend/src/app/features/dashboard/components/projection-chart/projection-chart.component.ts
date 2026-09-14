@@ -14,6 +14,7 @@ interface ChartPoint {
 interface ChartGeometry {
   line: string;
   area: string;
+  compareLine: string | null;
   reserveY: number;
   points: ChartPoint[];
 }
@@ -26,6 +27,7 @@ interface ChartGeometry {
 })
 export class ProjectionChartComponent {
   @Input({ required: true }) meses: MesProjecao[] = [];
+  @Input() compareMeses: MesProjecao[] | null = null;
   @Input() saldoMinimo = 0;
 
   formatCurrency = formatCurrency;
@@ -36,7 +38,13 @@ export class ProjectionChartComponent {
       return null;
     }
 
-    const balances = [...meses.map((m) => m.saldoFinal), this.saldoMinimo, 0];
+    const compare = this.compareMeses;
+    const balances = [
+      ...meses.map((m) => m.saldoFinal),
+      ...(compare?.map((m) => m.saldoFinal) ?? []),
+      this.saldoMinimo,
+      0
+    ];
     const rawMax = Math.max(...balances);
     const rawMin = Math.min(...balances);
     const span = rawMax - rawMin || 1;
@@ -51,9 +59,17 @@ export class ProjectionChartComponent {
       .map((m, i) => `${i === 0 ? 'M' : 'L'} ${x(i).toFixed(2)} ${y(m.saldoFinal).toFixed(2)}`)
       .join(' ');
 
+    const compareLine =
+      compare && compare.length
+        ? compare
+            .map((m, i) => `${i === 0 ? 'M' : 'L'} ${x(i).toFixed(2)} ${y(m.saldoFinal).toFixed(2)}`)
+            .join(' ')
+        : null;
+
     return {
       line,
       area: `${line} L ${x(n - 1).toFixed(2)} 100 L 0 100 Z`,
+      compareLine,
       reserveY: y(this.saldoMinimo),
       points: meses.map((m, i) => ({
         mes: m.mes,

@@ -1,0 +1,140 @@
+@if (loading()) {
+  <p class="state">Carregando receitas...</p>
+} @else {
+  <div class="page">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow"><i class="bi bi-wallet2" aria-hidden="true"></i> Receitas</p>
+        <h1>De onde vem o seu dinheiro</h1>
+        <p class="subtitle">
+          Cadastre entradas recorrentes e únicas. Tudo isso alimenta a sua projeção.
+        </p>
+      </div>
+      <button type="button" class="btn-primary" (click)="toggleForm()">
+        {{ formOpen() ? 'Fechar' : 'Nova receita' }}
+      </button>
+    </header>
+
+    @if (errorMessage(); as error) {
+      <div class="alert" role="alert">{{ error }}</div>
+    }
+
+    <section class="stats">
+      <article class="stat">
+        <p class="stat__label">Renda mensal</p>
+        <p class="stat__value positive">{{ formatCurrency(rendaMensal) }}</p>
+      </article>
+      <article class="stat">
+        <p class="stat__label">Entradas únicas</p>
+        <p class="stat__value">{{ formatCurrency(totalUnicas) }}</p>
+      </article>
+      <article class="stat">
+        <p class="stat__label">Projeção 12 meses</p>
+        <p class="stat__value">{{ formatCurrency(projecaoAnual) }}</p>
+      </article>
+    </section>
+
+    @if (formOpen()) {
+      <section class="card form-card">
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="form-grid">
+            <label class="field">
+              <span>Descrição</span>
+              <input formControlName="descricao" placeholder="Ex.: Salário, Freela, Bônus" />
+            </label>
+            <label class="field">
+              <span>Valor</span>
+              <input type="number" min="0.01" step="0.01" formControlName="valor" />
+            </label>
+            <label class="field">
+              <span>Frequência</span>
+              <select formControlName="frequencia">
+                <option value="mensal">Mensal (recorrente)</option>
+                <option value="unica">Entrada única</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Categoria (opcional)</span>
+              <input formControlName="categoria" placeholder="Ex.: Trabalho" />
+            </label>
+
+            @if (isUnica) {
+              <label class="field">
+                <span>Data prevista</span>
+                <input type="date" formControlName="dataPrevista" />
+              </label>
+            } @else {
+              <label class="field">
+                <span>Dia do mês</span>
+                <input type="number" min="1" max="28" formControlName="diaReferencia" />
+              </label>
+              <label class="field">
+                <span>Início</span>
+                <input type="date" formControlName="dataInicio" />
+              </label>
+            }
+          </div>
+
+          <div class="form-actions">
+            <button class="btn-primary" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Salvando...' : 'Adicionar receita' }}
+            </button>
+            <button class="btn-outline" type="button" (click)="toggleForm()">Cancelar</button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <section class="lists">
+      <article class="card list-card">
+        <div class="list-card__header">
+          <h2>Recorrentes</h2>
+          <span>{{ recorrentes().length }}</span>
+        </div>
+        @if (recorrentes().length === 0) {
+          <p class="empty">Nenhuma receita recorrente cadastrada.</p>
+        } @else {
+          <ul>
+            @for (item of recorrentes(); track item.id) {
+              <li>
+                <div>
+                  <p class="item-title">{{ item.descricao }}</p>
+                  <p class="item-meta">Todo dia {{ item.diaReferencia }}</p>
+                </div>
+                <div class="item-actions">
+                  <strong class="positive">{{ formatCurrency(item.valor) }}/mês</strong>
+                  <button type="button" (click)="removerRecorrente(item.id)">Remover</button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </article>
+
+      <article class="card list-card">
+        <div class="list-card__header">
+          <h2>Entradas únicas</h2>
+          <span>{{ unicas().length }}</span>
+        </div>
+        @if (unicas().length === 0) {
+          <p class="empty">Nenhuma entrada única cadastrada.</p>
+        } @else {
+          <ul>
+            @for (item of unicas(); track item.id) {
+              <li>
+                <div>
+                  <p class="item-title">{{ item.descricao }}</p>
+                  <p class="item-meta">{{ formatMonthLabel(item.dataPrevista.slice(0, 7)) }}</p>
+                </div>
+                <div class="item-actions">
+                  <strong class="positive">{{ formatCurrency(item.valor) }}</strong>
+                  <button type="button" (click)="removerUnica(item.id)">Remover</button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </article>
+    </section>
+  </div>
+}

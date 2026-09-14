@@ -18,6 +18,9 @@
           class="chart__reserve"
         />
         <path [attr.d]="g.line" class="chart__line" />
+        @if (g.compareLine) {
+          <path [attr.d]="g.compareLine" class="chart__line chart__line--compare" />
+        }
       </svg>
 
       @for (point of g.points; track point.mes) {
@@ -42,6 +45,9 @@
       <span><i class="dot--healthy"></i> Saudável</span>
       <span><i class="dot--tight"></i> Apertado</span>
       <span><i class="dot--breach"></i> Abaixo da reserva</span>
+      @if (compareMeses?.length) {
+        <span class="chart__legend-compare">Tracejada: com simulação</span>
+      }
       <span class="chart__legend-reserve">Reserva mín: {{ formatCurrency(saldoMinimo) }}</span>
     </div>
   </div>

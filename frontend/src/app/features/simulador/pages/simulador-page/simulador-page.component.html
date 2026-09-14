@@ -1,0 +1,138 @@
+<div class="page">
+  <header class="page-header">
+    <div>
+      <p class="eyebrow"><i class="bi bi-calculator" aria-hidden="true"></i> Simulador</p>
+      <h1>E se eu comprar isto?</h1>
+      <p class="subtitle">
+        Descubra o impacto de uma nova compra na sua saúde financeira dos próximos 12 meses
+        antes de assumir o compromisso.
+      </p>
+    </div>
+  </header>
+
+  @if (errorMessage(); as error) {
+    <div class="alert" role="alert">{{ error }}</div>
+  }
+
+  <div class="layout">
+    <section class="card form-card">
+      <h2>Detalhes da compra</h2>
+      <form [formGroup]="form" (ngSubmit)="simular()">
+        <label class="field">
+          <span>O que você quer comprar?</span>
+          <input formControlName="descricao" placeholder="Ex.: Notebook novo" />
+        </label>
+        <label class="field">
+          <span>Valor total</span>
+          <input type="number" min="0.01" step="0.01" formControlName="valorTotal" />
+        </label>
+        <div class="form-row">
+          <label class="field">
+            <span>Parcelas</span>
+            <input type="number" min="1" max="48" formControlName="numeroParcelas" />
+          </label>
+          <label class="field">
+            <span>Começa em</span>
+            <select formControlName="startOffset">
+              @for (offset of monthOffsets; track offset) {
+                <option [value]="offset">{{ monthLabel(offset) }}</option>
+              }
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Dia de vencimento</span>
+          <input type="number" min="1" max="28" formControlName="diaVencimentoParcela" />
+        </label>
+
+        @if (form.controls.valorTotal.value > 0) {
+          <div class="preview">
+            <div>
+              <span>Valor por mês</span>
+              <strong>{{ formatCurrency(valorPorMes) }}</strong>
+            </div>
+            <div>
+              <span>{{ form.controls.numeroParcelas.value === 1 ? 'À vista' : form.controls.numeroParcelas.value + 'x' }}</span>
+              <strong>{{ formatCurrency(form.controls.valorTotal.value) }}</strong>
+            </div>
+          </div>
+        }
+
+        <button class="btn-primary" type="submit" [disabled]="loading()">
+          {{ loading() ? 'Simulando...' : 'Simular impacto' }}
+        </button>
+        <p class="hint">
+          A simulação não altera seus dados. Se aprovar, adicione a compra em
+          <a routerLink="/despesas">Despesas</a>.
+        </p>
+      </form>
+    </section>
+
+    <section class="results">
+      @if (!comparacao()) {
+        <article class="card empty-card">
+          <h2>Preencha o valor da compra</h2>
+          <p>Assim que informar um valor e simular, mostramos o impacto na sua projeção.</p>
+        </article>
+      } @else {
+        @if (comparacao(); as data) {
+          <article class="verdict" [class]="'verdict--' + verdict">
+            <h2>{{ verdictTitle }}</h2>
+            <p>{{ verdictText }}</p>
+          </article>
+
+          <div class="stats">
+            <article class="stat">
+              <p class="stat__label">Menor saldo (antes)</p>
+              <p class="stat__value">{{ formatCurrency(data.projecaoAtual.menorSaldo) }}</p>
+            </article>
+            <article class="stat">
+              <p class="stat__label">Menor saldo (depois)</p>
+              <p
+                class="stat__value"
+                [class.danger]="data.projecaoComSimulacao.menorSaldo < data.projecaoAtual.saldoMinimoDesejado"
+              >
+                {{ formatCurrency(data.projecaoComSimulacao.menorSaldo) }}
+              </p>
+              <p class="stat__hint" [class.danger]="data.impactoMenorSaldo < 0" [class.positive]="data.impactoMenorSaldo >= 0">
+                {{ formatSignedCurrency(data.impactoMenorSaldo) }} no pior mês
+              </p>
+            </article>
+            <article class="stat">
+              <p class="stat__label">Saldo em 12 meses</p>
+              <p class="stat__value">{{ formatCurrency(data.projecaoComSimulacao.saldoFinal) }}</p>
+              <p class="stat__hint" [class.danger]="data.impactoSaldoFinal < 0" [class.positive]="data.impactoSaldoFinal >= 0">
+                {{ formatSignedCurrency(data.impactoSaldoFinal) }} vs. sem a compra
+              </p>
+            </article>
+          </div>
+
+          <article class="card chart-card">
+            <div class="chart-card__header">
+              <div>
+                <h2>Projeção comparada</h2>
+                <p>Linha cheia: hoje. Linha tracejada: com a compra.</p>
+              </div>
+            </div>
+            <app-projection-chart
+              [meses]="data.projecaoAtual.meses"
+              [compareMeses]="data.projecaoComSimulacao.meses"
+              [saldoMinimo]="data.projecaoAtual.saldoMinimoDesejado"
+            />
+          </article>
+
+          <article class="card critical-card">
+            <h2>Mês mais crítico</h2>
+            <p class="critical-month">
+              {{ formatMonthLabel(data.projecaoComSimulacao.mesMenorSaldo) }}
+            </p>
+            <p>
+              Saldo projetado:
+              <strong>{{ formatCurrency(data.projecaoComSimulacao.menorSaldo) }}</strong>
+            </p>
+          </article>
+        }
+      }
+    </section>
+  </div>
+</div>
