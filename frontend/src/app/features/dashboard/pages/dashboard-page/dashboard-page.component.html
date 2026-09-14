@@ -1,0 +1,149 @@
+@if (loading()) {
+  <p class="state">Carregando visão geral...</p>
+} @else {
+  @if (errorMessage(); as error) {
+    <div class="state state--error">
+      <p>{{ error }}</p>
+      <button type="button" (click)="carregar()">Tentar novamente</button>
+    </div>
+  } @else {
+    @if (dashboard(); as data) {
+      <div class="dashboard">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Visão geral</p>
+            <h1>Como estou e como vou ficar</h1>
+            <p class="subtitle">
+              Seu retrato financeiro de hoje e a leitura rápida dos próximos meses.
+              Para simular decisões, use o simulador.
+            </p>
+          </div>
+          <a routerLink="/simulador" class="btn-primary">Simular uma compra</a>
+        </header>
+
+        @if (data.projecao.mesesAbaixoSaldoMinimo.length > 0) {
+          <div class="alert" role="alert">
+            <strong>Atenção em {{ data.projecao.mesesAbaixoSaldoMinimo.length }}
+              {{ data.projecao.mesesAbaixoSaldoMinimo.length === 1 ? 'mês' : 'meses' }}</strong>
+            <p>
+              Seu saldo projetado fica abaixo da reserva mínima em
+              <span>{{ formatMeses(data.projecao.mesesAbaixoSaldoMinimo) }}</span>.
+            </p>
+          </div>
+        }
+
+        @if (data.itensAtrasados > 0) {
+          <div class="alert alert--soft">
+            {{ data.itensAtrasados }}
+            {{ data.itensAtrasados === 1 ? 'item atrasado' : 'itens atrasados' }}
+            com data passada ainda ativos.
+          </div>
+        }
+
+        <section class="stats">
+          <article class="stat">
+            <p class="stat__label">Renda mensal</p>
+            <p class="stat__value stat__value--positive">{{ formatCurrency(data.rendaMensalRecorrente) }}</p>
+            <p class="stat__hint">Receitas recorrentes</p>
+          </article>
+          <article class="stat">
+            <p class="stat__label">Saldo disponível</p>
+            <p class="stat__value">{{ formatCurrency(data.saldoDisponivel) }}</p>
+            <p class="stat__hint">Em conta hoje</p>
+          </article>
+          <article class="stat">
+            <p class="stat__label">Gastos fixos</p>
+            <p class="stat__value">{{ formatCurrency(data.gastosFixosRecorrentes) }}</p>
+            <p class="stat__hint">{{ data.quantidadeDespesasRecorrentes }} despesas recorrentes</p>
+          </article>
+          <article class="stat">
+            <p class="stat__label">Parcelas do mês</p>
+            <p class="stat__value" [class.stat__value--warning]="data.parcelasDoMes > 0">
+              {{ formatCurrency(data.parcelasDoMes) }}
+            </p>
+            <p class="stat__hint">{{ data.quantidadeParcelamentosAtivos }} compras parceladas</p>
+          </article>
+        </section>
+
+        <section class="card">
+          <div class="card__header">
+            <div>
+              <h2>Projeção dos próximos meses</h2>
+              <p>Saldo projetado ao fim de cada mês</p>
+            </div>
+            <a routerLink="/projecao" class="btn-outline">Ver detalhes</a>
+          </div>
+          <app-projection-chart
+            [meses]="data.projecao.meses"
+            [saldoMinimo]="data.projecao.saldoMinimoDesejado"
+          />
+        </section>
+
+        <section class="insights">
+          <article class="card insight">
+            <h3>Maior sobra de dinheiro</h3>
+            <p class="insight__value insight__value--positive">
+              {{ formatSignedCurrency(data.projecao.maiorSobra) }}
+            </p>
+            <p class="insight__meta">{{ formatMonthLabel(data.projecao.mesMaiorSobra) }}</p>
+            <p class="insight__hint">Bom mês para reforçar a reserva ou antecipar um objetivo.</p>
+          </article>
+
+          <article class="card insight">
+            <h3>Mês mais apertado</h3>
+            <p
+              class="insight__value"
+              [class.insight__value--danger]="data.projecao.menorSaldo < data.reserva.saldoMinimoDesejado"
+            >
+              {{ formatCurrency(data.projecao.menorSaldo) }}
+            </p>
+            <p class="insight__meta">{{ formatMonthLabel(data.projecao.mesMenorSaldo) }}</p>
+            <p class="insight__hint">Menor saldo projetado no período. Mantenha a reserva de olho.</p>
+          </article>
+
+          <article class="card insight">
+            <h3>Reserva financeira</h3>
+            <p class="insight__value">{{ formatCurrency(data.reserva.valorAtual) }}</p>
+            <p class="insight__meta">
+              Meta {{ data.reserva.meta != null ? formatCurrency(data.reserva.meta) : 'não definida' }}
+            </p>
+            <div class="progress">
+              <div class="progress__bar" [style.width.%]="progressoReserva(data)"></div>
+            </div>
+            <p class="insight__hint">
+              {{ progressoReserva(data) }}% da meta · mínimo {{ formatCurrency(data.reserva.saldoMinimoDesejado) }}
+            </p>
+          </article>
+        </section>
+
+        <section class="card">
+          <h2>Fluxo deste mês</h2>
+          <div class="flow">
+            <article>
+              <p>Receitas</p>
+              <strong class="positive">{{ formatSignedCurrency(data.fluxoMesAtual.receitas) }}</strong>
+            </article>
+            <article>
+              <p>Gastos fixos</p>
+              <strong>{{ formatSignedCurrency(-data.fluxoMesAtual.gastosFixos) }}</strong>
+            </article>
+            <article>
+              <p>Gastos variáveis</p>
+              <strong>{{ formatSignedCurrency(-data.fluxoMesAtual.gastosVariaveis) }}</strong>
+            </article>
+            <article>
+              <p>Parcelas</p>
+              <strong>{{ formatSignedCurrency(-data.fluxoMesAtual.parcelas) }}</strong>
+            </article>
+          </div>
+          <div class="flow__result">
+            <span>Resultado do mês</span>
+            <strong [class.positive]="data.fluxoMesAtual.resultado >= 0" [class.danger]="data.fluxoMesAtual.resultado < 0">
+              {{ formatSignedCurrency(data.fluxoMesAtual.resultado) }}
+            </strong>
+          </div>
+        </section>
+      </div>
+    }
+  }
+}

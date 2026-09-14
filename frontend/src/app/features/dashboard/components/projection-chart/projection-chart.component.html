@@ -1,0 +1,48 @@
+@if (geometry; as g) {
+  <div class="chart">
+    <div class="chart__canvas">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="var(--primary)" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="var(--primary)" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+
+        <path [attr.d]="g.area" fill="url(#areaFill)" />
+        <line
+          [attr.x1]="0"
+          [attr.x2]="100"
+          [attr.y1]="g.reserveY"
+          [attr.y2]="g.reserveY"
+          class="chart__reserve"
+        />
+        <path [attr.d]="g.line" class="chart__line" />
+      </svg>
+
+      @for (point of g.points; track point.mes) {
+        <span
+          class="chart__dot"
+          [class]="statusClass(point.classificacao)"
+          [style.left.%]="point.cx"
+          [style.top.%]="point.cy"
+          [title]="point.label + ': ' + formatCurrency(point.saldo)"
+        ></span>
+      }
+    </div>
+
+    <div class="chart__labels">
+      @for (point of g.points; track point.mes) {
+        <span>{{ point.label }}</span>
+      }
+    </div>
+
+    <div class="chart__legend">
+      <span><i class="dot--surplus"></i> Sobra alta</span>
+      <span><i class="dot--healthy"></i> Saudável</span>
+      <span><i class="dot--tight"></i> Apertado</span>
+      <span><i class="dot--breach"></i> Abaixo da reserva</span>
+      <span class="chart__legend-reserve">Reserva mín: {{ formatCurrency(saldoMinimo) }}</span>
+    </div>
+  </div>
+}

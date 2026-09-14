@@ -7,7 +7,7 @@ export const routes: Routes = [
     path: 'login',
     canActivate: [guestGuard],
     loadComponent: () =>
-      import('./features/auth/login-page.component').then((m) => m.LoginPageComponent)
+      import('./features/auth/pages/login-page/login-page.component').then((m) => m.LoginPageComponent)
   },
   {
     path: '',
@@ -17,32 +17,34 @@ export const routes: Routes = [
       {
         path: '',
         loadComponent: () =>
-          import('./features/dashboard/dashboard-page.component').then((m) => m.DashboardPageComponent)
+          import('./features/dashboard/pages/dashboard-page/dashboard-page.component').then(
+            (m) => m.DashboardPageComponent
+          )
       },
       {
         path: 'projecao',
         loadComponent: () =>
-          import('./features/projecao/projecao-page.component').then((m) => m.ProjecaoPageComponent)
+          import('./features/projecao/pages/projecao-page.component').then((m) => m.ProjecaoPageComponent)
       },
       {
         path: 'receitas',
         loadComponent: () =>
-          import('./features/receitas/receitas-page.component').then((m) => m.ReceitasPageComponent)
+          import('./features/receitas/pages/receitas-page.component').then((m) => m.ReceitasPageComponent)
       },
       {
         path: 'despesas',
         loadComponent: () =>
-          import('./features/despesas/despesas-page.component').then((m) => m.DespesasPageComponent)
+          import('./features/despesas/pages/despesas-page.component').then((m) => m.DespesasPageComponent)
       },
       {
         path: 'reserva',
         loadComponent: () =>
-          import('./features/reserva/reserva-page.component').then((m) => m.ReservaPageComponent)
+          import('./features/reserva/pages/reserva-page.component').then((m) => m.ReservaPageComponent)
       },
       {
         path: 'simulador',
         loadComponent: () =>
-          import('./features/simulador/simulador-page.component').then((m) => m.SimuladorPageComponent)
+          import('./features/simulador/pages/simulador-page.component').then((m) => m.SimuladorPageComponent)
       }
     ]
   },
