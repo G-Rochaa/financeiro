@@ -1,0 +1,176 @@
+@if (loading()) {
+  <p class="state">Carregando despesas...</p>
+} @else {
+  <div class="page">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow"><i class="bi bi-arrow-down-circle" aria-hidden="true"></i> Despesas</p>
+        <h1>Para onde vai o seu dinheiro</h1>
+        <p class="subtitle">
+          Gastos fixos, variáveis e parcelas futuras — tudo alimenta a projeção.
+        </p>
+      </div>
+    </header>
+
+    @if (errorMessage(); as error) {
+      <div class="alert" role="alert">{{ error }}</div>
+    }
+
+    <section class="stats">
+      <article class="stat">
+        <p class="stat__label">Fixos</p>
+        <p class="stat__value">{{ formatCurrency(totalFixos) }}</p>
+      </article>
+      <article class="stat">
+        <p class="stat__label">Variáveis</p>
+        <p class="stat__value">{{ formatCurrency(totalVariaveis) }}</p>
+      </article>
+      <article class="stat">
+        <p class="stat__label">Parcelas do mês</p>
+        <p class="stat__value warning">{{ formatCurrency(totalParcelasMes) }}</p>
+      </article>
+    </section>
+
+    @if (formKind(); as kind) {
+      <section class="card form-card">
+        <h2>
+          @if (kind === 'fixo') { Novo gasto fixo }
+          @else if (kind === 'variavel') { Nova despesa variável }
+          @else { Novo parcelamento }
+        </h2>
+        <form [formGroup]="form" (ngSubmit)="submit()">
+          <div class="form-grid">
+            <label class="field">
+              <span>Descrição</span>
+              <input formControlName="descricao" placeholder="Ex.: Aluguel, Mercado, Notebook" />
+            </label>
+            <label class="field">
+              <span>{{ kind === 'parcela' ? 'Valor total' : 'Valor' }}</span>
+              <input type="number" min="0.01" step="0.01" formControlName="valor" />
+            </label>
+            <label class="field">
+              <span>Categoria (opcional)</span>
+              <input formControlName="categoria" />
+            </label>
+
+            @if (kind === 'fixo') {
+              <label class="field">
+                <span>Dia do mês</span>
+                <input type="number" min="1" max="28" formControlName="diaReferencia" />
+              </label>
+              <label class="field">
+                <span>Início</span>
+                <input type="date" formControlName="dataInicio" />
+              </label>
+            }
+
+            @if (kind === 'variavel') {
+              <label class="field">
+                <span>Data prevista</span>
+                <input type="date" formControlName="dataPrevista" />
+              </label>
+            }
+
+            @if (kind === 'parcela') {
+              <label class="field">
+                <span>Nº de parcelas</span>
+                <input type="number" min="1" formControlName="numeroParcelas" />
+              </label>
+              <label class="field">
+                <span>Data da compra</span>
+                <input type="date" formControlName="dataCompra" />
+              </label>
+              <label class="field">
+                <span>Dia de vencimento</span>
+                <input type="number" min="1" max="28" formControlName="diaVencimentoParcela" />
+              </label>
+            }
+          </div>
+          <div class="form-actions">
+            <button class="btn-primary" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Salvando...' : 'Adicionar' }}
+            </button>
+            <button class="btn-outline" type="button" (click)="openForm(null)">Cancelar</button>
+          </div>
+        </form>
+      </section>
+    }
+
+    <section class="lists">
+      <article class="card list-card">
+        <div class="list-card__header">
+          <h2>Gastos fixos</h2>
+          <button type="button" class="btn-outline" (click)="openForm('fixo')">Adicionar</button>
+        </div>
+        @if (fixos().length === 0) {
+          <p class="empty">Nenhum gasto fixo cadastrado.</p>
+        } @else {
+          <ul>
+            @for (item of fixos(); track item.id) {
+              <li>
+                <div>
+                  <p class="item-title">{{ item.descricao }}</p>
+                  <p class="item-meta">Todo dia {{ item.diaReferencia }}</p>
+                </div>
+                <div class="item-actions">
+                  <strong>{{ formatCurrency(item.valor) }}/mês</strong>
+                  <button type="button" (click)="removerFixo(item.id)">Remover</button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </article>
+
+      <article class="card list-card">
+        <div class="list-card__header">
+          <h2>Gastos variáveis</h2>
+          <button type="button" class="btn-outline" (click)="openForm('variavel')">Adicionar</button>
+        </div>
+        @if (variaveis().length === 0) {
+          <p class="empty">Nenhuma despesa variável cadastrada.</p>
+        } @else {
+          <ul>
+            @for (item of variaveis(); track item.id) {
+              <li>
+                <div>
+                  <p class="item-title">{{ item.descricao }}</p>
+                  <p class="item-meta">{{ formatMonthLabel(item.dataPrevista.slice(0, 7)) }}</p>
+                </div>
+                <div class="item-actions">
+                  <strong>{{ formatCurrency(item.valor) }}</strong>
+                  <button type="button" (click)="removerVariavel(item.id)">Remover</button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </article>
+
+      <article class="card list-card list-card--full">
+        <div class="list-card__header">
+          <h2>Parcelamentos</h2>
+          <button type="button" class="btn-outline" (click)="openForm('parcela')">Adicionar</button>
+        </div>
+        @if (parcelamentos().length === 0) {
+          <p class="empty">Nenhum parcelamento ativo.</p>
+        } @else {
+          <ul>
+            @for (item of parcelamentos(); track item.id) {
+              <li>
+                <div>
+                  <p class="item-title">{{ item.descricao }}</p>
+                  <p class="item-meta">{{ parcelaAtivaLabel(item) }}</p>
+                </div>
+                <div class="item-actions">
+                  <strong class="warning">{{ formatCurrency(item.valorTotal) }}</strong>
+                  <button type="button" (click)="removerParcelamento(item.id)">Cancelar futuras</button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </article>
+    </section>
+  </div>
+}

@@ -1,0 +1,137 @@
+@if (loading()) {
+  <p class="state">Carregando projeção...</p>
+} @else {
+  <div class="page">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow"><i class="bi bi-graph-up" aria-hidden="true"></i> Projeção financeira</p>
+        <h1>Sua linha do tempo dos próximos 12 meses</h1>
+        <p class="subtitle">
+          Acompanhe o saldo projetado mês a mês e identifique quando a situação aperta.
+          Selecione um mês para ver os totais do período.
+        </p>
+      </div>
+    </header>
+
+    @if (errorMessage(); as error) {
+      <div class="alert" role="alert">{{ error }}</div>
+    }
+
+    @if (projecao(); as data) {
+      <section class="card summary-card">
+        <div class="summary-card__top">
+          <div>
+            <p class="stat__label">Saldo projetado ao fim de 12 meses</p>
+            <p class="hero-value">{{ formatCurrency(data.saldoFinal) }}</p>
+          </div>
+          <div class="summary-metrics">
+            <div>
+              <p class="stat__label">Menor saldo</p>
+              <p
+                class="metric-value"
+                [class.danger]="data.menorSaldo < data.saldoMinimoDesejado"
+              >
+                {{ formatCurrency(data.menorSaldo) }}
+              </p>
+              <p class="hint">{{ formatMonthLabel(data.mesMenorSaldo) }}</p>
+            </div>
+            <div>
+              <p class="stat__label">Resultado médio/mês</p>
+              <p
+                class="metric-value"
+                [class.positive]="resultadoMedio >= 0"
+                [class.danger]="resultadoMedio < 0"
+              >
+                {{ formatSignedCurrency(resultadoMedio) }}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <app-projection-chart
+          [meses]="data.meses"
+          [saldoMinimo]="data.saldoMinimoDesejado"
+        />
+      </section>
+
+      <section class="detail-grid">
+        <article class="card list-card">
+          <div class="list-card__header">
+            <h2>Todos os meses</h2>
+            <p>Selecione um mês para ver os detalhes ao lado.</p>
+          </div>
+          <ul>
+            @for (mes of data.meses; track mes.mes; let i = $index) {
+              <li>
+                <button
+                  type="button"
+                  class="month-row"
+                  [class.month-row--active]="selectedIndex() === i"
+                  (click)="selectMonth(i)"
+                >
+                  <span class="month-row__label">
+                    <strong>{{ formatMonthLabel(mes.mes) }}</strong>
+                  </span>
+                  <span class="badge" [class]="statusClass(mes.classificacao)">
+                    {{ statusLabel(mes.classificacao) }}
+                  </span>
+                  <span class="month-row__metric">
+                    <small>Resultado</small>
+                    <strong [class.positive]="mes.sobraDoMes >= 0" [class.danger]="mes.sobraDoMes < 0">
+                      {{ formatSignedCurrency(mes.sobraDoMes) }}
+                    </strong>
+                  </span>
+                  <span class="month-row__metric">
+                    <small>Saldo</small>
+                    <strong [class.danger]="mes.abaixoSaldoMinimo">
+                      {{ formatCurrency(mes.saldoFinal) }}
+                    </strong>
+                  </span>
+                </button>
+              </li>
+            }
+          </ul>
+        </article>
+
+        @if (selectedMonth; as mes) {
+          <aside class="card detail-card">
+            <p class="eyebrow">Detalhe do mês</p>
+            <h2>{{ formatMonthLabel(mes.mes) }}</h2>
+            <span class="badge" [class]="statusClass(mes.classificacao)">
+              {{ statusLabel(mes.classificacao) }}
+            </span>
+
+            <dl>
+              <div>
+                <dt>Saldo inicial</dt>
+                <dd>{{ formatCurrency(mes.saldoInicial) }}</dd>
+              </div>
+              <div>
+                <dt>Receitas</dt>
+                <dd class="positive">{{ formatCurrency(mes.totalReceitas) }}</dd>
+              </div>
+              <div>
+                <dt>Despesas</dt>
+                <dd class="danger">{{ formatCurrency(mes.totalDespesas) }}</dd>
+              </div>
+              <div>
+                <dt>Resultado</dt>
+                <dd [class.positive]="mes.sobraDoMes >= 0" [class.danger]="mes.sobraDoMes < 0">
+                  {{ formatSignedCurrency(mes.sobraDoMes) }}
+                </dd>
+              </div>
+              <div>
+                <dt>Saldo final</dt>
+                <dd>{{ formatCurrency(mes.saldoFinal) }}</dd>
+              </div>
+            </dl>
+
+            @if (mes.precisariaUsarReserva) {
+              <p class="notice">Neste mês a projeção indica uso da reserva de emergência.</p>
+            }
+          </aside>
+        }
+      </section>
+    }
+  </div>
+}

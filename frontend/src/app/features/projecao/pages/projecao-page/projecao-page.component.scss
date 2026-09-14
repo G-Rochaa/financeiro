@@ -1,0 +1,279 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 1180px;
+}
+
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.35rem;
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: clamp(1.6rem, 2vw, 2rem);
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.subtitle,
+.hint,
+.stat__label,
+.list-card__header p,
+.month-row__metric small {
+  color: var(--muted-foreground);
+}
+
+.subtitle {
+  margin: 0.5rem 0 0;
+  max-width: 44rem;
+  line-height: 1.5;
+}
+
+.alert {
+  padding: 0.9rem 1rem;
+  border-radius: 1rem;
+  background: var(--danger-muted);
+  color: var(--danger);
+}
+
+.card {
+  border: 1px solid var(--border);
+  border-radius: 1.1rem;
+  background: var(--card);
+  box-shadow: 0 10px 24px rgba(28, 31, 42, 0.03);
+}
+
+.summary-card {
+  padding: 1.2rem 1.25rem 1rem;
+}
+
+.summary-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+.summary-metrics {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.stat__label {
+  margin: 0;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hero-value,
+.metric-value {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-value {
+  font-size: clamp(1.8rem, 3vw, 2.4rem);
+}
+
+.metric-value {
+  font-size: 1.2rem;
+}
+
+.hint {
+  margin: 0.2rem 0 0;
+  font-size: 0.8rem;
+  text-transform: capitalize;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+  gap: 1rem;
+  align-items: start;
+}
+
+.list-card__header {
+  padding: 1rem 1.15rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.list-card__header p {
+  margin: 0.3rem 0 0;
+  font-size: 0.82rem;
+}
+
+.list-card ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.month-row {
+  display: grid;
+  grid-template-columns: 7rem 1fr 6.5rem 7rem;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.85rem 1.15rem;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.month-row:hover,
+.month-row--active {
+  background: var(--muted);
+}
+
+.month-row__label strong {
+  text-transform: capitalize;
+}
+
+.month-row__metric {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.15rem;
+}
+
+.month-row__metric strong {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9rem;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 0.25rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.badge--surplus {
+  background: rgba(47, 158, 107, 0.12);
+  color: var(--positive);
+}
+
+.badge--healthy {
+  background: rgba(31, 138, 106, 0.12);
+  color: var(--primary);
+}
+
+.badge--tight {
+  background: rgba(212, 160, 23, 0.15);
+  color: var(--warning-foreground);
+}
+
+.badge--breach {
+  background: var(--danger-muted);
+  color: var(--danger);
+}
+
+.detail-card {
+  position: sticky;
+  top: 1rem;
+  padding: 1.15rem;
+}
+
+.detail-card h2 {
+  margin: 0.2rem 0 0.75rem;
+  text-transform: capitalize;
+}
+
+.detail-card dl {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 1.1rem 0 0;
+}
+
+.detail-card dl div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.detail-card dt {
+  color: var(--muted-foreground);
+  font-size: 0.88rem;
+}
+
+.detail-card dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.notice {
+  margin: 1rem 0 0;
+  padding: 0.75rem 0.85rem;
+  border-radius: 0.85rem;
+  background: var(--danger-muted);
+  color: var(--danger);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.positive {
+  color: var(--positive);
+}
+
+.danger {
+  color: var(--danger);
+}
+
+.state {
+  padding: 2rem;
+  text-align: center;
+}
+
+@media (max-width: 960px) {
+  .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .detail-card {
+    position: static;
+  }
+
+  .month-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .month-row .badge {
+    justify-self: end;
+  }
+}

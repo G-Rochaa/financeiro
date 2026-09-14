@@ -1,3 +1,35 @@
+:root {
+  --background: #f7f6f2;
+  --foreground: #1c1f2a;
+  --card: #ffffff;
+  --muted: #f0eee8;
+  --muted-foreground: #6b7280;
+  --primary: #1f8a6a;
+  --primary-hover: #187456;
+  --primary-foreground: #f7fffb;
+  --border: #e4e1d8;
+  --danger: #c44b32;
+  --danger-muted: #fceeed;
+  --positive: #2f9e6b;
+  --warning: #d4a017;
+  --warning-foreground: #8a6a00;
+  --radius: 1rem;
+  --font-sans: "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Segoe UI", sans-serif;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.35rem;
+  color: var(--primary);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 *,
 *::before,
 *::after {
@@ -8,9 +40,9 @@ html,
 body {
   margin: 0;
   min-height: 100%;
-  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-  color: #1f2a24;
-  background: #f5f7f6;
+  font-family: var(--font-sans);
+  color: var(--foreground);
+  background: var(--background);
 }
 
 h1,

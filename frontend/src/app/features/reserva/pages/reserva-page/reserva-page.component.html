@@ -1,0 +1,166 @@
+@if (loading()) {
+  <p class="state">Carregando reserva...</p>
+} @else {
+  <div class="page">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow"><i class="bi bi-piggy-bank" aria-hidden="true"></i> Reserva</p>
+        <h1>Sua rede de segurança</h1>
+        <p class="subtitle">
+          Acompanhe quanto você tem, o mínimo desejado e a meta — e veja quais meses
+          pressionam a reserva na projeção.
+        </p>
+      </div>
+    </header>
+
+    @if (errorMessage(); as error) {
+      <div class="alert" role="alert">{{ error }}</div>
+    }
+
+    @if (perfil(); as data) {
+      <section class="stats">
+        <article class="stat">
+          <p class="stat__label">Reserva atual</p>
+          <p class="stat__value">{{ formatCurrency(data.reserva.valorAtual) }}</p>
+        </article>
+        <article class="stat">
+          <p class="stat__label">Reserva mínima</p>
+          <p class="stat__value warning">{{ formatCurrency(data.saldoMinimoDesejado) }}</p>
+        </article>
+        <article class="stat">
+          <p class="stat__label">Meta</p>
+          <p class="stat__value">{{ formatCurrency(data.reserva.meta ?? 0) }}</p>
+        </article>
+      </section>
+
+      <section class="card progress-card">
+        <div class="progress-card__header">
+          <div>
+            <h2>Progresso até a meta</h2>
+            <p>
+              {{ formatCurrency(data.reserva.valorAtual) }} de
+              {{ formatCurrency(data.reserva.meta ?? 0) }}
+            </p>
+          </div>
+          <strong>{{ progressoMeta }}%</strong>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-bar__fill" [style.width.%]="progressoMeta"></div>
+          @if (data.reserva.meta && data.reserva.meta > 0) {
+            <span
+              class="progress-bar__marker"
+              [style.left.%]="marcadorMinimo"
+              title="Reserva mínima"
+            ></span>
+          }
+        </div>
+        <p class="hint">
+          A linha marca sua reserva mínima ({{ formatCurrency(data.saldoMinimoDesejado) }}).
+        </p>
+      </section>
+
+      <section class="grid-2">
+        <article class="card panel">
+          <h2>Meses que usam a reserva</h2>
+          @if (mesesUsandoReserva.length === 0) {
+            <p class="empty positive-text">
+              Nenhum mês projetado fica abaixo da reserva mínima nos próximos 12 meses.
+            </p>
+          } @else {
+            <ul class="breach-list">
+              @for (mes of mesesUsandoReserva; track mes) {
+                <li>
+                  <span>{{ formatMonthLabel(mes) }}</span>
+                  <span class="warning">Atenção</span>
+                </li>
+              }
+            </ul>
+          }
+        </article>
+
+        <article class="card panel">
+          <h2>Ajustes rápidos</h2>
+          <p class="hint">Saldo, mínimo e meta recalculam a projeção.</p>
+          <form [formGroup]="ajustesForm" (ngSubmit)="salvarAjustes()">
+            <div class="form-grid">
+              <label class="field">
+                <span>Saldo disponível hoje</span>
+                <input type="number" min="0" step="0.01" formControlName="saldoDisponivel" />
+              </label>
+              <label class="field">
+                <span>Reserva mínima</span>
+                <input type="number" min="0" step="0.01" formControlName="saldoMinimoDesejado" />
+              </label>
+              <label class="field">
+                <span>Meta de reserva</span>
+                <input type="number" min="0" step="0.01" formControlName="reservaMeta" />
+              </label>
+            </div>
+            <button class="btn-primary" type="submit" [disabled]="saving()">
+              {{ saving() ? 'Salvando...' : 'Salvar ajustes' }}
+            </button>
+          </form>
+        </article>
+      </section>
+
+      <section class="grid-2">
+        <article class="card panel">
+          <h2>Movimentar reserva</h2>
+          <p class="hint">Aportes e retiradas alteram o valor atual da reserva.</p>
+          <form [formGroup]="movForm" (ngSubmit)="registrarMovimentacao()">
+            <div class="form-grid">
+              <label class="field">
+                <span>Tipo</span>
+                <select formControlName="tipo">
+                  <option value="Aporte">Aporte</option>
+                  <option value="Retirada">Retirada</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>Valor</span>
+                <input type="number" min="0.01" step="0.01" formControlName="valor" />
+              </label>
+              <label class="field">
+                <span>Data</span>
+                <input type="date" formControlName="data" />
+              </label>
+              <label class="field">
+                <span>Descrição (opcional)</span>
+                <input formControlName="descricao" placeholder="Ex.: Transferência da conta" />
+              </label>
+            </div>
+            <button class="btn-primary" type="submit" [disabled]="savingMov()">
+              {{ savingMov() ? 'Registrando...' : 'Registrar' }}
+            </button>
+          </form>
+        </article>
+
+        <article class="card panel">
+          <h2>Histórico recente</h2>
+          @if (movimentacoes().length === 0) {
+            <p class="empty">Nenhuma movimentação registrada.</p>
+          } @else {
+            <ul class="mov-list">
+              @for (item of movimentacoes(); track item.id) {
+                <li>
+                  <div>
+                    <p class="item-title">{{ item.tipo }}</p>
+                    <p class="item-meta">
+                      {{ item.data }}
+                      @if (item.descricao) {
+                        · {{ item.descricao }}
+                      }
+                    </p>
+                  </div>
+                  <strong [class.positive]="item.tipo === 'Aporte'" [class.warning]="item.tipo === 'Retirada'">
+                    {{ item.tipo === 'Aporte' ? '+' : '-' }}{{ formatCurrency(item.valor) }}
+                  </strong>
+                </li>
+              }
+            </ul>
+          }
+        </article>
+      </section>
+    }
+  </div>
+}
