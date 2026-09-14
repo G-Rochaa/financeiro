@@ -1,0 +1,55 @@
+using Financeiro.Domain.Enums;
+
+namespace Financeiro.Domain.Entities;
+
+public class Despesa : EntityBase
+{
+    public string Descricao { get; private set; } = string.Empty;
+    public string? Categoria { get; private set; }
+    public decimal Valor { get; private set; }
+    public DateOnly DataPrevista { get; private set; }
+    public StatusItem Status { get; private set; }
+
+    private Despesa() { }
+
+    public static Despesa Criar(Guid usuarioId, string descricao, decimal valor, DateOnly dataPrevista, string? categoria = null)
+    {
+        Validar(descricao, valor);
+
+        return new Despesa
+        {
+            UsuarioId = usuarioId,
+            Descricao = descricao.Trim(),
+            Valor = valor,
+            DataPrevista = dataPrevista,
+            Categoria = NormalizarCategoria(categoria),
+            Status = StatusItem.Ativa
+        };
+    }
+
+    public void Atualizar(string descricao, decimal valor, DateOnly dataPrevista, string? categoria)
+    {
+        Validar(descricao, valor);
+
+        Descricao = descricao.Trim();
+        Valor = valor;
+        DataPrevista = dataPrevista;
+        Categoria = NormalizarCategoria(categoria);
+    }
+
+    public void Concluir() => Status = StatusItem.Concluida;
+
+    public void Cancelar() => Status = StatusItem.Cancelada;
+
+    private static void Validar(string descricao, decimal valor)
+    {
+        if (string.IsNullOrWhiteSpace(descricao))
+            throw new ArgumentException("Descrição é obrigatória.", nameof(descricao));
+
+        if (valor <= 0)
+            throw new ArgumentException("Valor deve ser maior que zero.", nameof(valor));
+    }
+
+    private static string? NormalizarCategoria(string? categoria) =>
+        string.IsNullOrWhiteSpace(categoria) ? null : categoria.Trim();
+}
