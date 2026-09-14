@@ -1,71 +1,44 @@
-# Horizonte — Backend Financeiro
-
-API de controle e projeção financeira pessoal.
-
-## Stack
-
-- .NET 10
-- ASP.NET Core Web API
-- Entity Framework Core + SQL Server
-- JWT Authentication
-- Clean Architecture
+# Horizonte — Controle e Projeção Financeira
 
 ## Estrutura
 
 ```
-src/
-  Financeiro.Domain/          Entidades, motor de projeção
-  Financeiro.Application/     Use cases e DTOs
-  Financeiro.Infrastructure/  EF Core, repositórios, JWT
-  Financeiro.Api/             Controllers e endpoints
+backend/                      ASP.NET Core (Clean Architecture)
+  Financeiro.Domain/
+  Financeiro.Application/
+  Financeiro.Infrastructure/
+  Financeiro.Api/
+frontend/                     Angular 17 (standalone + lazy routes)
 ```
 
-## Pré-requisitos
+Mockups locais ficam em `ImagesProjeto/` (ignorado pelo git).
 
-- .NET SDK 10+
-- SQL Server (LocalDB ou instância local)
+## Backend
 
-## Configuração
-
-1. Ajuste a connection string em `src/Financeiro.Api/appsettings.json`
-2. Aplique as migrations:
+- .NET 10, EF Core, SQL Server, JWT
 
 ```bash
-dotnet ef database update --project src/Financeiro.Infrastructure --startup-project src/Financeiro.Api
+dotnet ef database update --project backend/Financeiro.Infrastructure --startup-project backend/Financeiro.Api
+dotnet run --project backend/Financeiro.Api --launch-profile http
 ```
 
-3. Execute a API:
+API local: `http://localhost:5104`
+
+## Frontend
 
 ```bash
-dotnet run --project src/Financeiro.Api
+cd frontend
+npm start
 ```
 
-A API sobe em `https://localhost:7xxx` (ver `launchSettings.json`).
+App local: `http://localhost:4200` (API em `environment.ts` → `http://localhost:5104/api`)
 
 ## Endpoints principais
 
 | Método | Rota | Descrição |
 |--------|------|-----------|
 | POST | `/api/auth/registrar` | Criar conta |
-| POST | `/api/auth/login` | Login (retorna JWT) |
-| GET | `/api/dashboard` | Visão geral (alinhada ao mockup Horizonte) |
+| POST | `/api/auth/login` | Login (JWT) |
+| GET | `/api/dashboard` | Visão geral |
 | GET | `/api/projecao` | Projeção 12 meses |
 | POST | `/api/simulacoes/compra` | Simular compra |
-| CRUD | `/api/receitas`, `/api/despesas`, etc. | Cadastros |
-
-Todos os endpoints (exceto auth) exigem header `Authorization: Bearer {token}`.
-
-## Exemplo rápido
-
-```bash
-# Registrar
-curl -X POST https://localhost:PORT/api/auth/registrar \
-  -H "Content-Type: application/json" \
-  -d '{"nome":"João","email":"joao@email.com","senha":"Senha@123"}'
-
-# Simular compra
-curl -X POST https://localhost:PORT/api/simulacoes/compra \
-  -H "Authorization: Bearer TOKEN" \
-  -H "Content-Type: application/json" \
-  -d '{"descricao":"TV","valorTotal":2000,"numeroParcelas":1,"dataCompra":"2026-09-07","diaVencimentoParcela":10}'
-```

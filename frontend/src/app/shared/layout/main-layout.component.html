@@ -1,0 +1,23 @@
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand__name">Horizonte</span>
+      <span class="brand__tag">Previsibilidade</span>
+    </div>
+
+    <nav class="nav">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Visão Geral</a>
+      <a routerLink="/projecao" routerLinkActive="active">Projeção Financeira</a>
+      <a routerLink="/receitas" routerLinkActive="active">Receitas</a>
+      <a routerLink="/despesas" routerLinkActive="active">Despesas</a>
+      <a routerLink="/reserva" routerLinkActive="active">Reserva</a>
+      <a routerLink="/simulador" routerLinkActive="active">Simulador</a>
+    </nav>
+
+    <button type="button" class="logout" (click)="logout()">Sair</button>
+  </aside>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>

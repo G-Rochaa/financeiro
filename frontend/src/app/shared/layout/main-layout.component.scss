@@ -1,0 +1,64 @@
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+  background: #f5f7f6;
+}
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: 1.5rem 1.25rem;
+  background: #ffffff;
+  border-right: 1px solid #e6ebe8;
+}
+
+.brand__name {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1f3d2f;
+}
+
+.brand__tag {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  color: #6b7c72;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+}
+
+.nav a {
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.6rem;
+  color: #3d4f45;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.nav a:hover,
+.nav a.active {
+  background: #e8f5ee;
+  color: #1f7a4c;
+  font-weight: 600;
+}
+
+.logout {
+  border: 0;
+  background: transparent;
+  color: #6b7c72;
+  text-align: left;
+  padding: 0.5rem 0.85rem;
+  cursor: pointer;
+}
+
+.content {
+  padding: 1.5rem 2rem;
+}

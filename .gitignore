@@ -24,3 +24,6 @@ appsettings.Development.json
 appsettings.Development.local.json
 .env
 .env.*
+
+# Mockups / referências de UI (locais apenas)
+ImagesProjeto/
