@@ -1,6 +1,4 @@
-@if (loading()) {
-  <p class="state">Carregando despesas...</p>
-} @else {
+@if (!loading()) {
   <div class="page">
     <header class="page-header">
       <div>
@@ -33,11 +31,7 @@
 
     @if (formKind(); as kind) {
       <section class="card form-card">
-        <h2>
-          @if (kind === 'fixo') { Novo gasto fixo }
-          @else if (kind === 'variavel') { Nova despesa variável }
-          @else { Novo parcelamento }
-        </h2>
+        <h2>{{ formTitle(kind) }}</h2>
         <form [formGroup]="form" (ngSubmit)="submit()">
           <div class="form-grid">
             <label class="field">
@@ -88,9 +82,9 @@
           </div>
           <div class="form-actions">
             <button class="btn-primary" type="submit" [disabled]="saving()">
-              {{ saving() ? 'Salvando...' : 'Adicionar' }}
+              {{ saving() ? 'Salvando...' : isEditing ? 'Salvar alterações' : 'Adicionar' }}
             </button>
-            <button class="btn-outline" type="button" (click)="openForm(null)">Cancelar</button>
+            <button class="btn-outline" type="button" (click)="closeForm()">Cancelar</button>
           </div>
         </form>
       </section>
@@ -114,6 +108,7 @@
                 </div>
                 <div class="item-actions">
                   <strong>{{ formatCurrency(item.valor) }}/mês</strong>
+                  <button type="button" (click)="editarFixo(item)">Editar</button>
                   <button type="button" (click)="removerFixo(item.id)">Remover</button>
                 </div>
               </li>
@@ -139,6 +134,7 @@
                 </div>
                 <div class="item-actions">
                   <strong>{{ formatCurrency(item.valor) }}</strong>
+                  <button type="button" (click)="editarVariavel(item)">Editar</button>
                   <button type="button" (click)="removerVariavel(item.id)">Remover</button>
                 </div>
               </li>

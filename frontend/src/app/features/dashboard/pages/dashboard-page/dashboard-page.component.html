@@ -1,6 +1,4 @@
-@if (loading()) {
-  <p class="state">Carregando visão geral...</p>
-} @else {
+@if (!loading()) {
   @if (errorMessage(); as error) {
     <div class="state state--error">
       <p>{{ error }}</p>

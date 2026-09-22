@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
 import { AuthService } from '../../core/auth/auth.service';
@@ -16,6 +16,8 @@ import { formatCurrency } from '../utils/format';
 })
 export class MainLayoutComponent implements OnInit, OnDestroy {
   readonly perfil = signal<PerfilFinanceiro | null>(null);
+  /** Desktop: aberto por padrão. Mobile: fechado por padrão. */
+  readonly sidebarOpen = signal(true);
   private routerSub?: Subscription;
 
   formatCurrency = formatCurrency;
@@ -27,22 +29,54 @@ export class MainLayoutComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
+    this.sidebarOpen.set(!this.isMobile());
     this.carregarResumo();
     this.routerSub = this.router.events
       .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-      .subscribe(() => this.carregarResumo());
+      .subscribe(() => {
+        if (this.isMobile()) {
+          this.sidebarOpen.set(false);
+        }
+        this.carregarResumo();
+      });
   }
 
   ngOnDestroy(): void {
     this.routerSub?.unsubscribe();
   }
 
+  @HostListener('window:keydown.escape')
+  onEscape(): void {
+    this.sidebarOpen.set(false);
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    if (this.isMobile()) {
+      this.sidebarOpen.set(false);
+    }
+  }
+
+  toggleNav(): void {
+    this.sidebarOpen.update((open) => !open);
+  }
+
+  closeMobileNav(): void {
+    if (this.isMobile()) {
+      this.sidebarOpen.set(false);
+    }
+  }
+
   logout(): void {
     this.auth.logout();
   }
 
+  private isMobile(): boolean {
+    return typeof window !== 'undefined' && window.matchMedia('(max-width: 860px)').matches;
+  }
+
   private carregarResumo(): void {
-    this.reservaService.obter().subscribe({
+    this.reservaService.obter({ skipLoading: true }).subscribe({
       next: (perfil) => this.perfil.set(perfil),
       error: () => {
         // Mantém o último valor conhecido; o restante das telas trata erros locais.

@@ -7,6 +7,7 @@ import {
   PerfilFinanceiro,
   RegistrarMovimentacaoReservaRequest
 } from '../models/reserva.model';
+import { SKIP_LOADING_HEADER } from '../../../core/http/loading.interceptor';
 
 @Injectable({ providedIn: 'root' })
 export class ReservaService {
@@ -14,8 +15,10 @@ export class ReservaService {
 
   constructor(private readonly http: HttpClient) {}
 
-  obter() {
-    return this.http.get<PerfilFinanceiro>(this.baseUrl);
+  obter(options?: { skipLoading?: boolean }) {
+    return this.http.get<PerfilFinanceiro>(this.baseUrl, {
+      headers: options?.skipLoading ? { [SKIP_LOADING_HEADER]: '1' } : undefined
+    });
   }
 
   atualizar(request: AtualizarPerfilRequest) {

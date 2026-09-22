@@ -8,6 +8,10 @@ import { formatCurrency, formatMonthLabel } from '../../../../shared/utils/forma
 import { ToastService } from '../../../../shared/toast/toast.service';
 
 type FormKind = 'fixo' | 'variavel' | 'parcela' | null;
+type EditTarget =
+  | { kind: 'fixo'; id: string }
+  | { kind: 'variavel'; id: string }
+  | null;
 
 @Component({
   selector: 'app-despesas-page',
@@ -20,6 +24,7 @@ export class DespesasPageComponent implements OnInit {
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly formKind = signal<FormKind>(null);
+  readonly editing = signal<EditTarget>(null);
   readonly errorMessage = signal<string | null>(null);
   readonly fixos = signal<DespesaRecorrente[]>([]);
   readonly variaveis = signal<Despesa[]>([]);
@@ -68,6 +73,10 @@ export class DespesasPageComponent implements OnInit {
     }, 0);
   }
 
+  get isEditing(): boolean {
+    return this.editing() !== null;
+  }
+
   carregar(): void {
     this.loading.set(true);
     this.errorMessage.set(null);
@@ -93,8 +102,56 @@ export class DespesasPageComponent implements OnInit {
   }
 
   openForm(kind: FormKind): void {
-    this.formKind.set(this.formKind() === kind ? null : kind);
+    if (!kind) {
+      this.closeForm();
+      return;
+    }
+
+    this.editing.set(null);
+    this.resetForm();
+    this.formKind.set(kind);
     this.errorMessage.set(null);
+  }
+
+  closeForm(): void {
+    this.formKind.set(null);
+    this.editing.set(null);
+    this.resetForm();
+    this.errorMessage.set(null);
+  }
+
+  editarFixo(item: DespesaRecorrente): void {
+    this.editing.set({ kind: 'fixo', id: item.id });
+    this.formKind.set('fixo');
+    this.errorMessage.set(null);
+    this.form.reset({
+      descricao: item.descricao,
+      valor: item.valor,
+      categoria: item.categoria ?? '',
+      diaReferencia: item.diaReferencia,
+      dataInicio: item.dataInicio.slice(0, 10),
+      dataPrevista: this.hoje(),
+      numeroParcelas: 1,
+      dataCompra: this.hoje(),
+      diaVencimentoParcela: 10
+    });
+  }
+
+  editarVariavel(item: Despesa): void {
+    this.editing.set({ kind: 'variavel', id: item.id });
+    this.formKind.set('variavel');
+    this.errorMessage.set(null);
+    this.form.reset({
+      descricao: item.descricao,
+      valor: item.valor,
+      categoria: item.categoria ?? '',
+      diaReferencia: 10,
+      dataInicio: this.hoje(),
+      dataPrevista: item.dataPrevista.slice(0, 10),
+      numeroParcelas: 1,
+      dataCompra: this.hoje(),
+      diaVencimentoParcela: 10
+    });
   }
 
   submit(): void {
@@ -105,11 +162,29 @@ export class DespesasPageComponent implements OnInit {
 
     const value = this.form.getRawValue();
     const kind = this.formKind();
+    const edit = this.editing();
     this.saving.set(true);
     this.errorMessage.set(null);
 
     let request$: Observable<unknown>;
-    if (kind === 'fixo') {
+
+    if (edit?.kind === 'fixo') {
+      request$ = this.despesaService.atualizarRecorrente(edit.id, {
+        descricao: value.descricao.trim(),
+        valor: Number(value.valor),
+        diaReferencia: Number(value.diaReferencia),
+        dataInicio: value.dataInicio,
+        dataFim: null,
+        categoria: value.categoria.trim() || null
+      });
+    } else if (edit?.kind === 'variavel') {
+      request$ = this.despesaService.atualizar(edit.id, {
+        descricao: value.descricao.trim(),
+        valor: Number(value.valor),
+        dataPrevista: value.dataPrevista,
+        categoria: value.categoria.trim() || null
+      });
+    } else if (kind === 'fixo') {
       request$ = this.despesaService.criarRecorrente({
         descricao: value.descricao.trim(),
         valor: Number(value.valor),
@@ -138,9 +213,11 @@ export class DespesasPageComponent implements OnInit {
     request$.subscribe({
       next: () => {
         this.saving.set(false);
-        this.formKind.set(null);
-        this.resetForm();
-        this.toast.success('Despesa salva', 'A projeção já considera esse gasto.');
+        this.closeForm();
+        this.toast.success(
+          edit ? 'Despesa atualizada' : 'Despesa salva',
+          'A projeção já considera esse gasto.'
+        );
         this.carregar();
       },
       error: (error: HttpErrorResponse) => {
@@ -200,6 +277,19 @@ export class DespesasPageComponent implements OnInit {
       return 'Sem parcelas ativas';
     }
     return `${ativas.length}x de ${formatCurrency(ativas[0].valor)}`;
+  }
+
+  formTitle(kind: Exclude<FormKind, null>): string {
+    if (this.isEditing) {
+      return kind === 'fixo' ? 'Editar gasto fixo' : 'Editar despesa variável';
+    }
+    if (kind === 'fixo') {
+      return 'Novo gasto fixo';
+    }
+    if (kind === 'variavel') {
+      return 'Nova despesa variável';
+    }
+    return 'Novo parcelamento';
   }
 
   private resetForm(): void {

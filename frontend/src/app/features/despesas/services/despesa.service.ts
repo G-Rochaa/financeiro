@@ -2,6 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import {
+  AtualizarDespesaRecorrenteRequest,
+  AtualizarDespesaRequest,
   CriarDespesaRecorrenteRequest,
   CriarDespesaRequest,
   CriarParcelamentoRequest,
@@ -22,6 +24,10 @@ export class DespesaService {
     return this.http.post<Despesa>(`${environment.apiUrl}/despesas`, request);
   }
 
+  atualizar(id: string, request: AtualizarDespesaRequest) {
+    return this.http.put<Despesa>(`${environment.apiUrl}/despesas/${id}`, request);
+  }
+
   cancelar(id: string) {
     return this.http.post<void>(`${environment.apiUrl}/despesas/${id}/cancelar`, {});
   }
@@ -32,6 +38,10 @@ export class DespesaService {
 
   criarRecorrente(request: CriarDespesaRecorrenteRequest) {
     return this.http.post<DespesaRecorrente>(`${environment.apiUrl}/despesas-recorrentes`, request);
+  }
+
+  atualizarRecorrente(id: string, request: AtualizarDespesaRecorrenteRequest) {
+    return this.http.put<DespesaRecorrente>(`${environment.apiUrl}/despesas-recorrentes/${id}`, request);
   }
 
   desativarRecorrente(id: string) {

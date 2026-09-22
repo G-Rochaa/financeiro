@@ -25,6 +25,8 @@ export interface CriarReceitaRequest {
   categoria?: string | null;
 }
 
+export type AtualizarReceitaRequest = CriarReceitaRequest;
+
 export interface CriarReceitaRecorrenteRequest {
   descricao: string;
   valor: number;
@@ -33,3 +35,6 @@ export interface CriarReceitaRecorrenteRequest {
   dataFim?: string | null;
   categoria?: string | null;
 }
+
+export type AtualizarReceitaRecorrenteRequest = CriarReceitaRecorrenteRequest;
+

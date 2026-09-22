@@ -1,6 +1,4 @@
-@if (loading()) {
-  <p class="state">Carregando reserva...</p>
-} @else {
+@if (!loading()) {
   <div class="page">
     <header class="page-header">
       <div>

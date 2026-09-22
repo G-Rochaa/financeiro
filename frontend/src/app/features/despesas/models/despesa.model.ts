@@ -42,6 +42,8 @@ export interface CriarDespesaRequest {
   categoria?: string | null;
 }
 
+export type AtualizarDespesaRequest = CriarDespesaRequest;
+
 export interface CriarDespesaRecorrenteRequest {
   descricao: string;
   valor: number;
@@ -50,6 +52,8 @@ export interface CriarDespesaRecorrenteRequest {
   dataFim?: string | null;
   categoria?: string | null;
 }
+
+export type AtualizarDespesaRecorrenteRequest = CriarDespesaRecorrenteRequest;
 
 export interface CriarParcelamentoRequest {
   descricao: string;
