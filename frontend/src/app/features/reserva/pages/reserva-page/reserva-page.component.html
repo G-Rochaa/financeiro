@@ -5,8 +5,8 @@
         <p class="eyebrow"><i class="bi bi-piggy-bank" aria-hidden="true"></i> Reserva</p>
         <h1>Sua rede de segurança</h1>
         <p class="subtitle">
-          Acompanhe quanto você tem, o mínimo desejado e a meta. A reserva é um balde
-          separado da conta — a projeção só alerta se o saldo puder ficar negativo.
+          Acompanhe o valor atual e a meta da reserva. É um balde separado da conta —
+          a projeção só alerta se o saldo puder ficar negativo; nada é debitado sozinho.
         </p>
       </div>
     </header>
@@ -22,12 +22,13 @@
           <p class="stat__value">{{ formatCurrency(data.reserva.valorAtual) }}</p>
         </article>
         <article class="stat">
-          <p class="stat__label">Reserva mínima</p>
-          <p class="stat__value warning">{{ formatCurrency(data.saldoMinimoDesejado) }}</p>
+          <p class="stat__label">Meta da reserva</p>
+          <p class="stat__value">{{ formatCurrency(data.reserva.meta ?? 0) }}</p>
         </article>
         <article class="stat">
-          <p class="stat__label">Meta</p>
-          <p class="stat__value">{{ formatCurrency(data.reserva.meta ?? 0) }}</p>
+          <p class="stat__label">Piso da conta</p>
+          <p class="stat__value warning">{{ formatCurrency(data.saldoMinimoDesejado) }}</p>
+          <p class="stat__hint">Saldo mínimo desejado — não faz parte da reserva</p>
         </article>
       </section>
 
@@ -44,16 +45,10 @@
         </div>
         <div class="progress-bar">
           <div class="progress-bar__fill" [style.width.%]="progressoMeta"></div>
-          @if (data.reserva.meta && data.reserva.meta > 0) {
-            <span
-              class="progress-bar__marker"
-              [style.left.%]="marcadorMinimo"
-              title="Reserva mínima"
-            ></span>
-          }
         </div>
         <p class="hint">
-          A linha marca sua reserva mínima ({{ formatCurrency(data.saldoMinimoDesejado) }}).
+          Progresso só da reserva. O piso da conta
+          ({{ formatCurrency(data.saldoMinimoDesejado) }}) é configurado nos ajustes abaixo.
         </p>
       </section>
 
@@ -81,7 +76,7 @@
 
         <article class="card panel">
           <h2>Ajustes rápidos</h2>
-          <p class="hint">Saldo, mínimo e meta recalculam a projeção.</p>
+          <p class="hint">Saldo da conta, piso da conta e meta da reserva recalculam a projeção.</p>
           <form [formGroup]="ajustesForm" (ngSubmit)="salvarAjustes()">
             <div class="form-grid">
               <label class="field">
@@ -89,11 +84,11 @@
                 <input type="number" min="0" step="0.01" formControlName="saldoDisponivel" />
               </label>
               <label class="field">
-                <span>Reserva mínima</span>
+                <span>Saldo mínimo desejado (conta)</span>
                 <input type="number" min="0" step="0.01" formControlName="saldoMinimoDesejado" />
               </label>
               <label class="field">
-                <span>Meta de reserva</span>
+                <span>Meta da reserva</span>
                 <input type="number" min="0" step="0.01" formControlName="reservaMeta" />
               </label>
             </div>

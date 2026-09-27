@@ -73,7 +73,10 @@ export class ProjecaoPageComponent implements OnInit {
       next: (data) => {
         this.projecao.set(data);
         const firstRisk = data.meses.findIndex(
-          (m) => m.classificacao === 'AbaixoReservaMinima' || m.classificacao === 'Apertado'
+          (m) =>
+            m.classificacao === 'AbaixoSaldoMinimo' ||
+            m.classificacao === 'AbaixoReservaMinima' ||
+            m.classificacao === 'Apertado'
         );
         this.selectedIndex.set(firstRisk >= 0 ? firstRisk : 0);
         this.loading.set(false);
@@ -97,8 +100,9 @@ export class ProjecaoPageComponent implements OnInit {
         return 'Saudável';
       case 'Apertado':
         return 'Apertado';
+      case 'AbaixoSaldoMinimo':
       case 'AbaixoReservaMinima':
-        return 'Abaixo da reserva';
+        return 'Abaixo do mínimo';
       default:
         return classificacao;
     }
@@ -112,6 +116,7 @@ export class ProjecaoPageComponent implements OnInit {
         return 'badge--healthy';
       case 'Apertado':
         return 'badge--tight';
+      case 'AbaixoSaldoMinimo':
       case 'AbaixoReservaMinima':
         return 'badge--breach';
       default:

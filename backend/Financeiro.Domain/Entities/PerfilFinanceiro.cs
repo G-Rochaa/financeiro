@@ -3,7 +3,13 @@ namespace Financeiro.Domain.Entities;
 public class PerfilFinanceiro : EntityBase
 {
     public decimal SaldoDisponivel { get; private set; }
+
+    /// <summary>
+    /// Piso desejado do saldo da conta (não é o balde da reserva financeira).
+    /// Usado na classificação da projeção; a reserva permanece separada.
+    /// </summary>
     public decimal SaldoMinimoDesejado { get; private set; }
+
     public DateTime DataAtualizacaoSaldo { get; private set; }
 
     public ReservaFinanceira Reserva { get; private set; } = null!;

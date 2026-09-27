@@ -5,5 +5,6 @@ public enum ClassificacaoSaldo
     SobraAlta = 1,
     Saudavel = 2,
     Apertado = 3,
-    AbaixoReservaMinima = 4
+    /// <summary>Saldo da conta abaixo do piso (SaldoMinimoDesejado) — não se refere ao balde da reserva.</summary>
+    AbaixoSaldoMinimo = 4
 }

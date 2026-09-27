@@ -119,7 +119,7 @@ public sealed class MotorProjecaoFinanceira : IMotorProjecaoFinanceira
     private static ClassificacaoSaldo ClassificarSaldo(decimal saldoReferencia, decimal saldoMinimo)
     {
         if (saldoReferencia < saldoMinimo)
-            return ClassificacaoSaldo.AbaixoReservaMinima;
+            return ClassificacaoSaldo.AbaixoSaldoMinimo;
 
         if (saldoReferencia < saldoMinimo * 1.5m)
             return ClassificacaoSaldo.Apertado;

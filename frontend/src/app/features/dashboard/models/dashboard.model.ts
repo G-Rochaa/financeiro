@@ -56,6 +56,5 @@ export interface Dashboard {
     valorAtual: number;
     meta: number | null;
     progressoMetaPercentual: number | null;
-    saldoMinimoDesejado: number;
   };
 }

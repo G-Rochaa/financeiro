@@ -108,6 +108,13 @@ h2 {
   text-transform: uppercase;
 }
 
+.stat__hint {
+  margin: 0.25rem 0 0;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+
 .stat__value,
 .progress-card__header strong,
 .mov-list strong {

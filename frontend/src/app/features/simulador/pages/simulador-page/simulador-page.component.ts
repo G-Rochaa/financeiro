@@ -98,12 +98,12 @@ export class SimuladorPageComponent implements OnInit {
       if (data.compraPrecisariaUsarReserva) {
         return `Com essa compra, a conta pode ficar negativa (menor saldo: ${menorDepois}). A reserva não é usada automaticamente.`;
       }
-      return `Com essa compra, a projeção fica abaixo do mínimo desejado (${minimo}). Menor saldo: ${menorDepois}.`;
+      return `Com essa compra, a projeção fica abaixo do piso da conta (${minimo}). Menor saldo: ${menorDepois}.`;
     }
     if (this.verdict === 'caution') {
-      return `Seu saldo continua acima da reserva, mas fica apertado. Menor saldo do ano: ${menorDepois}.`;
+      return `Seu saldo continua acima do piso da conta, mas fica apertado. Menor saldo do ano: ${menorDepois}.`;
     }
-    return `Mesmo com a compra, você mantém a reserva o ano todo. Menor saldo do ano: ${menorDepois}.`;
+    return `Mesmo com a compra, o saldo se mantém confortável o ano todo. Menor saldo: ${menorDepois}.`;
   }
 
   monthLabel(offset: number): string {
@@ -169,7 +169,7 @@ export class SimuladorPageComponent implements OnInit {
 
     this.toast.success(
       'Compra tranquila',
-      'Mesmo com a compra, a reserva se mantém ao longo do ano.'
+      'Mesmo com a compra, o saldo da conta se mantém confortável ao longo do ano.'
     );
   }
 

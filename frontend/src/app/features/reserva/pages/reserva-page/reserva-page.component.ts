@@ -67,14 +67,6 @@ export class ReservaPageComponent implements OnInit {
     return Math.min(100, Math.round((perfil.reserva.valorAtual / meta) * 100));
   }
 
-  get marcadorMinimo(): number {
-    const perfil = this.perfil();
-    if (!perfil?.reserva.meta || perfil.reserva.meta <= 0) {
-      return 0;
-    }
-    return Math.min(100, (perfil.saldoMinimoDesejado / perfil.reserva.meta) * 100);
-  }
-
   get mesesUsandoReserva(): string[] {
     return this.projecao()?.mesesPrecisariaUsarReserva ?? [];
   }

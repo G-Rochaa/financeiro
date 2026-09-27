@@ -92,7 +92,8 @@ export class ProjectionChartComponent {
         return 'dot--healthy';
       case 'Apertado':
         return 'dot--tight';
-      case 'AbaixoReservaMinima':
+      case 'AbaixoSaldoMinimo':
+      case 'AbaixoReservaMinima': // compat legado
         return 'dot--breach';
       default:
         return 'dot--healthy';

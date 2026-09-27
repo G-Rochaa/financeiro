@@ -1,6 +1,7 @@
 using Financeiro.Application.DTOs.Parcelamentos;
 using Financeiro.Application.Exceptions;
 using Financeiro.Application.Interfaces;
+using Financeiro.Domain;
 using Financeiro.Domain.Entities;
 using Financeiro.Domain.Repositories;
 
@@ -51,7 +52,7 @@ public class ParcelamentoService : IParcelamentoService
     public async Task CancelarParcelasFuturasAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var parcelamento = await ObterAsync(id, cancellationToken);
-        parcelamento.CancelarParcelasFuturas(DateOnly.FromDateTime(DateTime.UtcNow));
+        parcelamento.CancelarParcelasFuturas(DataReferenciaProjecao.Hoje());
         await _repository.SalvarAlteracoesAsync(cancellationToken);
     }
 

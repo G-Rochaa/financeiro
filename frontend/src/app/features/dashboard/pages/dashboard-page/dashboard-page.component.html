@@ -106,12 +106,15 @@
             <h3>Mês mais apertado</h3>
             <p
               class="insight__value"
-              [class.insight__value--danger]="data.projecao.menorSaldo < data.reserva.saldoMinimoDesejado"
+              [class.insight__value--danger]="data.projecao.menorSaldo < data.projecao.saldoMinimoDesejado"
             >
               {{ formatCurrency(data.projecao.menorSaldo) }}
             </p>
             <p class="insight__meta">{{ formatMonthLabel(data.projecao.mesMenorSaldo) }}</p>
-            <p class="insight__hint">Menor saldo projetado no período. Mantenha a reserva de olho.</p>
+            <p class="insight__hint">
+              Menor saldo projetado no período. Piso da conta:
+              {{ formatCurrency(data.projecao.saldoMinimoDesejado) }}.
+            </p>
           </article>
 
           <article class="card insight">
@@ -124,7 +127,7 @@
               <div class="progress__bar" [style.width.%]="progressoReserva(data)"></div>
             </div>
             <p class="insight__hint">
-              {{ progressoReserva(data) }}% da meta · mínimo {{ formatCurrency(data.reserva.saldoMinimoDesejado) }}
+              {{ progressoReserva(data) }}% da meta · balde separado da conta
             </p>
           </article>
         </section>
