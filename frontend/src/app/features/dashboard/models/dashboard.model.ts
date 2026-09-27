@@ -1,3 +1,13 @@
+export interface EventoFluxo {
+  dataOcorrencia: string; // 'YYYY-MM-DD'
+  descricao: string;
+  tipo: 'Receita' | 'Despesa';
+  valor: number;
+  saldoCorrido: number;
+  origem: string;
+  simulado: boolean;
+}
+
 export interface MesProjecao {
   mes: string;
   saldoInicial: number;
@@ -5,9 +15,11 @@ export interface MesProjecao {
   totalDespesas: number;
   saldoFinal: number;
   sobraDoMes: number;
+  menorSaldo: number;
   classificacao: string;
   abaixoSaldoMinimo: boolean;
   precisariaUsarReserva: boolean;
+  eventos: EventoFluxo[];
 }
 
 export interface Projecao {

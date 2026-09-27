@@ -9,6 +9,8 @@ public sealed record MesProjecao(
     decimal TotalDespesas,
     decimal SaldoFinal,
     decimal SobraDoMes,
+    decimal MenorSaldo,
     ClassificacaoSaldo Classificacao,
     bool AbaixoSaldoMinimo,
-    bool PrecisariaUsarReserva);
+    bool PrecisariaUsarReserva,
+    IReadOnlyList<EventoProjetado> Eventos);

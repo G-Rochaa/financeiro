@@ -10,25 +10,25 @@ namespace Financeiro.Api.Controllers;
 [Route("api/perfil-financeiro")]
 public class PerfilFinanceiroController : ControllerBase
 {
-    private readonly IPerfilFinanceiroService _service;
+    private readonly IPerfilFinanceiroService _perfilFinanceiroService;
 
-    public PerfilFinanceiroController(IPerfilFinanceiroService service) => _service = service;
+    public PerfilFinanceiroController(IPerfilFinanceiroService service) => _perfilFinanceiroService = service;
 
     [HttpGet]
     public Task<PerfilFinanceiroResponse> Obter(CancellationToken cancellationToken) =>
-        _service.ObterAsync(cancellationToken);
+        _perfilFinanceiroService.ObterAsync(cancellationToken);
 
     [HttpPut]
     public Task<PerfilFinanceiroResponse> Atualizar([FromBody] AtualizarPerfilRequest request, CancellationToken cancellationToken) =>
-        _service.AtualizarAsync(request, cancellationToken);
+        _perfilFinanceiroService.AtualizarAsync(request, cancellationToken);
 
     [HttpGet("reserva/movimentacoes")]
     public Task<IReadOnlyList<MovimentacaoReservaResponse>> ListarMovimentacoes(CancellationToken cancellationToken) =>
-        _service.ListarMovimentacoesReservaAsync(cancellationToken);
+        _perfilFinanceiroService.ListarMovimentacoesReservaAsync(cancellationToken);
 
     [HttpPost("reserva/movimentacoes")]
     public Task<MovimentacaoReservaResponse> RegistrarMovimentacao(
         [FromBody] RegistrarMovimentacaoReservaRequest request,
         CancellationToken cancellationToken) =>
-        _service.RegistrarMovimentacaoReservaAsync(request, cancellationToken);
+        _perfilFinanceiroService.RegistrarMovimentacaoReservaAsync(request, cancellationToken);
 }

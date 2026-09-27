@@ -138,9 +138,9 @@ h2 {
 
 .month-row {
   display: grid;
-  grid-template-columns: 7rem 1fr 6.5rem 7rem;
+  grid-template-columns: 6.5rem 1fr 5.5rem 5.5rem 5.5rem;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
   width: 100%;
   padding: 0.85rem 1.15rem;
   border: 0;
@@ -247,6 +247,121 @@ h2 {
   line-height: 1.4;
 }
 
+/* ── Timeline de eventos ─────────────────────────────── */
+.eventos-section {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+}
+
+.eventos-title {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.85rem;
+}
+
+.timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.timeline-item {
+  display: grid;
+  grid-template-columns: 2.5rem 1.1rem 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  border-radius: 0.65rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  transition: background 0.15s;
+
+  &:hover {
+    background: var(--surface-raised, #f7f7f8);
+  }
+}
+
+.timeline-day {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.timeline-icon {
+  font-size: 0.85rem;
+}
+
+.timeline-item--receita .timeline-icon {
+  color: var(--positive);
+}
+
+.timeline-item--despesa .timeline-icon {
+  color: var(--danger);
+}
+
+.timeline-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.timeline-desc {
+  font-size: 0.88rem;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.timeline-origem {
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+}
+
+.timeline-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.05rem;
+  min-width: 0;
+}
+
+.timeline-valor {
+  font-size: 0.85rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.timeline-saldo {
+  font-size: 0.72rem;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.no-eventos {
+  margin-top: 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.85rem;
+  color: var(--muted-foreground);
+  text-align: center;
+}
+
 .positive {
   color: var(--positive);
 }
@@ -275,5 +390,9 @@ h2 {
 
   .month-row .badge {
     justify-self: end;
+  }
+
+  .month-row__metric {
+    align-items: flex-start;
   }
 }

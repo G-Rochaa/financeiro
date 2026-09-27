@@ -26,6 +26,23 @@ export class ProjecaoPageComponent implements OnInit {
   formatSignedCurrency = formatSignedCurrency;
   formatMonthLabel = formatMonthLabel;
 
+  formatDate(dateStr: string): string {
+    const [, month, day] = dateStr.split('-');
+    return `${day}/${month}`;
+  }
+
+  origemLabel(origem: string): string {
+    switch (origem) {
+      case 'ReceitaRecorrente': return 'Receita recorrente';
+      case 'DespesaRecorrente': return 'Despesa recorrente';
+      case 'Parcela': return 'Parcela';
+      case 'Receita': return 'Receita avulsa';
+      case 'Despesa': return 'Despesa avulsa';
+      case 'Simulacao': return 'Simulação';
+      default: return origem;
+    }
+  }
+
   constructor(private readonly projecaoService: ProjecaoService) {}
 
   ngOnInit(): void {

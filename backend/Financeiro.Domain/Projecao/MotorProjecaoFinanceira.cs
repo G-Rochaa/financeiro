@@ -7,46 +7,81 @@ public sealed class MotorProjecaoFinanceira : IMotorProjecaoFinanceira
 {
     public ProjecaoFinanceira Projetar(ContextoProjecao contexto)
     {
-        var meses = new List<MesProjecao>();
+        var meses = new List<MesProjecao>(contexto.QuantidadeMeses);
         var saldo = contexto.SaldoDisponivelInicial;
         var mesAtual = contexto.MesInicial;
 
         for (var i = 0; i < contexto.QuantidadeMeses; i++)
         {
-            var fluxosDoMes = contexto.Fluxos.Where(f => f.Mes.Equals(mesAtual)).ToList();
-            var receitas = fluxosDoMes.Where(f => f.Tipo == TipoFluxoCaixa.Receita).Sum(f => f.Valor);
-            var despesas = fluxosDoMes.Where(f => f.Tipo == TipoFluxoCaixa.Despesa).Sum(f => f.Valor);
-            var saldoInicial = saldo;
-            var saldoFinal = saldoInicial + receitas - despesas;
-            var sobra = receitas - despesas;
+            var eventosDoMes = contexto.Fluxos
+                .Where(f => f.Mes.Equals(mesAtual))
+                .OrderBy(f => f.DataOcorrencia)
+                .ThenBy(f => f.Tipo) // Receita (1) antes de Despesa (2)
+                .ThenBy(f => f.Origem)
+                .ThenBy(f => f.Descricao)
+                .ToList();
 
-            var classificacao = ClassificarSaldo(saldoFinal, contexto.SaldoMinimoDesejado);
-            var abaixoMinimo = saldoFinal < contexto.SaldoMinimoDesejado;
-            var precisariaReserva = saldoFinal < 0;
+            var saldoInicial = saldo;
+            var totalReceitas = 0m;
+            var totalDespesas = 0m;
+            var menorSaldo = saldoInicial;
+            var eventosProjetados = new List<EventoProjetado>(eventosDoMes.Count);
+
+            foreach (var fluxo in eventosDoMes)
+            {
+                if (fluxo.Tipo == TipoFluxoCaixa.Receita)
+                {
+                    saldo += fluxo.Valor;
+                    totalReceitas += fluxo.Valor;
+                }
+                else
+                {
+                    saldo -= fluxo.Valor;
+                    totalDespesas += fluxo.Valor;
+                }
+
+                if (saldo < menorSaldo)
+                    menorSaldo = saldo;
+
+                eventosProjetados.Add(new EventoProjetado(
+                    fluxo.DataOcorrencia,
+                    fluxo.Descricao,
+                    fluxo.Tipo,
+                    fluxo.Valor,
+                    fluxo.Origem,
+                    fluxo.Simulado,
+                    saldo));
+            }
+
+            var saldoFinal = saldo;
+            var sobra = totalReceitas - totalDespesas;
+            var abaixoMinimo = menorSaldo < contexto.SaldoMinimoDesejado;
+            var precisariaReserva = menorSaldo < 0;
 
             meses.Add(new MesProjecao(
                 mesAtual,
                 saldoInicial,
-                receitas,
-                despesas,
+                totalReceitas,
+                totalDespesas,
                 saldoFinal,
                 sobra,
-                classificacao,
+                menorSaldo,
+                ClassificarSaldo(menorSaldo, contexto.SaldoMinimoDesejado),
                 abaixoMinimo,
-                precisariaReserva));
+                precisariaReserva,
+                eventosProjetados));
 
-            saldo = saldoFinal;
             mesAtual = mesAtual.Proximo();
         }
 
-        var menor = meses.MinBy(m => m.SaldoFinal)!;
+        var menor = meses.MinBy(m => m.MenorSaldo)!;
         var maiorSobra = meses.MaxBy(m => m.SobraDoMes)!;
 
         return new ProjecaoFinanceira(
             meses,
             contexto.SaldoDisponivelInicial,
             meses[^1].SaldoFinal,
-            menor.SaldoFinal,
+            menor.MenorSaldo,
             menor.Mes,
             maiorSobra.SobraDoMes,
             maiorSobra.Mes,
@@ -75,15 +110,15 @@ public sealed class MotorProjecaoFinanceira : IMotorProjecaoFinanceira
             precisariaReserva);
     }
 
-    private static ClassificacaoSaldo ClassificarSaldo(decimal saldoFinal, decimal saldoMinimo)
+    private static ClassificacaoSaldo ClassificarSaldo(decimal saldoReferencia, decimal saldoMinimo)
     {
-        if (saldoFinal < saldoMinimo)
+        if (saldoReferencia < saldoMinimo)
             return ClassificacaoSaldo.AbaixoReservaMinima;
 
-        if (saldoFinal < saldoMinimo * 1.5m)
+        if (saldoReferencia < saldoMinimo * 1.5m)
             return ClassificacaoSaldo.Apertado;
 
-        if (saldoFinal < saldoMinimo * 3m)
+        if (saldoReferencia < saldoMinimo * 3m)
             return ClassificacaoSaldo.Saudavel;
 
         return ClassificacaoSaldo.SobraAlta;

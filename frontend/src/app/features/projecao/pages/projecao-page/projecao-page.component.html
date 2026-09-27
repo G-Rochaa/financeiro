@@ -5,8 +5,8 @@
         <p class="eyebrow"><i class="bi bi-graph-up" aria-hidden="true"></i> Projeção financeira</p>
         <h1>Sua linha do tempo dos próximos 12 meses</h1>
         <p class="subtitle">
-          Acompanhe o saldo projetado mês a mês e identifique quando a situação aperta.
-          Selecione um mês para ver os totais do período.
+          Acompanhe o saldo projetado mês a mês, o menor ponto de cada período
+          e os lançamentos previstos dia a dia.
         </p>
       </div>
     </header>
@@ -80,8 +80,14 @@
                     </strong>
                   </span>
                   <span class="month-row__metric">
-                    <small>Saldo</small>
+                    <small>Menor</small>
                     <strong [class.danger]="mes.abaixoSaldoMinimo">
+                      {{ formatCurrency(mes.menorSaldo) }}
+                    </strong>
+                  </span>
+                  <span class="month-row__metric">
+                    <small>Final</small>
+                    <strong>
                       {{ formatCurrency(mes.saldoFinal) }}
                     </strong>
                   </span>
@@ -119,6 +125,12 @@
                 </dd>
               </div>
               <div>
+                <dt>Menor saldo</dt>
+                <dd [class.danger]="mes.abaixoSaldoMinimo">
+                  {{ formatCurrency(mes.menorSaldo) }}
+                </dd>
+              </div>
+              <div>
                 <dt>Saldo final</dt>
                 <dd>{{ formatCurrency(mes.saldoFinal) }}</dd>
               </div>
@@ -126,6 +138,37 @@
 
             @if (mes.precisariaUsarReserva) {
               <p class="notice">Neste mês a projeção indica uso da reserva de emergência.</p>
+            }
+
+            @if (mes.eventos?.length) {
+              <div class="eventos-section">
+                <h3 class="eventos-title">
+                  <i class="bi bi-calendar3" aria-hidden="true"></i>
+                  Lançamentos previstos
+                </h3>
+                <ul class="timeline">
+                  @for (evento of mes.eventos; track $index) {
+                    <li class="timeline-item" [class.timeline-item--receita]="evento.tipo === 'Receita'" [class.timeline-item--despesa]="evento.tipo !== 'Receita'">
+                      <span class="timeline-day">{{ formatDate(evento.dataOcorrencia) }}</span>
+                      <span class="timeline-icon">
+                        <i class="bi" [class.bi-arrow-down-circle-fill]="evento.tipo === 'Receita'" [class.bi-arrow-up-circle-fill]="evento.tipo !== 'Receita'" aria-hidden="true"></i>
+                      </span>
+                      <span class="timeline-body">
+                        <span class="timeline-desc">{{ evento.descricao }}</span>
+                        <span class="timeline-origem">{{ origemLabel(evento.origem) }}</span>
+                      </span>
+                      <span class="timeline-right">
+                        <span class="timeline-valor" [class.positive]="evento.tipo === 'Receita'" [class.danger]="evento.tipo !== 'Receita'">
+                          {{ evento.tipo === 'Receita' ? '+' : '-' }}{{ formatCurrency(evento.valor) }}
+                        </span>
+                        <span class="timeline-saldo">após {{ formatCurrency(evento.saldoCorrido) }}</span>
+                      </span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            } @else {
+              <p class="no-eventos">Nenhum lançamento previsto neste mês.</p>
             }
           </aside>
         }

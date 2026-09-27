@@ -45,7 +45,7 @@ public class ProjecaoContextBuilder : IProjecaoContextBuilder
         var receitasRecorrentes = await _receitaRecorrenteRepository.ListarAtivasAsync(usuarioId, cancellationToken);
         var despesas = await _despesaRepository.ListarAtivasFuturasAsync(usuarioId, dataReferencia, cancellationToken);
         var despesasRecorrentes = await _despesaRecorrenteRepository.ListarAtivasAsync(usuarioId, cancellationToken);
-        var parcelas = await _parcelamentoRepository.ListarParcelasAtivasFuturasAsync(usuarioId, dataReferencia, cancellationToken);
+        var parcelamentos = await _parcelamentoRepository.ListarPorUsuarioAsync(usuarioId, cancellationToken);
 
         var fluxos = ExpansorFluxosCaixa.Expandir(
             dataReferencia,
@@ -55,7 +55,7 @@ public class ProjecaoContextBuilder : IProjecaoContextBuilder
             receitasRecorrentes,
             despesas,
             despesasRecorrentes,
-            parcelas,
+            parcelamentos,
             fluxosExtras);
 
         return new ContextoProjecao(

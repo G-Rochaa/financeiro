@@ -13,6 +13,15 @@ public record ProjecaoResponse(
     IReadOnlyList<string> MesesPrecisariaUsarReserva,
     IReadOnlyList<MesProjecaoResponse> Meses);
 
+public record EventoFluxoResponse(
+    string DataOcorrencia,
+    string Descricao,
+    string Tipo,
+    decimal Valor,
+    decimal SaldoCorrido,
+    string Origem,
+    bool Simulado);
+
 public record MesProjecaoResponse(
     string Mes,
     decimal SaldoInicial,
@@ -20,9 +29,11 @@ public record MesProjecaoResponse(
     decimal TotalDespesas,
     decimal SaldoFinal,
     decimal SobraDoMes,
+    decimal MenorSaldo,
     string Classificacao,
     bool AbaixoSaldoMinimo,
-    bool PrecisariaUsarReserva);
+    bool PrecisariaUsarReserva,
+    IReadOnlyList<EventoFluxoResponse> Eventos);
 
 public record DashboardResponse(
     decimal RendaMensalRecorrente,

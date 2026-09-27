@@ -10,29 +10,29 @@ namespace Financeiro.Api.Controllers;
 [Route("api/receitas")]
 public class ReceitasController : ControllerBase
 {
-    private readonly IReceitaService _service;
+    private readonly IReceitaService _receitaService;
 
-    public ReceitasController(IReceitaService service) => _service = service;
+    public ReceitasController(IReceitaService service) => _receitaService = service;
 
     [HttpGet]
     public Task<IReadOnlyList<ReceitaResponse>> Listar(CancellationToken cancellationToken) =>
-        _service.ListarAsync(cancellationToken);
+        _receitaService.ListarAsync(cancellationToken);
 
     [HttpPost]
     public Task<ReceitaResponse> Criar([FromBody] CriarReceitaRequest request, CancellationToken cancellationToken) =>
-        _service.CriarAsync(request, cancellationToken);
+        _receitaService.CriarAsync(request, cancellationToken);
 
     [HttpPut("{id:guid}")]
     public Task<ReceitaResponse> Atualizar(Guid id, [FromBody] AtualizarReceitaRequest request, CancellationToken cancellationToken) =>
-        _service.AtualizarAsync(id, request, cancellationToken);
+        _receitaService.AtualizarAsync(id, request, cancellationToken);
 
     [HttpPost("{id:guid}/concluir")]
     public Task Concluir(Guid id, CancellationToken cancellationToken) =>
-        _service.ConcluirAsync(id, cancellationToken);
+        _receitaService.ConcluirAsync(id, cancellationToken);
 
     [HttpPost("{id:guid}/cancelar")]
     public Task Cancelar(Guid id, CancellationToken cancellationToken) =>
-        _service.CancelarAsync(id, cancellationToken);
+        _receitaService.CancelarAsync(id, cancellationToken);
 }
 
 [ApiController]

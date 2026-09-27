@@ -10,29 +10,29 @@ namespace Financeiro.Api.Controllers;
 [Route("api/despesas")]
 public class DespesasController : ControllerBase
 {
-    private readonly IDespesaService _service;
+    private readonly IDespesaService _despesaService;
 
-    public DespesasController(IDespesaService service) => _service = service;
+    public DespesasController(IDespesaService service) => _despesaService = service;
 
     [HttpGet]
     public Task<IReadOnlyList<DespesaResponse>> Listar(CancellationToken cancellationToken) =>
-        _service.ListarAsync(cancellationToken);
+        _despesaService.ListarAsync(cancellationToken);
 
     [HttpPost]
     public Task<DespesaResponse> Criar([FromBody] CriarDespesaRequest request, CancellationToken cancellationToken) =>
-        _service.CriarAsync(request, cancellationToken);
+        _despesaService.CriarAsync(request, cancellationToken);
 
     [HttpPut("{id:guid}")]
     public Task<DespesaResponse> Atualizar(Guid id, [FromBody] AtualizarDespesaRequest request, CancellationToken cancellationToken) =>
-        _service.AtualizarAsync(id, request, cancellationToken);
+        _despesaService.AtualizarAsync(id, request, cancellationToken);
 
     [HttpPost("{id:guid}/concluir")]
     public Task Concluir(Guid id, CancellationToken cancellationToken) =>
-        _service.ConcluirAsync(id, cancellationToken);
+        _despesaService.ConcluirAsync(id, cancellationToken);
 
     [HttpPost("{id:guid}/cancelar")]
     public Task Cancelar(Guid id, CancellationToken cancellationToken) =>
-        _service.CancelarAsync(id, cancellationToken);
+        _despesaService.CancelarAsync(id, cancellationToken);
 }
 
 [ApiController]

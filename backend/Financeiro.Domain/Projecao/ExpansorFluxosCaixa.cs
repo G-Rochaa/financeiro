@@ -14,7 +14,7 @@ public static class ExpansorFluxosCaixa
         IEnumerable<ReceitaRecorrente> receitasRecorrentes,
         IEnumerable<Despesa> despesas,
         IEnumerable<DespesaRecorrente> despesasRecorrentes,
-        IEnumerable<Parcela> parcelas,
+        IEnumerable<Parcelamento> parcelamentos,
         IEnumerable<FluxoCaixa>? fluxosExtras = null)
     {
         var fim = mesInicial;
@@ -34,6 +34,7 @@ public static class ExpansorFluxosCaixa
                     TipoFluxoCaixa.Receita,
                     receita.Valor,
                     MesReferencia.FromDate(receita.DataPrevista),
+                    receita.DataPrevista,
                     receita.Descricao,
                     "Receita"));
             }
@@ -50,6 +51,7 @@ public static class ExpansorFluxosCaixa
                     TipoFluxoCaixa.Despesa,
                     despesa.Valor,
                     MesReferencia.FromDate(despesa.DataPrevista),
+                    despesa.DataPrevista,
                     despesa.Descricao,
                     "Despesa"));
             }
@@ -85,19 +87,28 @@ public static class ExpansorFluxosCaixa
                 "DespesaRecorrente"));
         }
 
-        foreach (var parcela in parcelas)
+        foreach (var parcelamento in parcelamentos)
         {
-            if (parcela.Status != StatusItem.Ativa || parcela.DataVencimento < dataReferencia)
-                continue;
-
-            var mes = MesReferencia.FromDate(parcela.DataVencimento);
-            if (EstaNoPeriodo(mes, mesInicial, fim))
+            foreach (var parcela in parcelamento.Parcelas)
             {
+                if (parcela.Status != StatusItem.Ativa || parcela.DataVencimento < dataReferencia)
+                    continue;
+
+                var mes = MesReferencia.FromDate(parcela.DataVencimento);
+                if (!EstaNoPeriodo(mes, mesInicial, fim))
+                    continue;
+
+                var total = parcelamento.NumeroParcelas;
+                var desc = total == 1
+                    ? parcelamento.Descricao
+                    : $"{parcelamento.Descricao} ({parcela.Numero}/{total})";
+
                 fluxos.Add(new FluxoCaixa(
                     TipoFluxoCaixa.Despesa,
                     parcela.Valor,
                     mes,
-                    $"Parcela {parcela.Numero}",
+                    parcela.DataVencimento,
+                    desc,
                     "Parcela"));
             }
         }
@@ -135,7 +146,8 @@ public static class ExpansorFluxosCaixa
                 TipoFluxoCaixa.Despesa,
                 p.Valor,
                 MesReferencia.FromDate(p.DataVencimento),
-                p.Numero == 1 ? descricao : $"Parcela {p.Numero} - {descricao}",
+                p.DataVencimento,
+                p.Numero == 1 ? descricao : $"{descricao} ({p.Numero}/{numeroParcelas})",
                 "Simulacao",
                 Simulado: true))
             .Where(f => EstaNoPeriodo(f.Mes, mesInicial, fim))
@@ -165,7 +177,7 @@ public static class ExpansorFluxosCaixa
                 dataOcorrencia >= dataReferencia &&
                 (dataFim is null || dataOcorrencia <= dataFim))
             {
-                yield return new FluxoCaixa(tipo, valor, mesAtual, descricao, origem);
+                yield return new FluxoCaixa(tipo, valor, mesAtual, dataOcorrencia, descricao, origem);
             }
 
             mesAtual = mesAtual.Proximo();

@@ -1,0 +1,602 @@
+# Regras de Negócio --- MVP do Sistema Financeiro
+
+## 1. Objetivo do produto
+
+O sistema é uma aplicação pessoal de controle e projeção financeira.
+
+O objetivo principal não é apenas registrar receitas e despesas, mas
+permitir que o usuário visualize:
+
+-   quanto possui atualmente;
+-   quanto terá nos próximos meses;
+-   como receitas e despesas conhecidas afetam o saldo futuro;
+-   como uma nova compra ou decisão financeira afetará a projeção dos
+    próximos 12 meses.
+
+A pergunta central do produto é:
+
+> "Considerando o que já sei hoje, como minha situação financeira deve
+> evoluir nos próximos 12 meses?"
+
+O sistema trabalha com **projeção**, e não com previsão garantida. Ele
+só pode considerar informações conhecidas/cadastradas.
+
+------------------------------------------------------------------------
+
+# 2. Saldo atual
+
+O saldo atual representa uma **fotografia manual do dinheiro disponível
+na conta hoje**.
+
+### Regras
+
+-   O usuário informa manualmente o saldo atual.
+-   O sistema não deve reconstruir o saldo atual a partir de receitas e
+    despesas históricas.
+-   Eventos anteriores à data atual não devem entrar novamente na
+    projeção.
+-   A projeção começa a partir desse saldo atual.
+-   O saldo atual é independente do saldo da reserva.
+
+### Exemplo
+
+Se hoje o usuário possui R\$ 7.500 na conta:
+
+``` text
+Saldo atual = R$ 7.500
+```
+
+Um salário que entrou ontem não deve ser adicionado novamente à
+projeção, pois seu efeito já está refletido no saldo atual.
+
+------------------------------------------------------------------------
+
+# 3. Receitas
+
+## 3.1 Receita avulsa
+
+Uma receita avulsa possui:
+
+-   descrição;
+-   valor;
+-   data prevista;
+-   situação ativa/inativa, conforme o comportamento já existente no
+    sistema.
+
+### Regra
+
+Uma receita avulsa entra na projeção quando sua data for igual ou
+posterior à data atual e ela estiver ativa.
+
+Receitas anteriores à data atual não entram na projeção.
+
+------------------------------------------------------------------------
+
+## 3.2 Receita recorrente
+
+Uma receita recorrente possui:
+
+-   descrição;
+-   valor;
+-   dia do mês;
+-   data de início;
+-   data de término opcional.
+
+### Regra
+
+O sistema deve gerar logicamente uma ocorrência mensal durante o período
+de validade da receita.
+
+Exemplo:
+
+``` text
+Salário
+R$ 5.000
+Dia 5
+```
+
+A projeção pode gerar:
+
+``` text
+05/10 + R$ 5.000
+05/11 + R$ 5.000
+05/12 + R$ 5.000
+...
+```
+
+Não é necessário persistir todas as ocorrências futuras como novos
+registros.
+
+------------------------------------------------------------------------
+
+# 4. Despesas
+
+O sistema possui três conceitos de despesa:
+
+-   variável/avulsa;
+-   fixa/recorrente;
+-   parcelada.
+
+## 4.1 Despesa variável
+
+É uma despesa lançada manualmente para uma data específica.
+
+Possui:
+
+-   descrição;
+-   valor;
+-   data.
+
+### Regra
+
+A despesa variável representa um evento financeiro conhecido.
+
+Se estiver no futuro, entra na projeção.
+
+Ela não deve automaticamente se transformar em uma despesa recorrente.
+
+Exemplo:
+
+``` text
+Mercado
+R$ 230
+25/09
+```
+
+Entra na projeção de setembro.
+
+------------------------------------------------------------------------
+
+## 4.2 Despesa fixa
+
+É uma despesa recorrente mensal.
+
+Possui:
+
+-   descrição;
+-   valor;
+-   dia do mês;
+-   data de início;
+-   data de término opcional.
+
+### Regra
+
+O sistema deve gerar logicamente uma ocorrência mensal durante o período
+de validade.
+
+Exemplo:
+
+``` text
+Aluguel
+R$ 1.500
+Dia 10
+```
+
+A projeção pode gerar:
+
+``` text
+10/10 - R$ 1.500
+10/11 - R$ 1.500
+10/12 - R$ 1.500
+...
+```
+
+Assim como nas receitas recorrentes, não é necessário persistir todas as
+ocorrências futuras.
+
+------------------------------------------------------------------------
+
+## 4.3 Despesa parcelada
+
+Uma compra parcelada representa várias despesas futuras.
+
+Deve possuir, no mínimo:
+
+-   descrição;
+-   valor total;
+-   quantidade de parcelas;
+-   valor da parcela;
+-   data da primeira parcela.
+
+### Regra
+
+O sistema deve gerar logicamente as parcelas futuras.
+
+Exemplo:
+
+``` text
+TV
+R$ 2.000
+10 parcelas
+R$ 200 por parcela
+Primeira parcela: 15/10
+```
+
+A projeção considera:
+
+``` text
+15/10 - R$ 200
+15/11 - R$ 200
+15/12 - R$ 200
+...
+```
+
+Parcelas futuras fazem parte da projeção.
+
+Não é necessário persistir cada ocorrência futura como uma nova entidade
+independente se o modelo atual não exigir isso.
+
+------------------------------------------------------------------------
+
+# 5. Reserva financeira
+
+A reserva é um **balde financeiro separado do saldo da conta**.
+
+A reserva possui:
+
+-   saldo atual;
+-   meta;
+-   progresso;
+-   reserva mínima desejada.
+
+O usuário pode realizar:
+
+-   aporte;
+-   retirada.
+
+## Regras
+
+### Aporte
+
+Um aporte aumenta o saldo da reserva.
+
+### Retirada
+
+Uma retirada reduz o saldo da reserva.
+
+### Meta
+
+A meta representa o valor que o usuário deseja acumular na reserva.
+
+### Reserva mínima desejada
+
+Representa um limite de segurança definido pelo usuário.
+
+A reserva não deve ser automaticamente utilizada para corrigir um saldo
+negativo da conta.
+
+O sistema pode alertar que a projeção indica uma possível necessidade de
+utilizar a reserva, mas a decisão deve permanecer com o usuário.
+
+------------------------------------------------------------------------
+
+# 6. Projeção financeira
+
+A projeção é o núcleo do sistema.
+
+O horizonte padrão do MVP é de **12 meses**.
+
+## Ponto de partida
+
+A projeção começa com:
+
+``` text
+Saldo atual
+```
+
+Depois disso, o sistema considera os eventos financeiros futuros
+conhecidos.
+
+Esses eventos podem vir de:
+
+-   receitas avulsas;
+-   receitas recorrentes;
+-   despesas variáveis;
+-   despesas fixas;
+-   parcelas.
+
+## Regra de cálculo
+
+Os eventos devem ser organizados cronologicamente.
+
+O saldo evolui conforme cada evento:
+
+``` text
+Saldo inicial
++ Receita
+- Despesa
++ Receita
+- Despesa
+...
+= Saldo projetado
+```
+
+O saldo resultante de um evento passa a ser o saldo utilizado no próximo
+evento.
+
+## Exemplo
+
+Saldo atual:
+
+``` text
+R$ 7.500
+```
+
+Eventos:
+
+``` text
+05/10 + R$ 5.000
+10/10 - R$ 1.500
+15/10 - R$ 200
+20/10 - R$ 100
+```
+
+Evolução:
+
+``` text
+Saldo inicial: R$ 7.500
+
+05/10 → R$ 12.500
+10/10 → R$ 11.000
+15/10 → R$ 10.800
+20/10 → R$ 10.700
+```
+
+O saldo final do mês será:
+
+``` text
+R$ 10.700
+```
+
+Esse saldo passa a ser a base do mês seguinte.
+
+------------------------------------------------------------------------
+
+# 7. Eventos financeiros
+
+Internamente, o motor de projeção deve trabalhar com um conceito comum
+de evento/lancamento financeiro.
+
+Independentemente da origem, um evento deve possuir informações
+suficientes para o cálculo, como:
+
+-   data;
+-   descrição;
+-   valor;
+-   tipo: receita ou despesa;
+-   origem.
+
+Exemplo:
+
+``` text
+05/10 | Salário | +5000 | Receita | Recorrente
+10/10 | Aluguel | -1500 | Despesa | Fixa
+15/10 | TV 2/10 | -200 | Despesa | Parcelamento
+```
+
+O motor não deve precisar conhecer detalhes específicos de cada origem
+para calcular o saldo.
+
+------------------------------------------------------------------------
+
+# 8. Projeção mensal
+
+Embora o cálculo interno possa ocorrer evento por evento, a API deve
+permitir obter resultados agregados por mês.
+
+Cada mês pode apresentar:
+
+-   saldo inicial;
+-   total de receitas previstas;
+-   total de despesas previstas;
+-   saldo final;
+-   menor saldo atingido no período;
+-   indicação de saldo negativo, quando aplicável.
+
+Exemplo:
+
+``` text
+Outubro
+Saldo inicial: R$ 7.500
+Receitas: R$ 5.000
+Despesas: R$ 1.800
+Saldo final: R$ 10.700
+```
+
+------------------------------------------------------------------------
+
+# 9. Datas e eventos do mês atual
+
+A projeção deve considerar apenas eventos futuros a partir da data
+atual.
+
+Se hoje for dia 22:
+
+``` text
+Receita recorrente no dia 05
+```
+
+não deve entrar novamente no mês atual.
+
+Ela será considerada a partir do próximo mês.
+
+Isso evita duplicar valores que já deveriam estar refletidos no saldo
+atual.
+
+------------------------------------------------------------------------
+
+# 10. Despesas variáveis futuras
+
+No MVP, o sistema **não deve tentar estimar despesas variáveis futuras
+automaticamente**.
+
+Se o usuário não cadastrou uma despesa variável futura, ela não deve ser
+inventada pelo sistema.
+
+Portanto, a projeção representa:
+
+> "O que acontecerá considerando as receitas e despesas que
+> conhecemos/cadastramos."
+
+Orçamentos estimados para gastos variáveis ficam fora do MVP e podem ser
+adicionados futuramente.
+
+------------------------------------------------------------------------
+
+# 11. Simulador financeiro
+
+O simulador permite testar uma decisão financeira sem alterar os dados
+reais.
+
+Exemplo:
+
+``` text
+Compra: TV
+Valor: R$ 2.000
+Parcelamento: à vista
+```
+
+O sistema deve:
+
+1.  calcular a projeção atual;
+2.  criar temporariamente o evento correspondente à compra;
+3.  recalcular a projeção;
+4.  comparar os resultados.
+
+Exemplo:
+
+``` text
+Projeção atual
+Menor saldo: R$ 8.290
+
+Projeção com compra
+Menor saldo: R$ 6.290
+
+Impacto
+- R$ 2.000
+```
+
+A compra simulada não deve ser persistida.
+
+## Regra importante
+
+O simulador deve reutilizar o mesmo motor de projeção financeira da
+projeção normal.
+
+Não criar uma segunda implementação das regras de cálculo.
+
+------------------------------------------------------------------------
+
+# 12. Reserva e projeção
+
+A reserva não deve ser automaticamente incorporada ao saldo projetado da
+conta.
+
+Exemplo:
+
+``` text
+Saldo da conta: R$ 3.000
+Reserva: R$ 10.000
+```
+
+Se a projeção chegar a:
+
+``` text
+Saldo projetado: -R$ 500
+```
+
+o sistema deve indicar que existe uma necessidade potencial de
+utilização da reserva.
+
+Porém:
+
+-   não retirar automaticamente R\$ 500 da reserva;
+-   não alterar automaticamente o saldo da reserva;
+-   não assumir que o usuário utilizará a reserva.
+
+A decisão deve ser manual.
+
+------------------------------------------------------------------------
+
+# 13. O que NÃO faz parte do MVP
+
+Não implementar neste momento:
+
+-   orçamento estimado para despesas variáveis;
+-   investimentos;
+-   metas financeiras além da meta da reserva;
+-   automação bancária;
+-   sincronização com contas bancárias;
+-   inteligência artificial para interpretação financeira;
+-   status de "previsto" versus "realizado" como regra de negócio;
+-   alteração automática do saldo atual ao pagar/cancelar lançamentos;
+-   uso automático da reserva para cobrir déficit.
+
+Esses itens podem ser avaliados futuramente.
+
+------------------------------------------------------------------------
+
+# 14. Princípios de implementação
+
+O backend deve seguir:
+
+-   Clean Architecture;
+-   SOLID;
+-   DDD tático leve;
+-   separação clara entre domínio, aplicação, infraestrutura e API.
+
+Projetos esperados:
+
+``` text
+Financeiro.Api
+Financeiro.Application
+Financeiro.Domain
+Financeiro.Infrastructure
+```
+
+Não aplicar DDD excessivamente.
+
+Evitar abstrações sem necessidade.
+
+Não utilizar Generic Repository apenas por convenção.
+
+Repositories devem representar necessidades reais de acesso aos dados.
+
+O motor de projeção deve ser tratado como regra de negócio/aplicação, e
+não como responsabilidade do Repository.
+
+------------------------------------------------------------------------
+
+# 15. Regra central resumida
+
+O sistema pode ser resumido da seguinte maneira:
+
+``` text
+SALDO ATUAL
+    +
+EVENTOS FINANCEIROS FUTUROS CONHECIDOS
+    ↓
+MOTOR DE PROJEÇÃO
+    ↓
+SALDO AO LONGO DO TEMPO
+    ↓
+PROJEÇÃO DOS PRÓXIMOS 12 MESES
+```
+
+E o simulador:
+
+``` text
+PROJEÇÃO ATUAL
+    +
+EVENTO TEMPORÁRIO
+    ↓
+MOTOR DE PROJEÇÃO
+    ↓
+NOVA PROJEÇÃO
+    ↓
+COMPARAÇÃO
+```
+
+O objetivo final é permitir que o usuário entenda não apenas quanto
+possui hoje, mas **como suas decisões financeiras afetam seu dinheiro ao
+longo dos próximos meses**.

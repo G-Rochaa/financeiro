@@ -41,7 +41,9 @@ export class ProjectionChartComponent {
     const compare = this.compareMeses;
     const balances = [
       ...meses.map((m) => m.saldoFinal),
+      ...meses.map((m) => m.menorSaldo),
       ...(compare?.map((m) => m.saldoFinal) ?? []),
+      ...(compare?.map((m) => m.menorSaldo) ?? []),
       this.saldoMinimo,
       0
     ];

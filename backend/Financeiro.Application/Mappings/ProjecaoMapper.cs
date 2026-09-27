@@ -1,5 +1,4 @@
 using Financeiro.Application.DTOs.Projecao;
-using Financeiro.Domain.Enums;
 using Financeiro.Domain.ValueObjects;
 
 namespace Financeiro.Application.Mappings;
@@ -28,9 +27,18 @@ public static class ProjecaoMapper
             mes.TotalDespesas,
             mes.SaldoFinal,
             mes.SobraDoMes,
+            mes.MenorSaldo,
             mes.Classificacao.ToString(),
             mes.AbaixoSaldoMinimo,
-            mes.PrecisariaUsarReserva);
+            mes.PrecisariaUsarReserva,
+            mes.Eventos.Select(e => new EventoFluxoResponse(
+                e.DataOcorrencia.ToString("yyyy-MM-dd"),
+                e.Descricao,
+                e.Tipo.ToString(),
+                e.Valor,
+                e.SaldoApos,
+                e.Origem,
+                e.Simulado)).ToList());
 
     public static ComparacaoProjecaoResponse ToResponse(ComparacaoProjecao comparacao) =>
         new(
