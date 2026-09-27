@@ -95,7 +95,10 @@ export class SimuladorPageComponent implements OnInit {
     const menorDepois = formatCurrency(data.projecaoComSimulacao.menorSaldo);
 
     if (this.verdict === 'risky') {
-      return `Com essa compra, a projeção indica impacto na reserva mínima (${minimo}). Menor saldo: ${menorDepois}.`;
+      if (data.compraPrecisariaUsarReserva) {
+        return `Com essa compra, a conta pode ficar negativa (menor saldo: ${menorDepois}). A reserva não é usada automaticamente.`;
+      }
+      return `Com essa compra, a projeção fica abaixo do mínimo desejado (${minimo}). Menor saldo: ${menorDepois}.`;
     }
     if (this.verdict === 'caution') {
       return `Seu saldo continua acima da reserva, mas fica apertado. Menor saldo do ano: ${menorDepois}.`;

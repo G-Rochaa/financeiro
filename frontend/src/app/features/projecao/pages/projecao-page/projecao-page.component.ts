@@ -119,6 +119,10 @@ export class ProjecaoPageComponent implements OnInit {
     }
   }
 
+  formatMeses(meses: string[]): string {
+    return meses.map((mes) => formatMonthLabel(mes)).join(', ');
+  }
+
   private resolveError(error: HttpErrorResponse, fallback: string): string {
     const message = error.error?.message;
     if (typeof message === 'string' && message.trim()) {

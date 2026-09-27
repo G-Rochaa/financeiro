@@ -112,7 +112,8 @@ public class ProjecaoService : IProjecaoService
 
     public async Task<ComparacaoProjecaoResponse> SimularCompraAsync(SimularCompraRequest request, CancellationToken cancellationToken = default)
     {
-        var mesInicial = MesReferencia.Atual();
+        var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
+        var mesInicial = MesReferencia.FromDate(hoje);
         var fluxosSimulados = ExpansorFluxosCaixa.ExpandirParcelamentoSimulado(
             request.Descricao,
             request.ValorTotal,
@@ -120,16 +121,17 @@ public class ProjecaoService : IProjecaoService
             request.DataCompra,
             request.DiaVencimentoParcela,
             mesInicial,
-            MesesPadrao);
+            MesesPadrao,
+            hoje);
 
         var contextoAtual = await ConstruirContextoAsync(MesesPadrao, cancellationToken);
-        var contextoSimulado = await _contextBuilder.ConstruirAsync(
-            _currentUser.UsuarioId,
-            DateOnly.FromDateTime(DateTime.UtcNow),
-            mesInicial,
-            MesesPadrao,
-            fluxosSimulados,
-            cancellationToken);
+        var contextoSimulado = new ContextoProjecao(
+            contextoAtual.SaldoDisponivelInicial,
+            contextoAtual.ReservaAtual,
+            contextoAtual.SaldoMinimoDesejado,
+            contextoAtual.MesInicial,
+            contextoAtual.QuantidadeMeses,
+            contextoAtual.Fluxos.Concat(fluxosSimulados).ToList());
 
         var comparacao = _motor.Comparar(contextoAtual, contextoSimulado);
         return ProjecaoMapper.ToResponse(comparacao);
@@ -137,10 +139,11 @@ public class ProjecaoService : IProjecaoService
 
     private async Task<ContextoProjecao> ConstruirContextoAsync(int meses, CancellationToken cancellationToken)
     {
+        var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
         return await _contextBuilder.ConstruirAsync(
             _currentUser.UsuarioId,
-            DateOnly.FromDateTime(DateTime.UtcNow),
-            MesReferencia.Atual(),
+            hoje,
+            MesReferencia.FromDate(hoje),
             meses,
             null,
             cancellationToken);

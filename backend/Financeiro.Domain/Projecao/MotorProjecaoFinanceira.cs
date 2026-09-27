@@ -97,9 +97,15 @@ public sealed class MotorProjecaoFinanceira : IMotorProjecaoFinanceira
         var simulada = Projetar(contextoSimulado);
 
         var afetaMinimo = simulada.MesesAbaixoSaldoMinimo.Count > atual.MesesAbaixoSaldoMinimo.Count
-            || simulada.MenorSaldo < atual.MenorSaldo && simulada.MenorSaldo < contextoAtual.SaldoMinimoDesejado;
+            || (simulada.MenorSaldo < atual.MenorSaldo && simulada.MenorSaldo < contextoAtual.SaldoMinimoDesejado);
 
-        var precisariaReserva = simulada.MesesPrecisariaUsarReserva.Count > atual.MesesPrecisariaUsarReserva.Count;
+        // Alerta de possível necessidade de reserva (§12): conta negativa projetada.
+        // Não auto-utiliza a reserva — só sinaliza. Considera novos meses negativos
+        // ou piora do menor saldo quando já há déficit.
+        var precisariaReserva =
+            simulada.MesesPrecisariaUsarReserva.Count > 0
+            && (simulada.MesesPrecisariaUsarReserva.Count > atual.MesesPrecisariaUsarReserva.Count
+                || simulada.MenorSaldo < atual.MenorSaldo);
 
         return new ComparacaoProjecao(
             atual,

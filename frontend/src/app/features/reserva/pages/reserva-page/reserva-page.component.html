@@ -5,8 +5,8 @@
         <p class="eyebrow"><i class="bi bi-piggy-bank" aria-hidden="true"></i> Reserva</p>
         <h1>Sua rede de segurança</h1>
         <p class="subtitle">
-          Acompanhe quanto você tem, o mínimo desejado e a meta — e veja quais meses
-          pressionam a reserva na projeção.
+          Acompanhe quanto você tem, o mínimo desejado e a meta. A reserva é um balde
+          separado da conta — a projeção só alerta se o saldo puder ficar negativo.
         </p>
       </div>
     </header>
@@ -59,17 +59,20 @@
 
       <section class="grid-2">
         <article class="card panel">
-          <h2>Meses que usam a reserva</h2>
+          <h2>Meses com risco de saldo negativo</h2>
+          <p class="hint">
+            Alerta apenas — a reserva não é debitada automaticamente.
+          </p>
           @if (mesesUsandoReserva.length === 0) {
             <p class="empty positive-text">
-              Nenhum mês projetado fica abaixo da reserva mínima nos próximos 12 meses.
+              Nenhum mês projetado fica com saldo de conta negativo nos próximos 12 meses.
             </p>
           } @else {
             <ul class="breach-list">
               @for (mes of mesesUsandoReserva; track mes) {
                 <li>
                   <span>{{ formatMonthLabel(mes) }}</span>
-                  <span class="warning">Atenção</span>
+                  <span class="warning">Pode precisar da reserva</span>
                 </li>
               }
             </ul>
