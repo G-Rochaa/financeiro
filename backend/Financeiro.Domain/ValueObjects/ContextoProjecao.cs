@@ -1,6 +1,7 @@
 namespace Financeiro.Domain.ValueObjects;
 
-/// <param name="SaldoMinimoDesejado">Piso da conta — distinto do balde <paramref name="ReservaAtual"/>.</param>
+/// <param name="SaldoMinimoDesejado">Piso da conta (não a reserva).</param>
+/// <param name="ReservaAtual">Balde separado; o motor não o debita automaticamente.</param>
 public sealed record ContextoProjecao(
     decimal SaldoDisponivelInicial,
     decimal ReservaAtual,

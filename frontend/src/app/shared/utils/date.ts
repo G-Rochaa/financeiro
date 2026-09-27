@@ -1,11 +1,9 @@
 /**
- * Civil calendar used by projection cutoffs on the API
- * (`DataReferenciaProjecao` → America/Sao_Paulo).
- * Form date inputs (`YYYY-MM-DD`) must use this zone — never `Date#toISOString()`.
+ * Calendário civil da projeção (`DataReferenciaProjecao` → America/Sao_Paulo).
+ * Não usar `Date#toISOString()` para datas de formulário (pode mudar o dia em UTC).
  */
 export const PROJECTION_TIME_ZONE = 'America/Sao_Paulo';
 
-/** Formats an instant as a calendar day `YYYY-MM-DD` in the projection timezone. */
 export function formatDateOnly(
   date: Date = new Date(),
   timeZone: string = PROJECTION_TIME_ZONE
@@ -18,15 +16,11 @@ export function formatDateOnly(
   }).format(date);
 }
 
-/** "Today" for forms and projection-aligned defaults. */
 export function hojeReferenciaProjecao(): string {
   return formatDateOnly(new Date());
 }
 
-/**
- * Adds calendar months to a `YYYY-MM-DD` date without UTC conversion.
- * Day is clamped to the last day of the target month.
- */
+/** Soma meses no calendário civil (sem conversão UTC); dia limitado ao fim do mês. */
 export function addCalendarMonths(dateOnly: string, months: number): string {
   const parts = dateOnly.split('-').map(Number);
   const year = parts[0];
@@ -45,7 +39,6 @@ export function addCalendarMonths(dateOnly: string, months: number): string {
   return `${targetYear}-${pad2(targetMonth)}-${pad2(targetDay)}`;
 }
 
-/** `YYYY-MM` for the projection calendar month of an instant (default: now). */
 export function mesReferenciaProjecao(date: Date = new Date()): string {
   return formatDateOnly(date).slice(0, 7);
 }

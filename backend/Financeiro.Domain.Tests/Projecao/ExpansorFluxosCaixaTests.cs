@@ -32,7 +32,6 @@ public class ExpansorFluxosCaixaTests
         Assert.DoesNotContain(fluxos, f => f.Descricao == "Extra");
         Assert.Contains(fluxos, f => f.Descricao == "Freelance" && f.DataOcorrencia == new DateOnly(2026, 10, 25));
 
-        // Outubro: salário dia 5 e aluguel dia 10 já passaram — só novembro.
         Assert.DoesNotContain(fluxos, f => f.Descricao == "Salário" && f.Mes.Equals(mes));
         Assert.DoesNotContain(fluxos, f => f.Descricao == "Aluguel" && f.Mes.Equals(mes));
         Assert.Contains(fluxos, f => f.Descricao == "Salário" && f.DataOcorrencia == new DateOnly(2026, 11, 5));

@@ -1,5 +1,5 @@
 export interface EventoFluxo {
-  dataOcorrencia: string; // 'YYYY-MM-DD'
+  dataOcorrencia: string;
   descricao: string;
   tipo: 'Receita' | 'Despesa';
   valor: number;

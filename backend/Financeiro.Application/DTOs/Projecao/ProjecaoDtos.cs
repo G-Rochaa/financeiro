@@ -54,7 +54,7 @@ public record FluxoMesResponse(
     decimal Parcelas,
     decimal Resultado);
 
-/// <summary>Balde da reserva — sem misturar com o piso da conta (SaldoMinimoDesejado).</summary>
+/// <summary>Só o balde da reserva (sem o piso da conta).</summary>
 public record ReservaDashboardResponse(
     decimal ValorAtual,
     decimal? Meta,

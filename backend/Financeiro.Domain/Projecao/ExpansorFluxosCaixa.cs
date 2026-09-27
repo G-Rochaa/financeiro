@@ -141,7 +141,7 @@ public static class ExpansorFluxosCaixa
         for (var i = 1; i < quantidadeMeses; i++)
             fim = fim.Proximo();
 
-        // Mesma regra dos parcelamentos reais: só eventos com data >= hoje entram na projeção.
+        // Eventos com data >= hoje (mesma regra dos parcelamentos reais).
         var corte = dataReferencia ?? dataCompra;
 
         return parcelamento.Parcelas

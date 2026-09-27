@@ -16,7 +16,7 @@ public sealed class MotorProjecaoFinanceira : IMotorProjecaoFinanceira
             var eventosDoMes = contexto.Fluxos
                 .Where(f => f.Mes.Equals(mesAtual))
                 .OrderBy(f => f.DataOcorrencia)
-                .ThenBy(f => f.Tipo) // Receita (1) antes de Despesa (2)
+                .ThenBy(f => f.Tipo) // receita antes de despesa no mesmo dia
                 .ThenBy(f => f.Origem)
                 .ThenBy(f => f.Descricao)
                 .ToList();
@@ -99,9 +99,7 @@ public sealed class MotorProjecaoFinanceira : IMotorProjecaoFinanceira
         var afetaMinimo = simulada.MesesAbaixoSaldoMinimo.Count > atual.MesesAbaixoSaldoMinimo.Count
             || (simulada.MenorSaldo < atual.MenorSaldo && simulada.MenorSaldo < contextoAtual.SaldoMinimoDesejado);
 
-        // Alerta de possível necessidade de reserva (§12): conta negativa projetada.
-        // Não auto-utiliza a reserva — só sinaliza. Considera novos meses negativos
-        // ou piora do menor saldo quando já há déficit.
+        // Reserva não é debitada (§12); flag só sinaliza conta negativa (inclui piora de déficit).
         var precisariaReserva =
             simulada.MesesPrecisariaUsarReserva.Count > 0
             && (simulada.MesesPrecisariaUsarReserva.Count > atual.MesesPrecisariaUsarReserva.Count

@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -21,7 +21,7 @@ type Verdict = 'safe' | 'caution' | 'risky';
   templateUrl: './simulador-page.component.html',
   styleUrl: './simulador-page.component.scss'
 })
-export class SimuladorPageComponent implements OnInit {
+export class SimuladorPageComponent {
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly comparacao = signal<ComparacaoProjecao | null>(null);
@@ -45,10 +45,6 @@ export class SimuladorPageComponent implements OnInit {
     private readonly projecaoService: ProjecaoService,
     private readonly toast: ToastService
   ) {}
-
-  ngOnInit(): void {
-    // empty until user fills the form
-  }
 
   get valorPorMes(): number {
     const value = this.form.getRawValue();

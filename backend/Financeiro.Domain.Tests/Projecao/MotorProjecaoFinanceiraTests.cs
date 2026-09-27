@@ -45,7 +45,7 @@ public class MotorProjecaoFinanceiraTests
         Assert.Equal(7500m, outubro.MenorSaldo);
         Assert.False(outubro.PrecisariaUsarReserva);
 
-        // Reserva não entra no saldo projetado da conta (§12).
+        // Reserva é balde separado (§12) — valor informado permanece intacto.
         Assert.Equal(10000m, projecao.ReservaAtual);
     }
 
@@ -72,7 +72,7 @@ public class MotorProjecaoFinanceiraTests
         Assert.Equal(-500m, projecao.MenorSaldo);
         Assert.Contains(mes, projecao.MesesPrecisariaUsarReserva);
         Assert.True(Assert.Single(projecao.Meses).PrecisariaUsarReserva);
-        // Motor não debita a reserva automaticamente.
+        // Sem auto-draw da reserva.
         Assert.Equal(10000m, projecao.ReservaAtual);
     }
 
