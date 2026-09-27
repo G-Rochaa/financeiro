@@ -16,7 +16,7 @@ public sealed class MotorProjecaoFinanceira : IMotorProjecaoFinanceira
             var eventosDoMes = contexto.Fluxos
                 .Where(f => f.Mes.Equals(mesAtual))
                 .OrderBy(f => f.DataOcorrencia)
-                .ThenBy(f => f.Tipo) // Receita (1) antes de Despesa (2)
+                .ThenBy(f => f.Tipo) // receita antes de despesa no mesmo dia
                 .ThenBy(f => f.Origem)
                 .ThenBy(f => f.Descricao)
                 .ToList();
@@ -97,9 +97,13 @@ public sealed class MotorProjecaoFinanceira : IMotorProjecaoFinanceira
         var simulada = Projetar(contextoSimulado);
 
         var afetaMinimo = simulada.MesesAbaixoSaldoMinimo.Count > atual.MesesAbaixoSaldoMinimo.Count
-            || simulada.MenorSaldo < atual.MenorSaldo && simulada.MenorSaldo < contextoAtual.SaldoMinimoDesejado;
+            || (simulada.MenorSaldo < atual.MenorSaldo && simulada.MenorSaldo < contextoAtual.SaldoMinimoDesejado);
 
-        var precisariaReserva = simulada.MesesPrecisariaUsarReserva.Count > atual.MesesPrecisariaUsarReserva.Count;
+        // Reserva não é debitada (§12); flag só sinaliza conta negativa (inclui piora de déficit).
+        var precisariaReserva =
+            simulada.MesesPrecisariaUsarReserva.Count > 0
+            && (simulada.MesesPrecisariaUsarReserva.Count > atual.MesesPrecisariaUsarReserva.Count
+                || simulada.MenorSaldo < atual.MenorSaldo);
 
         return new ComparacaoProjecao(
             atual,
@@ -113,7 +117,7 @@ public sealed class MotorProjecaoFinanceira : IMotorProjecaoFinanceira
     private static ClassificacaoSaldo ClassificarSaldo(decimal saldoReferencia, decimal saldoMinimo)
     {
         if (saldoReferencia < saldoMinimo)
-            return ClassificacaoSaldo.AbaixoReservaMinima;
+            return ClassificacaoSaldo.AbaixoSaldoMinimo;
 
         if (saldoReferencia < saldoMinimo * 1.5m)
             return ClassificacaoSaldo.Apertado;

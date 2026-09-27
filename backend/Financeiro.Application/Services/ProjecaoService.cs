@@ -1,6 +1,7 @@
 using Financeiro.Application.DTOs.Projecao;
 using Financeiro.Application.Interfaces;
 using Financeiro.Application.Mappings;
+using Financeiro.Domain;
 using Financeiro.Domain.Enums;
 using Financeiro.Domain.Repositories;
 using Financeiro.Domain.Projecao;
@@ -53,7 +54,7 @@ public class ProjecaoService : IProjecaoService
     public async Task<DashboardResponse> ObterDashboardAsync(CancellationToken cancellationToken = default)
     {
         var usuarioId = _currentUser.UsuarioId;
-        var hoje = DateOnly.FromDateTime(DateTime.UtcNow);
+        var hoje = DataReferenciaProjecao.Hoje();
         var mesAtual = MesReferencia.FromDate(hoje);
 
         var perfil = await _perfilRepository.ObterPorUsuarioAsync(usuarioId, cancellationToken)
@@ -106,13 +107,13 @@ public class ProjecaoService : IProjecaoService
             new ReservaDashboardResponse(
                 perfil.Reserva.ValorAtual,
                 perfil.Reserva.Meta,
-                perfil.Reserva.ProgressoMetaPercentual,
-                perfil.SaldoMinimoDesejado));
+                perfil.Reserva.ProgressoMetaPercentual));
     }
 
     public async Task<ComparacaoProjecaoResponse> SimularCompraAsync(SimularCompraRequest request, CancellationToken cancellationToken = default)
     {
-        var mesInicial = MesReferencia.Atual();
+        var hoje = DataReferenciaProjecao.Hoje();
+        var mesInicial = MesReferencia.FromDate(hoje);
         var fluxosSimulados = ExpansorFluxosCaixa.ExpandirParcelamentoSimulado(
             request.Descricao,
             request.ValorTotal,
@@ -120,16 +121,17 @@ public class ProjecaoService : IProjecaoService
             request.DataCompra,
             request.DiaVencimentoParcela,
             mesInicial,
-            MesesPadrao);
+            MesesPadrao,
+            hoje);
 
         var contextoAtual = await ConstruirContextoAsync(MesesPadrao, cancellationToken);
-        var contextoSimulado = await _contextBuilder.ConstruirAsync(
-            _currentUser.UsuarioId,
-            DateOnly.FromDateTime(DateTime.UtcNow),
-            mesInicial,
-            MesesPadrao,
-            fluxosSimulados,
-            cancellationToken);
+        var contextoSimulado = new ContextoProjecao(
+            contextoAtual.SaldoDisponivelInicial,
+            contextoAtual.ReservaAtual,
+            contextoAtual.SaldoMinimoDesejado,
+            contextoAtual.MesInicial,
+            contextoAtual.QuantidadeMeses,
+            contextoAtual.Fluxos.Concat(fluxosSimulados).ToList());
 
         var comparacao = _motor.Comparar(contextoAtual, contextoSimulado);
         return ProjecaoMapper.ToResponse(comparacao);
@@ -137,10 +139,11 @@ public class ProjecaoService : IProjecaoService
 
     private async Task<ContextoProjecao> ConstruirContextoAsync(int meses, CancellationToken cancellationToken)
     {
+        var hoje = DataReferenciaProjecao.Hoje();
         return await _contextBuilder.ConstruirAsync(
             _currentUser.UsuarioId,
-            DateOnly.FromDateTime(DateTime.UtcNow),
-            MesReferencia.Atual(),
+            hoje,
+            MesReferencia.FromDate(hoje),
             meses,
             null,
             cancellationToken);

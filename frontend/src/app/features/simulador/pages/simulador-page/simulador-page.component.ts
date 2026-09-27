@@ -1,4 +1,4 @@
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { RouterLink } from '@angular/router';
@@ -10,6 +10,7 @@ import {
   formatMonthLabel,
   formatSignedCurrency
 } from '../../../../shared/utils/format';
+import { addCalendarMonths, hojeReferenciaProjecao } from '../../../../shared/utils/date';
 
 type Verdict = 'safe' | 'caution' | 'risky';
 
@@ -20,7 +21,7 @@ type Verdict = 'safe' | 'caution' | 'risky';
   templateUrl: './simulador-page.component.html',
   styleUrl: './simulador-page.component.scss'
 })
-export class SimuladorPageComponent implements OnInit {
+export class SimuladorPageComponent {
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly comparacao = signal<ComparacaoProjecao | null>(null);
@@ -44,10 +45,6 @@ export class SimuladorPageComponent implements OnInit {
     private readonly projecaoService: ProjecaoService,
     private readonly toast: ToastService
   ) {}
-
-  ngOnInit(): void {
-    // empty until user fills the form
-  }
 
   get valorPorMes(): number {
     const value = this.form.getRawValue();
@@ -95,23 +92,22 @@ export class SimuladorPageComponent implements OnInit {
     const menorDepois = formatCurrency(data.projecaoComSimulacao.menorSaldo);
 
     if (this.verdict === 'risky') {
-      return `Com essa compra, a projeção indica impacto na reserva mínima (${minimo}). Menor saldo: ${menorDepois}.`;
+      if (data.compraPrecisariaUsarReserva) {
+        return `Com essa compra, a conta pode ficar negativa (menor saldo: ${menorDepois}). A reserva não é usada automaticamente.`;
+      }
+      return `Com essa compra, a projeção fica abaixo do piso da conta (${minimo}). Menor saldo: ${menorDepois}.`;
     }
     if (this.verdict === 'caution') {
-      return `Seu saldo continua acima da reserva, mas fica apertado. Menor saldo do ano: ${menorDepois}.`;
+      return `Seu saldo continua acima do piso da conta, mas fica apertado. Menor saldo do ano: ${menorDepois}.`;
     }
-    return `Mesmo com a compra, você mantém a reserva o ano todo. Menor saldo do ano: ${menorDepois}.`;
+    return `Mesmo com a compra, o saldo se mantém confortável o ano todo. Menor saldo: ${menorDepois}.`;
   }
 
   monthLabel(offset: number): string {
     if (offset === 0) {
       return 'Este mês';
     }
-    const date = new Date();
-    date.setMonth(date.getMonth() + offset);
-    return formatMonthLabel(
-      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
-    );
+    return formatMonthLabel(addCalendarMonths(hojeReferenciaProjecao(), offset).slice(0, 7));
   }
 
   simular(): void {
@@ -166,14 +162,12 @@ export class SimuladorPageComponent implements OnInit {
 
     this.toast.success(
       'Compra tranquila',
-      'Mesmo com a compra, a reserva se mantém ao longo do ano.'
+      'Mesmo com a compra, o saldo da conta se mantém confortável ao longo do ano.'
     );
   }
 
   private dataCompraFromOffset(offset: number): string {
-    const date = new Date();
-    date.setMonth(date.getMonth() + offset);
-    return date.toISOString().slice(0, 10);
+    return addCalendarMonths(hojeReferenciaProjecao(), offset);
   }
 
   private resolveError(error: HttpErrorResponse, fallback: string): string {

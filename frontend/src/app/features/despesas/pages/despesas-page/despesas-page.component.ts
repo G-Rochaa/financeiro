@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Despesa, DespesaRecorrente, Parcelamento } from '../../models/despesa.model';
 import { DespesaService } from '../../services/despesa.service';
 import { formatCurrency, formatMonthLabel } from '../../../../shared/utils/format';
+import { hojeReferenciaProjecao, mesReferenciaProjecao } from '../../../../shared/utils/date';
 import { ToastService } from '../../../../shared/toast/toast.service';
 
 type FormKind = 'fixo' | 'variavel' | 'parcela' | null;
@@ -38,10 +39,10 @@ export class DespesasPageComponent implements OnInit {
     valor: [0, [Validators.required, Validators.min(0.01)]],
     categoria: [''],
     diaReferencia: [10, [Validators.required, Validators.min(1), Validators.max(28)]],
-    dataInicio: [this.hoje(), Validators.required],
-    dataPrevista: [this.hoje(), Validators.required],
+    dataInicio: [hojeReferenciaProjecao(), Validators.required],
+    dataPrevista: [hojeReferenciaProjecao(), Validators.required],
     numeroParcelas: [1, [Validators.required, Validators.min(1)]],
-    dataCompra: [this.hoje(), Validators.required],
+    dataCompra: [hojeReferenciaProjecao(), Validators.required],
     diaVencimentoParcela: [10, [Validators.required, Validators.min(1), Validators.max(28)]]
   });
 
@@ -64,7 +65,7 @@ export class DespesasPageComponent implements OnInit {
   }
 
   get totalParcelasMes(): number {
-    const mesAtual = this.hoje().slice(0, 7);
+    const mesAtual = mesReferenciaProjecao();
     return this.parcelamentos().reduce((sum, item) => {
       const parcela = item.parcelas.find(
         (p) => p.status === 'Ativa' && p.dataVencimento.startsWith(mesAtual)
@@ -130,9 +131,9 @@ export class DespesasPageComponent implements OnInit {
       categoria: item.categoria ?? '',
       diaReferencia: item.diaReferencia,
       dataInicio: item.dataInicio.slice(0, 10),
-      dataPrevista: this.hoje(),
+      dataPrevista: hojeReferenciaProjecao(),
       numeroParcelas: 1,
-      dataCompra: this.hoje(),
+      dataCompra: hojeReferenciaProjecao(),
       diaVencimentoParcela: 10
     });
   }
@@ -146,10 +147,10 @@ export class DespesasPageComponent implements OnInit {
       valor: item.valor,
       categoria: item.categoria ?? '',
       diaReferencia: 10,
-      dataInicio: this.hoje(),
+      dataInicio: hojeReferenciaProjecao(),
       dataPrevista: item.dataPrevista.slice(0, 10),
       numeroParcelas: 1,
-      dataCompra: this.hoje(),
+      dataCompra: hojeReferenciaProjecao(),
       diaVencimentoParcela: 10
     });
   }
@@ -298,16 +299,12 @@ export class DespesasPageComponent implements OnInit {
       valor: 0,
       categoria: '',
       diaReferencia: 10,
-      dataInicio: this.hoje(),
-      dataPrevista: this.hoje(),
+      dataInicio: hojeReferenciaProjecao(),
+      dataPrevista: hojeReferenciaProjecao(),
       numeroParcelas: 1,
-      dataCompra: this.hoje(),
+      dataCompra: hojeReferenciaProjecao(),
       diaVencimentoParcela: 10
     });
-  }
-
-  private hoje(): string {
-    return new Date().toISOString().slice(0, 10);
   }
 
   private resolveError(error: HttpErrorResponse, fallback: string): string {

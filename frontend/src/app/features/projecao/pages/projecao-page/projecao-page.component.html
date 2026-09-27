@@ -16,6 +16,17 @@
     }
 
     @if (projecao(); as data) {
+      @if (data.mesesPrecisariaUsarReserva.length > 0) {
+        <div class="alert" role="alert">
+          <strong>Conta pode ir a negativo</strong>
+          <p>
+            Em {{ formatMeses(data.mesesPrecisariaUsarReserva) }} o saldo projetado fica negativo.
+            Há {{ formatCurrency(data.reservaAtual) }} na reserva, mas o sistema não a utiliza
+            automaticamente — revise e decida se quer transferir.
+          </p>
+        </div>
+      }
+
       <section class="card summary-card">
         <div class="summary-card__top">
           <div>
@@ -137,7 +148,10 @@
             </dl>
 
             @if (mes.precisariaUsarReserva) {
-              <p class="notice">Neste mês a projeção indica uso da reserva de emergência.</p>
+              <p class="notice">
+                Neste mês o saldo da conta pode ficar negativo. A reserva permanece separada —
+                use-a só se você decidir.
+              </p>
             }
 
             @if (mes.eventos?.length) {

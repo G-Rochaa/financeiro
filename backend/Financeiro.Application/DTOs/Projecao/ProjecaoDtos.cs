@@ -54,11 +54,11 @@ public record FluxoMesResponse(
     decimal Parcelas,
     decimal Resultado);
 
+/// <summary>Só o balde da reserva (sem o piso da conta).</summary>
 public record ReservaDashboardResponse(
     decimal ValorAtual,
     decimal? Meta,
-    decimal? ProgressoMetaPercentual,
-    decimal SaldoMinimoDesejado);
+    decimal? ProgressoMetaPercentual);
 
 public record SimularCompraRequest(
     string Descricao,

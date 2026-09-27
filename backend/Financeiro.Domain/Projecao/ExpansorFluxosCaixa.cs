@@ -126,7 +126,8 @@ public static class ExpansorFluxosCaixa
         DateOnly dataCompra,
         int diaVencimentoParcela,
         MesReferencia mesInicial,
-        int quantidadeMeses)
+        int quantidadeMeses,
+        DateOnly? dataReferencia = null)
     {
         var parcelamento = Parcelamento.Criar(
             Guid.Empty,
@@ -140,14 +141,19 @@ public static class ExpansorFluxosCaixa
         for (var i = 1; i < quantidadeMeses; i++)
             fim = fim.Proximo();
 
+        // Eventos com data >= hoje (mesma regra dos parcelamentos reais).
+        var corte = dataReferencia ?? dataCompra;
+
         return parcelamento.Parcelas
-            .Where(p => p.Status == StatusItem.Ativa)
+            .Where(p => p.Status == StatusItem.Ativa && p.DataVencimento >= corte)
             .Select(p => new FluxoCaixa(
                 TipoFluxoCaixa.Despesa,
                 p.Valor,
                 MesReferencia.FromDate(p.DataVencimento),
                 p.DataVencimento,
-                p.Numero == 1 ? descricao : $"{descricao} ({p.Numero}/{numeroParcelas})",
+                numeroParcelas == 1
+                    ? descricao
+                    : $"{descricao} ({p.Numero}/{numeroParcelas})",
                 "Simulacao",
                 Simulado: true))
             .Where(f => EstaNoPeriodo(f.Mes, mesInicial, fim))

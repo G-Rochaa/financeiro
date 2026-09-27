@@ -22,12 +22,24 @@
           </a>
         </header>
 
-        @if (data.projecao.mesesAbaixoSaldoMinimo.length > 0) {
+        @if (data.projecao.mesesPrecisariaUsarReserva.length > 0) {
           <div class="alert" role="alert">
+            <strong>Saldo pode ficar negativo em
+              {{ data.projecao.mesesPrecisariaUsarReserva.length }}
+              {{ data.projecao.mesesPrecisariaUsarReserva.length === 1 ? 'mês' : 'meses' }}</strong>
+            <p>
+              A projeção indica possível necessidade de usar a reserva em
+              <span>{{ formatMeses(data.projecao.mesesPrecisariaUsarReserva) }}</span>.
+              A reserva não é debitada automaticamente — a decisão é sua.
+            </p>
+          </div>
+        } @else if (data.projecao.mesesAbaixoSaldoMinimo.length > 0) {
+          <div class="alert alert--soft" role="alert">
             <strong>Atenção em {{ data.projecao.mesesAbaixoSaldoMinimo.length }}
               {{ data.projecao.mesesAbaixoSaldoMinimo.length === 1 ? 'mês' : 'meses' }}</strong>
             <p>
-              Seu saldo projetado fica abaixo da reserva mínima em
+              Seu saldo projetado fica abaixo do mínimo desejado
+              ({{ formatCurrency(data.projecao.saldoMinimoDesejado) }}) em
               <span>{{ formatMeses(data.projecao.mesesAbaixoSaldoMinimo) }}</span>.
             </p>
           </div>
@@ -94,12 +106,15 @@
             <h3>Mês mais apertado</h3>
             <p
               class="insight__value"
-              [class.insight__value--danger]="data.projecao.menorSaldo < data.reserva.saldoMinimoDesejado"
+              [class.insight__value--danger]="data.projecao.menorSaldo < data.projecao.saldoMinimoDesejado"
             >
               {{ formatCurrency(data.projecao.menorSaldo) }}
             </p>
             <p class="insight__meta">{{ formatMonthLabel(data.projecao.mesMenorSaldo) }}</p>
-            <p class="insight__hint">Menor saldo projetado no período. Mantenha a reserva de olho.</p>
+            <p class="insight__hint">
+              Menor saldo projetado no período. Piso da conta:
+              {{ formatCurrency(data.projecao.saldoMinimoDesejado) }}.
+            </p>
           </article>
 
           <article class="card insight">
@@ -112,7 +127,7 @@
               <div class="progress__bar" [style.width.%]="progressoReserva(data)"></div>
             </div>
             <p class="insight__hint">
-              {{ progressoReserva(data) }}% da meta · mínimo {{ formatCurrency(data.reserva.saldoMinimoDesejado) }}
+              {{ progressoReserva(data) }}% da meta · balde separado da conta
             </p>
           </article>
         </section>

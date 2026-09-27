@@ -44,11 +44,11 @@
       <span><i class="dot--surplus"></i> Sobra alta</span>
       <span><i class="dot--healthy"></i> Saudável</span>
       <span><i class="dot--tight"></i> Apertado</span>
-      <span><i class="dot--breach"></i> Abaixo da reserva</span>
+      <span><i class="dot--breach"></i> Abaixo do mínimo</span>
       @if (compareMeses?.length) {
         <span class="chart__legend-compare">Tracejada: com simulação</span>
       }
-      <span class="chart__legend-reserve">Reserva mín: {{ formatCurrency(saldoMinimo) }}</span>
+      <span class="chart__legend-reserve">Piso da conta: {{ formatCurrency(saldoMinimo) }}</span>
     </div>
   </div>
 }

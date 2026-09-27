@@ -1,5 +1,5 @@
 export interface EventoFluxo {
-  dataOcorrencia: string; // 'YYYY-MM-DD'
+  dataOcorrencia: string;
   descricao: string;
   tipo: 'Receita' | 'Despesa';
   valor: number;
@@ -56,6 +56,5 @@ export interface Dashboard {
     valorAtual: number;
     meta: number | null;
     progressoMetaPercentual: number | null;
-    saldoMinimoDesejado: number;
   };
 }
