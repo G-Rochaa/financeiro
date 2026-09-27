@@ -7,6 +7,7 @@ import { ReservaService } from '../../services/reserva.service';
 import { ProjecaoService } from '../../../projecao/services/projecao.service';
 import { Projecao } from '../../../dashboard/models/dashboard.model';
 import { formatCurrency, formatMonthLabel } from '../../../../shared/utils/format';
+import { hojeReferenciaProjecao } from '../../../../shared/utils/date';
 import { ToastService } from '../../../../shared/toast/toast.service';
 
 @Component({
@@ -37,7 +38,7 @@ export class ReservaPageComponent implements OnInit {
   readonly movForm = this.fb.nonNullable.group({
     tipo: ['Aporte' as 'Aporte' | 'Retirada', Validators.required],
     valor: [0, [Validators.required, Validators.min(0.01)]],
-    data: [this.hoje(), Validators.required],
+    data: [hojeReferenciaProjecao(), Validators.required],
     descricao: ['']
   });
 
@@ -152,7 +153,7 @@ export class ReservaPageComponent implements OnInit {
           this.movForm.reset({
             tipo: 'Aporte',
             valor: 0,
-            data: this.hoje(),
+            data: hojeReferenciaProjecao(),
             descricao: ''
           });
           this.toast.success(
@@ -168,10 +169,6 @@ export class ReservaPageComponent implements OnInit {
           this.toast.danger('Erro ao registrar', message);
         }
       });
-  }
-
-  private hoje(): string {
-    return new Date().toISOString().slice(0, 10);
   }
 
   private resolveError(error: HttpErrorResponse, fallback: string): string {

@@ -10,6 +10,7 @@ import {
   formatMonthLabel,
   formatSignedCurrency
 } from '../../../../shared/utils/format';
+import { addCalendarMonths, hojeReferenciaProjecao } from '../../../../shared/utils/date';
 
 type Verdict = 'safe' | 'caution' | 'risky';
 
@@ -110,11 +111,7 @@ export class SimuladorPageComponent implements OnInit {
     if (offset === 0) {
       return 'Este mês';
     }
-    const date = new Date();
-    date.setMonth(date.getMonth() + offset);
-    return formatMonthLabel(
-      `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
-    );
+    return formatMonthLabel(addCalendarMonths(hojeReferenciaProjecao(), offset).slice(0, 7));
   }
 
   simular(): void {
@@ -174,9 +171,7 @@ export class SimuladorPageComponent implements OnInit {
   }
 
   private dataCompraFromOffset(offset: number): string {
-    const date = new Date();
-    date.setMonth(date.getMonth() + offset);
-    return date.toISOString().slice(0, 10);
+    return addCalendarMonths(hojeReferenciaProjecao(), offset);
   }
 
   private resolveError(error: HttpErrorResponse, fallback: string): string {

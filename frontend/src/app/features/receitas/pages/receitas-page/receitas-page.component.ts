@@ -5,6 +5,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Receita, ReceitaRecorrente } from '../../models/receita.model';
 import { ReceitaService } from '../../services/receita.service';
 import { formatCurrency, formatMonthLabel } from '../../../../shared/utils/format';
+import { hojeReferenciaProjecao } from '../../../../shared/utils/date';
 import { ToastService } from '../../../../shared/toast/toast.service';
 
 type Frequencia = 'mensal' | 'unica';
@@ -38,8 +39,8 @@ export class ReceitasPageComponent implements OnInit {
     frequencia: ['mensal' as Frequencia, Validators.required],
     categoria: [''],
     diaReferencia: [5, [Validators.required, Validators.min(1), Validators.max(28)]],
-    dataInicio: [this.hoje(), Validators.required],
-    dataPrevista: [this.hoje(), Validators.required]
+    dataInicio: [hojeReferenciaProjecao(), Validators.required],
+    dataPrevista: [hojeReferenciaProjecao(), Validators.required]
   });
 
   constructor(
@@ -118,7 +119,7 @@ export class ReceitasPageComponent implements OnInit {
       frequencia: 'unica',
       categoria: item.categoria ?? '',
       diaReferencia: 5,
-      dataInicio: this.hoje(),
+      dataInicio: hojeReferenciaProjecao(),
       dataPrevista: item.dataPrevista.slice(0, 10)
     });
     this.form.controls.frequencia.disable({ emitEvent: false });
@@ -135,7 +136,7 @@ export class ReceitasPageComponent implements OnInit {
       categoria: item.categoria ?? '',
       diaReferencia: item.diaReferencia,
       dataInicio: item.dataInicio.slice(0, 10),
-      dataPrevista: this.hoje()
+      dataPrevista: hojeReferenciaProjecao()
     });
     this.form.controls.frequencia.disable({ emitEvent: false });
   }
@@ -241,13 +242,9 @@ export class ReceitasPageComponent implements OnInit {
       frequencia: 'mensal',
       categoria: '',
       diaReferencia: 5,
-      dataInicio: this.hoje(),
-      dataPrevista: this.hoje()
+      dataInicio: hojeReferenciaProjecao(),
+      dataPrevista: hojeReferenciaProjecao()
     });
-  }
-
-  private hoje(): string {
-    return new Date().toISOString().slice(0, 10);
   }
 
   private resolveError(error: HttpErrorResponse, fallback: string): string {
