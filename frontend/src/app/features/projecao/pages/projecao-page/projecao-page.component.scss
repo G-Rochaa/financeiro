@@ -2,7 +2,7 @@
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  max-width: 1180px;
+  max-width: 1520px;
 }
 
 .page-header {
@@ -130,6 +130,11 @@ h2 {
   font-size: 0.82rem;
 }
 
+.list-card ul,
+.list-card li {
+  width: 100%;
+}
+
 .list-card ul {
   list-style: none;
   margin: 0;
@@ -138,9 +143,9 @@ h2 {
 
 .month-row {
   display: grid;
-  grid-template-columns: 6.5rem 1fr 5.5rem 5.5rem 5.5rem;
+  grid-template-columns: max-content max-content repeat(3, minmax(0, 1fr));
   align-items: center;
-  gap: 0.5rem;
+  column-gap: 1.5rem;
   width: 100%;
   padding: 0.85rem 1.15rem;
   border: 0;
@@ -155,8 +160,17 @@ h2 {
   background: var(--muted);
 }
 
+.month-row__label {
+  white-space: nowrap;
+}
+
 .month-row__label strong {
   text-transform: capitalize;
+}
+
+.month-row .badge {
+  white-space: nowrap;
+  justify-self: start;
 }
 
 .month-row__metric {
@@ -164,6 +178,11 @@ h2 {
   flex-direction: column;
   align-items: flex-end;
   gap: 0.15rem;
+}
+
+.month-row__metric small,
+.month-row__metric strong {
+  white-space: nowrap;
 }
 
 .month-row__metric strong {

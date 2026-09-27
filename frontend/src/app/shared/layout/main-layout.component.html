@@ -1,41 +1,6 @@
-<div class="layout" [class.layout--sidebar-open]="sidebarOpen()">
-  <header class="topbar">
-    <button
-      type="button"
-      class="topbar__menu"
-      (click)="toggleNav()"
-      [attr.aria-expanded]="sidebarOpen()"
-      [attr.aria-label]="(sidebarOpen() ? 'Fechar' : 'Abrir') + ' menu'"
-    >
-      <i
-        class="bi"
-        [class.bi-x-lg]="sidebarOpen()"
-        [class.bi-list]="!sidebarOpen()"
-        aria-hidden="true"
-      ></i>
-    </button>
-    <a routerLink="/" class="topbar__brand" (click)="closeMobileNav()">
-      <span class="brand__mark" aria-hidden="true">
-        <i class="bi bi-graph-up-arrow"></i>
-      </span>
-      <span class="brand__text">
-        <span class="brand__name">Horizonte</span>
-        <span class="brand__tag">Previsibilidade</span>
-      </span>
-    </a>
-  </header>
-
-  <button
-    type="button"
-    class="nav-backdrop"
-    (click)="closeMobileNav()"
-    [attr.aria-hidden]="!sidebarOpen()"
-    tabindex="-1"
-    aria-label="Fechar menu"
-  ></button>
-
-  <aside class="sidebar" [attr.aria-hidden]="!sidebarOpen()">
-    <a routerLink="/" class="brand brand--sidebar" (click)="closeMobileNav()">
+<div class="layout">
+  <aside class="sidebar">
+    <a routerLink="/" class="brand">
       <span class="brand__mark" aria-hidden="true">
         <i class="bi bi-graph-up-arrow"></i>
       </span>
@@ -57,27 +22,27 @@
     }
 
     <nav class="nav">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMobileNav()">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
         <i class="bi bi-grid-1x2" aria-hidden="true"></i>
         <span>Visão Geral</span>
       </a>
-      <a routerLink="/projecao" routerLinkActive="active" (click)="closeMobileNav()">
+      <a routerLink="/projecao" routerLinkActive="active">
         <i class="bi bi-graph-up" aria-hidden="true"></i>
         <span>Projeção Financeira</span>
       </a>
-      <a routerLink="/receitas" routerLinkActive="active" (click)="closeMobileNav()">
+      <a routerLink="/receitas" routerLinkActive="active">
         <i class="bi bi-wallet2" aria-hidden="true"></i>
         <span>Receitas</span>
       </a>
-      <a routerLink="/despesas" routerLinkActive="active" (click)="closeMobileNav()">
+      <a routerLink="/despesas" routerLinkActive="active">
         <i class="bi bi-arrow-down-circle" aria-hidden="true"></i>
         <span>Despesas</span>
       </a>
-      <a routerLink="/reserva" routerLinkActive="active" (click)="closeMobileNav()">
+      <a routerLink="/reserva" routerLinkActive="active">
         <i class="bi bi-piggy-bank" aria-hidden="true"></i>
         <span>Reserva</span>
       </a>
-      <a routerLink="/simulador" routerLinkActive="active" class="nav__simulador" (click)="closeMobileNav()">
+      <a routerLink="/simulador" routerLinkActive="active" class="nav__simulador">
         <i class="bi bi-calculator" aria-hidden="true"></i>
         <span>Simulador</span>
         <span class="nav__badge">Novo</span>
@@ -89,7 +54,7 @@
       <p class="sidebar-tip__text">
         Use o simulador antes de assumir uma nova parcela e veja o impacto nos próximos 12 meses.
       </p>
-      <a routerLink="/simulador" class="sidebar-tip__link" (click)="closeMobileNav()">Abrir simulador</a>
+      <a routerLink="/simulador" class="sidebar-tip__link">Abrir simulador</a>
     </div>
 
     <button type="button" class="logout" (click)="logout()">
