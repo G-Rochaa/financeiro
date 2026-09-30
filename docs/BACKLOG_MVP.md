@@ -56,7 +56,7 @@ Eliminar a necessidade de "despesa fantasma" ao aportar na reserva. Conta e rese
 
 ---
 
-## Épico 2 — Aporte recorrente na projeção (B) ✅ Decidido
+## Épico 2 — Aporte recorrente na projeção (B) ✅ Implementado
 
 ### Objetivo
 A projeção de 12 meses reflete aportes **conhecidos e repetidos** (ex.: R$1000 todo dia 15), sem exigir lançamento manual todo mês só para o motor "achar" a saída.
@@ -80,12 +80,12 @@ A projeção de 12 meses reflete aportes **conhecidos e repetidos** (ex.: R$1000
 - Aporte pontual (Épico 1) continua existindo; recorrente é cadastro separado "planejado"
 
 ### Critérios de aceite
-- [ ] CRUD (API + UI mínima) de aporte recorrente ativo
-- [ ] `GET` projeção 12m mostra saídas nos dias corretos enquanto ativo
-- [ ] Desativar recorrência remove eventos futuros da projeção
-- [ ] Simulador de compra continua coerente (mesmo motor)
-- [ ] Doc de regras atualizado com o conceito e exemplos (dia 15 / R$1000)
-- [ ] Testes: expansão mensal, clamp de dia, item inativo ignorado
+- [x] CRUD (API + UI mínima) de aporte recorrente ativo
+- [x] `GET` projeção 12m mostra saídas nos dias corretos enquanto ativo
+- [x] Desativar recorrência remove eventos futuros da projeção
+- [x] Simulador de compra continua coerente (mesmo motor)
+- [x] Doc de regras atualizado com o conceito e exemplos (dia 15 / R$1000)
+- [x] Testes: expansão mensal, clamp de dia, item inativo ignorado
 
 ### Notas técnicas
 - `ExpansorFluxosCaixa` + `MotorProjecaoFinanceira`

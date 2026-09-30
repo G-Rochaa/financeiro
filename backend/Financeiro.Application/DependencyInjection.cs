@@ -19,6 +19,7 @@ public static class DependencyInjection
         services.AddScoped<IDespesaRecorrenteService, DespesaRecorrenteService>();
         services.AddScoped<IParcelamentoService, ParcelamentoService>();
         services.AddScoped<IProjecaoService, ProjecaoService>();
+        services.AddScoped<IAporteRecorrenteService, AporteRecorrenteService>();
 
         return services;
     }

@@ -13,6 +13,7 @@ public class ProjecaoContextBuilder : IProjecaoContextBuilder
     private readonly IDespesaRepository _despesaRepository;
     private readonly IDespesaRecorrenteRepository _despesaRecorrenteRepository;
     private readonly IParcelamentoRepository _parcelamentoRepository;
+    private readonly IAporteRecorrenteRepository _aporteRecorrenteRepository;
 
     public ProjecaoContextBuilder(
         IPerfilFinanceiroRepository perfilRepository,
@@ -20,7 +21,8 @@ public class ProjecaoContextBuilder : IProjecaoContextBuilder
         IReceitaRecorrenteRepository receitaRecorrenteRepository,
         IDespesaRepository despesaRepository,
         IDespesaRecorrenteRepository despesaRecorrenteRepository,
-        IParcelamentoRepository parcelamentoRepository)
+        IParcelamentoRepository parcelamentoRepository,
+        IAporteRecorrenteRepository aporteRecorrenteRepository)
     {
         _perfilRepository = perfilRepository;
         _receitaRepository = receitaRepository;
@@ -28,6 +30,7 @@ public class ProjecaoContextBuilder : IProjecaoContextBuilder
         _despesaRepository = despesaRepository;
         _despesaRecorrenteRepository = despesaRecorrenteRepository;
         _parcelamentoRepository = parcelamentoRepository;
+        _aporteRecorrenteRepository = aporteRecorrenteRepository;
     }
 
     public async Task<ContextoProjecao> ConstruirAsync(
@@ -46,6 +49,7 @@ public class ProjecaoContextBuilder : IProjecaoContextBuilder
         var despesas = await _despesaRepository.ListarAtivasFuturasAsync(usuarioId, dataReferencia, cancellationToken);
         var despesasRecorrentes = await _despesaRecorrenteRepository.ListarAtivasAsync(usuarioId, cancellationToken);
         var parcelamentos = await _parcelamentoRepository.ListarPorUsuarioAsync(usuarioId, cancellationToken);
+        var aportesRecorrentes = await _aporteRecorrenteRepository.ListarAtivosPorUsuarioAsync(usuarioId, cancellationToken);
 
         var fluxos = ExpansorFluxosCaixa.Expandir(
             dataReferencia,
@@ -56,6 +60,7 @@ public class ProjecaoContextBuilder : IProjecaoContextBuilder
             despesas,
             despesasRecorrentes,
             parcelamentos,
+            aportesRecorrentes,
             fluxosExtras);
 
         return new ContextoProjecao(

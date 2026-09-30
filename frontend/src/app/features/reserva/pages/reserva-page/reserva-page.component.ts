@@ -2,7 +2,7 @@ import { Component, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
-import { MovimentacaoReserva, PerfilFinanceiro } from '../../models/reserva.model';
+import { AporteRecorrente, MovimentacaoReserva, PerfilFinanceiro } from '../../models/reserva.model';
 import { ReservaService } from '../../services/reserva.service';
 import { ProjecaoService } from '../../../projecao/services/projecao.service';
 import { Projecao } from '../../../dashboard/models/dashboard.model';
@@ -21,10 +21,12 @@ export class ReservaPageComponent implements OnInit {
   readonly loading = signal(true);
   readonly saving = signal(false);
   readonly savingMov = signal(false);
+  readonly savingAporte = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly perfil = signal<PerfilFinanceiro | null>(null);
   readonly projecao = signal<Projecao | null>(null);
   readonly movimentacoes = signal<MovimentacaoReserva[]>([]);
+  readonly aportesRecorrentes = signal<AporteRecorrente[]>([]);
 
   formatCurrency = formatCurrency;
   formatMonthLabel = formatMonthLabel;
@@ -40,6 +42,14 @@ export class ReservaPageComponent implements OnInit {
     valor: [0, [Validators.required, Validators.min(0.01)]],
     data: [hojeReferenciaProjecao(), Validators.required],
     descricao: ['']
+  });
+
+  readonly aporteRecorrenteForm = this.fb.nonNullable.group({
+    descricao: ['', Validators.required],
+    valor: [0, [Validators.required, Validators.min(0.01)]],
+    diaReferencia: [15, [Validators.required, Validators.min(1), Validators.max(28)]],
+    dataInicio: [hojeReferenciaProjecao(), Validators.required],
+    dataFim: ['']
   });
 
   constructor(
@@ -79,12 +89,14 @@ export class ReservaPageComponent implements OnInit {
     forkJoin({
       perfil: this.reservaService.obter(),
       projecao: this.projecaoService.obter(12),
-      movimentacoes: this.reservaService.listarMovimentacoes()
+      movimentacoes: this.reservaService.listarMovimentacoes(),
+      aportesRecorrentes: this.reservaService.listarAportesRecorrentes()
     }).subscribe({
-      next: ({ perfil, projecao, movimentacoes }) => {
+      next: ({ perfil, projecao, movimentacoes, aportesRecorrentes }) => {
         this.perfil.set(perfil);
         this.projecao.set(projecao);
         this.movimentacoes.set(movimentacoes);
+        this.aportesRecorrentes.set(aportesRecorrentes);
         this.ajustesForm.reset({
           saldoDisponivel: perfil.saldoDisponivel,
           saldoMinimoDesejado: perfil.saldoMinimoDesejado,
@@ -171,6 +183,63 @@ export class ReservaPageComponent implements OnInit {
           this.toast.danger('Erro ao registrar', message);
         }
       });
+  }
+
+  criarAporteRecorrente(): void {
+    this.aporteRecorrenteForm.markAllAsTouched();
+    if (this.aporteRecorrenteForm.invalid) {
+      return;
+    }
+
+    const value = this.aporteRecorrenteForm.getRawValue();
+    this.savingAporte.set(true);
+    this.errorMessage.set(null);
+
+    this.reservaService
+      .criarAporteRecorrente({
+        descricao: value.descricao.trim(),
+        valor: Number(value.valor),
+        diaReferencia: Number(value.diaReferencia),
+        dataInicio: value.dataInicio,
+        dataFim: value.dataFim.trim() || null
+      })
+      .subscribe({
+        next: () => {
+          this.savingAporte.set(false);
+          this.aporteRecorrenteForm.reset({
+            descricao: '',
+            valor: 0,
+            diaReferencia: 15,
+            dataInicio: hojeReferenciaProjecao(),
+            dataFim: ''
+          });
+          this.toast.success('Aporte recorrente criado', 'O aporte mensal aparecerá na projeção.');
+          this.carregar();
+        },
+        error: (error: HttpErrorResponse) => {
+          this.savingAporte.set(false);
+          const message = this.resolveError(error, 'Não foi possível criar o aporte recorrente.');
+          this.errorMessage.set(message);
+          this.toast.danger('Erro ao criar', message);
+        }
+      });
+  }
+
+  desativarAporteRecorrente(id: string): void {
+    if (!confirm('Desativar este aporte recorrente? Ele não aparecerá mais na projeção.')) {
+      return;
+    }
+
+    this.reservaService.desativarAporteRecorrente(id).subscribe({
+      next: () => {
+        this.toast.success('Aporte desativado', 'Removido da projeção futura.');
+        this.carregar();
+      },
+      error: (error: HttpErrorResponse) => {
+        const message = this.resolveError(error, 'Não foi possível desativar o aporte.');
+        this.toast.danger('Erro ao desativar', message);
+      }
+    });
   }
 
   private resolveError(error: HttpErrorResponse, fallback: string): string {

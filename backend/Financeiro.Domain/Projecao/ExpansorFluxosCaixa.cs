@@ -15,6 +15,7 @@ public static class ExpansorFluxosCaixa
         IEnumerable<Despesa> despesas,
         IEnumerable<DespesaRecorrente> despesasRecorrentes,
         IEnumerable<Parcelamento> parcelamentos,
+        IEnumerable<AporteRecorrente> aportesRecorrentes,
         IEnumerable<FluxoCaixa>? fluxosExtras = null)
     {
         var fim = mesInicial;
@@ -85,6 +86,21 @@ public static class ExpansorFluxosCaixa
                 recorrente.Descricao,
                 TipoFluxoCaixa.Despesa,
                 "DespesaRecorrente"));
+        }
+
+        foreach (var aporte in aportesRecorrentes.Where(a => a.Ativa))
+        {
+            fluxos.AddRange(ExpandirRecorrente(
+                dataReferencia,
+                mesInicial,
+                fim,
+                aporte.Valor,
+                aporte.DiaReferencia,
+                aporte.DataInicio,
+                aporte.DataFim,
+                aporte.Descricao,
+                TipoFluxoCaixa.Despesa,
+                "AporteRecorrente"));
         }
 
         foreach (var parcelamento in parcelamentos)

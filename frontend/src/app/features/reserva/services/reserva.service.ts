@@ -2,7 +2,10 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { environment } from '../../../../environments/environment';
 import {
+  AporteRecorrente,
+  AtualizarAporteRecorrenteRequest,
   AtualizarPerfilRequest,
+  CriarAporteRecorrenteRequest,
   MovimentacaoReserva,
   PerfilFinanceiro,
   RegistrarMovimentacaoReservaRequest
@@ -31,5 +34,22 @@ export class ReservaService {
 
   registrarMovimentacao(request: RegistrarMovimentacaoReservaRequest) {
     return this.http.post<MovimentacaoReserva>(`${this.baseUrl}/reserva/movimentacoes`, request);
+  }
+
+  // Aportes recorrentes
+  listarAportesRecorrentes() {
+    return this.http.get<AporteRecorrente[]>(`${environment.apiUrl}/aportes-recorrentes`);
+  }
+
+  criarAporteRecorrente(request: CriarAporteRecorrenteRequest) {
+    return this.http.post<AporteRecorrente>(`${environment.apiUrl}/aportes-recorrentes`, request);
+  }
+
+  atualizarAporteRecorrente(id: string, request: AtualizarAporteRecorrenteRequest) {
+    return this.http.put<AporteRecorrente>(`${environment.apiUrl}/aportes-recorrentes/${id}`, request);
+  }
+
+  desativarAporteRecorrente(id: string) {
+    return this.http.delete<void>(`${environment.apiUrl}/aportes-recorrentes/${id}`);
   }
 }

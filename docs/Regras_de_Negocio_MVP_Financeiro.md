@@ -246,7 +246,8 @@ A reserva é um balde completamente separado.
 
 O usuário pode realizar:
 
--   aporte (transferência da conta para a reserva);
+-   aporte pontual (transferência da conta para a reserva);
+-   aporte recorrente (transferência automática planejada mensal);
 -   retirada (transferência da reserva para a conta).
 
 ## Regras
@@ -539,7 +540,84 @@ A decisão deve ser manual.
 
 ------------------------------------------------------------------------
 
-# 13. O que NÃO faz parte do MVP
+# 13. Aporte recorrente à reserva
+
+O aporte recorrente permite que o usuário planeje transferências mensais
+automáticas da conta para a reserva, refletidas na projeção de 12 meses.
+
+## Características
+
+Um aporte recorrente possui:
+
+-   descrição;
+-   valor (maior que zero);
+-   dia do mês (1 a 28);
+-   data de início;
+-   data de término (opcional);
+-   status ativo/inativo.
+
+## Regras
+
+### Frequência
+
+No MVP, apenas **frequência mensal** é suportada.
+
+### Impacto na projeção
+
+Cada ocorrência de aporte recorrente gera:
+
+-   **Saída do fluxo da conta** (reduz o saldo projetado disponível);
+-   A origem do fluxo é identificada como `AporteRecorrente` (não é despesa de consumo).
+
+### Expansão
+
+Os aportes recorrentes são **expandidos no cálculo da projeção**, não persistidos
+como registros individuais mensais.
+
+O dia de referência é ajustado (clamp) ao último dia do mês quando necessário,
+seguindo o mesmo padrão de receitas e despesas recorrentes.
+
+### Aportes inativos
+
+Aportes marcados como inativos não geram fluxos futuros na projeção.
+
+### Relacionamento com aporte pontual
+
+O aporte pontual (imediato) e o aporte recorrente (planejado) são
+cadastros distintos:
+
+-   **Aporte pontual**: transferência imediata que altera saldo atual
+    da conta e reserva.
+-   **Aporte recorrente**: planejamento mensal que aparece na projeção
+    futura.
+
+### Exemplo de uso
+
+Contexto: usuário recebe salário no dia 15 e aporta R$ 1.000 na reserva
+todo mês.
+
+``` text
+Aporte recorrente
+Descrição: Aporte mensal reserva
+Valor: R$ 1.000
+Dia: 15
+Ativo: Sim
+```
+
+Na projeção de 12 meses, o sistema gera automaticamente:
+
+``` text
+15/10 - R$ 1.000 (AporteRecorrente)
+15/11 - R$ 1.000 (AporteRecorrente)
+15/12 - R$ 1.000 (AporteRecorrente)
+...
+```
+
+Cada ocorrência **reduz o saldo projetado da conta** na data correspondente.
+
+------------------------------------------------------------------------
+
+# 14. O que NÃO faz parte do MVP
 
 Não implementar neste momento:
 
@@ -557,7 +635,7 @@ Esses itens podem ser avaliados futuramente.
 
 ------------------------------------------------------------------------
 
-# 14. Princípios de implementação
+# 15. Princípios de implementação
 
 O backend deve seguir:
 
@@ -588,7 +666,7 @@ não como responsabilidade do Repository.
 
 ------------------------------------------------------------------------
 
-# 15. Regra central resumida
+# 16. Regra central resumida
 
 O sistema pode ser resumido da seguinte maneira:
 

@@ -32,3 +32,29 @@ export interface RegistrarMovimentacaoReservaRequest {
   data: string;
   descricao?: string | null;
 }
+
+export interface AporteRecorrente {
+  id: string;
+  descricao: string;
+  valor: number;
+  diaReferencia: number;
+  dataInicio: string;
+  dataFim: string | null;
+  ativa: boolean;
+}
+
+export interface CriarAporteRecorrenteRequest {
+  descricao: string;
+  valor: number;
+  diaReferencia: number;
+  dataInicio: string;
+  dataFim?: string | null;
+}
+
+export interface AtualizarAporteRecorrenteRequest {
+  descricao: string;
+  valor: number;
+  diaReferencia: number;
+  dataInicio: string;
+  dataFim?: string | null;
+}

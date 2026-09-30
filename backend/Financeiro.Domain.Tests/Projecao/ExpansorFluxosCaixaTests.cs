@@ -27,6 +27,7 @@ public class ExpansorFluxosCaixaTests
             [salario],
             [],
             [aluguel],
+            [],
             []);
 
         Assert.DoesNotContain(fluxos, f => f.Descricao == "Extra");
@@ -58,5 +59,131 @@ public class ExpansorFluxosCaixaTests
         Assert.DoesNotContain(fluxos, f => f.DataOcorrencia < hoje);
         Assert.All(fluxos, f => Assert.True(f.Simulado));
         Assert.Contains(fluxos, f => f.DataOcorrencia == new DateOnly(2026, 11, 10));
+    }
+
+    [Fact]
+    public void Expandir_AporteRecorrente_GeraFluxosDeSaidaNaProjecao()
+    {
+        var hoje = new DateOnly(2026, 10, 1);
+        var mes = MesReferencia.FromDate(hoje);
+
+        var aporteRecorrente = AporteRecorrente.Criar(
+            Guid.NewGuid(),
+            "Aporte mensal reserva",
+            1000m,
+            diaReferencia: 15,
+            dataInicio: new DateOnly(2026, 10, 1));
+
+        var fluxos = ExpansorFluxosCaixa.Expandir(
+            hoje,
+            mes,
+            quantidadeMeses: 3,
+            [],
+            [],
+            [],
+            [],
+            [],
+            [aporteRecorrente]);
+
+        var fluxosAporte = fluxos.Where(f => f.Origem == "AporteRecorrente").ToList();
+        Assert.Equal(3, fluxosAporte.Count);
+        Assert.All(fluxosAporte, f => Assert.Equal(TipoFluxoCaixa.Despesa, f.Tipo));
+        Assert.All(fluxosAporte, f => Assert.Equal(1000m, f.Valor));
+        Assert.Contains(fluxosAporte, f => f.DataOcorrencia == new DateOnly(2026, 10, 15));
+        Assert.Contains(fluxosAporte, f => f.DataOcorrencia == new DateOnly(2026, 11, 15));
+        Assert.Contains(fluxosAporte, f => f.DataOcorrencia == new DateOnly(2026, 12, 15));
+    }
+
+    [Fact]
+    public void Expandir_AporteRecorrente_ClampDiaEmMesesCurtos()
+    {
+        var hoje = new DateOnly(2026, 1, 1);
+        var mes = MesReferencia.FromDate(hoje);
+
+        var aporteRecorrente = AporteRecorrente.Criar(
+            Guid.NewGuid(),
+            "Aporte fim de mês",
+            500m,
+            diaReferencia: 28,
+            dataInicio: new DateOnly(2026, 1, 1));
+
+        var fluxos = ExpansorFluxosCaixa.Expandir(
+            hoje,
+            mes,
+            quantidadeMeses: 3,
+            [],
+            [],
+            [],
+            [],
+            [],
+            [aporteRecorrente]);
+
+        var fluxosAporte = fluxos.Where(f => f.Origem == "AporteRecorrente").ToList();
+        Assert.Equal(3, fluxosAporte.Count);
+        Assert.Contains(fluxosAporte, f => f.DataOcorrencia == new DateOnly(2026, 1, 28));
+        Assert.Contains(fluxosAporte, f => f.DataOcorrencia == new DateOnly(2026, 2, 28));
+        Assert.Contains(fluxosAporte, f => f.DataOcorrencia == new DateOnly(2026, 3, 28));
+    }
+
+    [Fact]
+    public void Expandir_AporteRecorrente_IgnoraInativo()
+    {
+        var hoje = new DateOnly(2026, 10, 1);
+        var mes = MesReferencia.FromDate(hoje);
+
+        var aporteRecorrente = AporteRecorrente.Criar(
+            Guid.NewGuid(),
+            "Aporte inativo",
+            1000m,
+            diaReferencia: 15,
+            dataInicio: new DateOnly(2026, 10, 1));
+
+        aporteRecorrente.Desativar();
+
+        var fluxos = ExpansorFluxosCaixa.Expandir(
+            hoje,
+            mes,
+            quantidadeMeses: 3,
+            [],
+            [],
+            [],
+            [],
+            [],
+            [aporteRecorrente]);
+
+        var fluxosAporte = fluxos.Where(f => f.Origem == "AporteRecorrente").ToList();
+        Assert.Empty(fluxosAporte);
+    }
+
+    [Fact]
+    public void Expandir_AporteRecorrente_RespeitaDataFim()
+    {
+        var hoje = new DateOnly(2026, 10, 1);
+        var mes = MesReferencia.FromDate(hoje);
+
+        var aporteRecorrente = AporteRecorrente.Criar(
+            Guid.NewGuid(),
+            "Aporte temporário",
+            500m,
+            diaReferencia: 15,
+            dataInicio: new DateOnly(2026, 10, 1),
+            dataFim: new DateOnly(2026, 11, 30));
+
+        var fluxos = ExpansorFluxosCaixa.Expandir(
+            hoje,
+            mes,
+            quantidadeMeses: 4,
+            [],
+            [],
+            [],
+            [],
+            [],
+            [aporteRecorrente]);
+
+        var fluxosAporte = fluxos.Where(f => f.Origem == "AporteRecorrente").ToList();
+        Assert.Equal(2, fluxosAporte.Count);
+        Assert.Contains(fluxosAporte, f => f.DataOcorrencia == new DateOnly(2026, 10, 15));
+        Assert.Contains(fluxosAporte, f => f.DataOcorrencia == new DateOnly(2026, 11, 15));
+        Assert.DoesNotContain(fluxosAporte, f => f.DataOcorrencia >= new DateOnly(2026, 12, 1));
     }
 }
