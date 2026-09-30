@@ -21,6 +21,8 @@ A pergunta central do produto é:
 O sistema trabalha com **projeção**, e não com previsão garantida. Ele
 só pode considerar informações conhecidas/cadastradas.
 
+> **Veja também:** [`BACKLOG_MVP.md`](./BACKLOG_MVP.md) para épicos decididos (reserva como transferência, aporte recorrente) e fila de desenvolvimento.
+
 ------------------------------------------------------------------------
 
 # 2. Saldo atual
