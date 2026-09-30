@@ -55,17 +55,20 @@ public class PerfilFinanceiroService : IPerfilFinanceiroService
         if (!Enum.TryParse<TipoMovimentacaoReserva>(request.Tipo, true, out var tipo))
             throw new Exceptions.ApplicationException("Tipo de movimentação inválido. Use Aporte ou Retirada.");
 
+        try
+        {
+            if (tipo == TipoMovimentacaoReserva.Aporte)
+                perfil.Aportar(request.Valor);
+            else
+                perfil.Retirar(request.Valor);
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new Exceptions.ApplicationException(ex.Message);
+        }
+
         var movimentacao = MovimentacaoReserva.Criar(_currentUser.UsuarioId, tipo, request.Valor, request.Data, request.Descricao);
         await _movimentacaoRepository.AdicionarAsync(movimentacao, cancellationToken);
-
-        var novoValor = tipo == TipoMovimentacaoReserva.Aporte
-            ? perfil.Reserva.ValorAtual + request.Valor
-            : perfil.Reserva.ValorAtual - request.Valor;
-
-        if (novoValor < 0)
-            throw new Exceptions.ApplicationException("Saldo da reserva insuficiente para retirada.");
-
-        perfil.Reserva.AtualizarValor(novoValor);
         await _movimentacaoRepository.SalvarAlteracoesAsync(cancellationToken);
 
         return new MovimentacaoReservaResponse(movimentacao.Id, tipo.ToString(), movimentacao.Valor, movimentacao.Data, movimentacao.Descricao);

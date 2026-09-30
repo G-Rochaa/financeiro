@@ -34,15 +34,15 @@ Eliminar a necessidade de "despesa fantasma" ao aportar na reserva. Conta e rese
 - **Não** criar `Despesa` / não tratar como gasto de consumo
 - Valores de movimentação: `> 0`
 - Retirada: bloquear se `Reserva.ValorAtual` insuficiente (já existe espírito dessa regra)
-- Aporte: **recomenda-se bloquear** se `SaldoDisponivel < valor` (não deixar saldo negativo por aporte). Se o produto depois permitir saldo negativo na conta por outros motivos, aporte ainda não deve criar negativo "escondido".
+- Aporte: **bloquear obrigatoriamente** se `SaldoDisponivel < valor` (não deixar saldo negativo por aporte). Se o produto depois permitir saldo negativo na conta por outros motivos, aporte ainda não deve criar negativo "escondido".
 
 ### Critérios de aceite
-- [ ] Após aporte de X, `SaldoDisponivel` cai X e `Reserva.ValorAtual` sobe X (mesma transação/unidade de trabalho)
-- [ ] Após retirada de X, inverso
-- [ ] Falha de validação não altera nenhum dos dois saldos
-- [ ] Projeção imediatamente seguinte usa o `SaldoDisponivel` já atualizado (sem evento extra de "despesa")
-- [ ] UI/API de reserva deixa claro que é transferência, não gasto
-- [ ] Doc `Regras_de_Negocio_MVP_Financeiro.md` atualizado (linguagem: piso da conta ≠ reserva)
+- [x] Após aporte de X, `SaldoDisponivel` cai X e `Reserva.ValorAtual` sobe X (mesma transação/unidade de trabalho)
+- [x] Após retirada de X, inverso
+- [x] Falha de validação não altera nenhum dos dois saldos
+- [x] Projeção imediatamente seguinte usa o `SaldoDisponivel` já atualizado (sem evento extra de "despesa")
+- [x] UI/API de reserva deixa claro que é transferência, não gasto
+- [x] Doc `Regras_de_Negocio_MVP_Financeiro.md` atualizado (linguagem: piso da conta ≠ reserva)
 
 ### Notas técnicas (orientação, não prescritivas)
 - Ponto natural: serviço de perfil / movimentação de reserva (`PerfilFinanceiroService` ou equivalente)

@@ -101,8 +101,8 @@
 
       <section class="grid-2">
         <article class="card panel">
-          <h2>Movimentar reserva</h2>
-          <p class="hint">Aportes e retiradas alteram o valor atual da reserva.</p>
+          <h2>Transferir entre conta e reserva</h2>
+          <p class="hint">Aporte transfere da conta para a reserva. Retirada faz o inverso.</p>
           <form [formGroup]="movForm" (ngSubmit)="registrarMovimentacao()">
             <div class="form-grid">
               <label class="field">
@@ -122,7 +122,7 @@
               </label>
               <label class="field">
                 <span>Descrição (opcional)</span>
-                <input formControlName="descricao" placeholder="Ex.: Transferência da conta" />
+                <input formControlName="descricao" placeholder="Ex.: Aporte mensal" />
               </label>
             </div>
             <button class="btn-primary" type="submit" [disabled]="savingMov()">

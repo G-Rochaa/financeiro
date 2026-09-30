@@ -52,4 +52,30 @@ public class PerfilFinanceiro : EntityBase
     {
         Reserva.AtualizarMeta(meta);
     }
+
+    public void Aportar(decimal valor)
+    {
+        if (valor <= 0)
+            throw new ArgumentException("Valor do aporte deve ser maior que zero.", nameof(valor));
+
+        if (SaldoDisponivel < valor)
+            throw new InvalidOperationException($"Saldo disponível insuficiente para aporte. Disponível: {SaldoDisponivel:C}, Solicitado: {valor:C}");
+
+        SaldoDisponivel -= valor;
+        Reserva.AtualizarValor(Reserva.ValorAtual + valor);
+        DataAtualizacaoSaldo = DateTime.UtcNow;
+    }
+
+    public void Retirar(decimal valor)
+    {
+        if (valor <= 0)
+            throw new ArgumentException("Valor da retirada deve ser maior que zero.", nameof(valor));
+
+        if (Reserva.ValorAtual < valor)
+            throw new InvalidOperationException($"Reserva insuficiente para retirada. Disponível: {Reserva.ValorAtual:C}, Solicitado: {valor:C}");
+
+        Reserva.AtualizarValor(Reserva.ValorAtual - valor);
+        SaldoDisponivel += valor;
+        DataAtualizacaoSaldo = DateTime.UtcNow;
+    }
 }

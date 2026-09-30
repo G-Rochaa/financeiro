@@ -238,31 +238,50 @@ A reserva possui:
 
 -   saldo atual;
 -   meta;
--   progresso;
--   reserva mínima desejada.
+-   progresso.
+
+**IMPORTANTE:** O `SaldoMinimoDesejado` (piso da conta) **não é parte da reserva**. 
+É uma configuração da conta que indica o saldo mínimo desejado para se manter na conta corrente.
+A reserva é um balde completamente separado.
 
 O usuário pode realizar:
 
--   aporte;
--   retirada.
+-   aporte (transferência da conta para a reserva);
+-   retirada (transferência da reserva para a conta).
 
 ## Regras
 
 ### Aporte
 
-Um aporte aumenta o saldo da reserva.
+Um aporte é uma **transferência atômica** da conta para a reserva:
+
+1. Diminui `SaldoDisponivel` no valor do aporte
+2. Aumenta o saldo da reserva (`Reserva.ValorAtual`) no mesmo valor
+3. Persiste `MovimentacaoReserva` (tipo Aporte)
+
+**Validação obrigatória:** Bloquear aporte se `SaldoDisponivel < valor` (saldo insuficiente).
 
 ### Retirada
 
-Uma retirada reduz o saldo da reserva.
+Uma retirada é uma **transferência atômica** da reserva para a conta:
+
+1. Diminui o saldo da reserva (`Reserva.ValorAtual`) no valor da retirada
+2. Aumenta `SaldoDisponivel` no mesmo valor
+3. Persiste `MovimentacaoReserva` (tipo Retirada)
+
+**Validação obrigatória:** Bloquear retirada se `Reserva.ValorAtual < valor` (reserva insuficiente).
+
+### Importante: não é despesa de consumo
+
+Aportes e retiradas **não criam `Despesa`** no sistema. 
+São realocações de dinheiro entre conta e reserva, não gastos de consumo.
+
+A projeção financeira já reflete o `SaldoDisponivel` atualizado após o aporte/retirada,
+sem necessidade de criar eventos extras.
 
 ### Meta
 
 A meta representa o valor que o usuário deseja acumular na reserva.
-
-### Reserva mínima desejada
-
-Representa um limite de segurança definido pelo usuário.
 
 A reserva não deve ser automaticamente utilizada para corrigir um saldo
 negativo da conta.
