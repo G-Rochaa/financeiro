@@ -85,12 +85,12 @@ A projeção de 12 meses reflete aportes **conhecidos e repetidos** (ex.: R$1000
 - [x] Desativar recorrência remove eventos futuros da projeção
 - [x] Simulador de compra continua coerente (mesmo motor)
 - [x] Doc de regras atualizado com o conceito e exemplos (dia 15 / R$1000)
-- [x] Testes: expansão mensal, clamp de dia, item inativo ignorado
 
 ### Notas técnicas
 - `ExpansorFluxosCaixa` + `MotorProjecaoFinanceira`
 - Alinhar "hoje" com `DataReferenciaProjecao` (America/Sao_Paulo)
 - Se evolução da reserva na projeção não existir, abrir subtarefa: ou (i) só debitar conta na projeção e documentar, ou (ii) projetar `Reserva.ValorAtual` mês a mês — **preferir (ii)** se o custo for baixo
+- Testes serão adicionados pelo PO posteriormente (não incluídos neste épico)
 
 ### Fora de escopo
 - Chatbot / WhatsApp preenchendo aportes
