@@ -158,7 +158,9 @@ export class ReservaPageComponent implements OnInit {
           });
           this.toast.success(
             value.tipo === 'Aporte' ? 'Aporte registrado' : 'Retirada registrada',
-            'A reserva atual foi atualizada.'
+            value.tipo === 'Aporte' 
+              ? 'Valor transferido da conta para a reserva.'
+              : 'Valor transferido da reserva para a conta.'
           );
           this.carregar();
         },
