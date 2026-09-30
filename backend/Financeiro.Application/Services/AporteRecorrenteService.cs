@@ -1,0 +1,84 @@
+using Financeiro.Application.DTOs.AportesRecorrentes;
+using Financeiro.Application.Exceptions;
+using Financeiro.Application.Interfaces;
+using Financeiro.Domain.Entities;
+using Financeiro.Domain.Repositories;
+
+namespace Financeiro.Application.Services;
+
+public class AporteRecorrenteService : IAporteRecorrenteService
+{
+    private readonly IAporteRecorrenteRepository _repository;
+    private readonly ICurrentUserService _currentUser;
+
+    public AporteRecorrenteService(IAporteRecorrenteRepository repository, ICurrentUserService currentUser)
+    {
+        _repository = repository;
+        _currentUser = currentUser;
+    }
+
+    public async Task<IReadOnlyList<AporteRecorrenteResponse>> ListarAsync(CancellationToken cancellationToken = default)
+    {
+        var aportes = await _repository.ListarPorUsuarioAsync(_currentUser.UsuarioId, cancellationToken);
+        return aportes.Select(Map).ToList();
+    }
+
+    public async Task<AporteRecorrenteResponse> ObterPorIdAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var aporte = await _repository.ObterPorIdAsync(id, _currentUser.UsuarioId, cancellationToken)
+            ?? throw new NotFoundException("Aporte recorrente não encontrado.");
+        return Map(aporte);
+    }
+
+    public async Task<AporteRecorrenteResponse> CriarAsync(CriarAporteRecorrenteRequest request, CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            var aporte = AporteRecorrente.Criar(
+                _currentUser.UsuarioId,
+                request.Descricao,
+                request.Valor,
+                request.DiaReferencia,
+                request.DataInicio,
+                request.DataFim);
+
+            await _repository.AdicionarAsync(aporte, cancellationToken);
+            await _repository.SalvarAlteracoesAsync(cancellationToken);
+
+            return Map(aporte);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new Exceptions.ApplicationException(ex.Message);
+        }
+    }
+
+    public async Task<AporteRecorrenteResponse> AtualizarAsync(Guid id, AtualizarAporteRecorrenteRequest request, CancellationToken cancellationToken = default)
+    {
+        var aporte = await _repository.ObterPorIdAsync(id, _currentUser.UsuarioId, cancellationToken)
+            ?? throw new NotFoundException("Aporte recorrente não encontrado.");
+
+        try
+        {
+            aporte.Atualizar(request.Descricao, request.Valor, request.DiaReferencia, request.DataInicio, request.DataFim);
+            await _repository.SalvarAlteracoesAsync(cancellationToken);
+            return Map(aporte);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new Exceptions.ApplicationException(ex.Message);
+        }
+    }
+
+    public async Task DesativarAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var aporte = await _repository.ObterPorIdAsync(id, _currentUser.UsuarioId, cancellationToken)
+            ?? throw new NotFoundException("Aporte recorrente não encontrado.");
+
+        aporte.Desativar();
+        await _repository.SalvarAlteracoesAsync(cancellationToken);
+    }
+
+    private static AporteRecorrenteResponse Map(AporteRecorrente aporte) =>
+        new(aporte.Id, aporte.Descricao, aporte.Valor, aporte.DiaReferencia, aporte.DataInicio, aporte.DataFim, aporte.Ativa);
+}

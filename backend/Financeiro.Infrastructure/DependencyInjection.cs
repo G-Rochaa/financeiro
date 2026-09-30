@@ -34,6 +34,7 @@ public static class DependencyInjection
         services.AddScoped<IDespesaRecorrenteRepository, DespesaRecorrenteRepository>();
         services.AddScoped<IParcelamentoRepository, ParcelamentoRepository>();
         services.AddScoped<IMovimentacaoReservaRepository, MovimentacaoReservaRepository>();
+        services.AddScoped<IAporteRecorrenteRepository, AporteRecorrenteRepository>();
 
         var jwtKey = configuration["Jwt:Key"] ?? throw new InvalidOperationException("Jwt:Key não configurada.");
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)

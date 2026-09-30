@@ -16,6 +16,7 @@ public class FinanceiroDbContext : DbContext
     public DbSet<Parcelamento> Parcelamentos => Set<Parcelamento>();
     public DbSet<Parcela> Parcelas => Set<Parcela>();
     public DbSet<MovimentacaoReserva> MovimentacoesReserva => Set<MovimentacaoReserva>();
+    public DbSet<AporteRecorrente> AportesRecorrentes => Set<AporteRecorrente>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -157,6 +157,68 @@
           }
         </article>
       </section>
+
+      <section class="grid-2">
+        <article class="card panel">
+          <h2>Aportes recorrentes mensais</h2>
+          <p class="hint">Configure aportes que se repetem todo mês e aparecem na projeção de 12 meses.</p>
+          <form [formGroup]="aporteRecorrenteForm" (ngSubmit)="criarAporteRecorrente()">
+            <div class="form-grid">
+              <label class="field">
+                <span>Descrição</span>
+                <input formControlName="descricao" placeholder="Ex.: Aporte mensal reserva" />
+              </label>
+              <label class="field">
+                <span>Valor</span>
+                <input type="number" min="0.01" step="0.01" formControlName="valor" />
+              </label>
+              <label class="field">
+                <span>Dia do mês (1-28)</span>
+                <input type="number" min="1" max="28" formControlName="diaReferencia" />
+              </label>
+              <label class="field">
+                <span>Data início</span>
+                <input type="date" formControlName="dataInicio" />
+              </label>
+              <label class="field">
+                <span>Data fim (opcional)</span>
+                <input type="date" formControlName="dataFim" />
+              </label>
+            </div>
+            <button class="btn-primary" type="submit" [disabled]="savingAporte()">
+              {{ savingAporte() ? 'Criando...' : 'Criar aporte recorrente' }}
+            </button>
+          </form>
+        </article>
+
+        <article class="card panel">
+          <h2>Aportes planejados</h2>
+          @if (aportesRecorrentes().length === 0) {
+            <p class="empty">Nenhum aporte recorrente configurado.</p>
+          } @else {
+            <ul class="mov-list">
+              @for (item of aportesRecorrentes(); track item.id) {
+                <li>
+                  <div>
+                    <p class="item-title">{{ item.descricao }}</p>
+                    <p class="item-meta">
+                      R$ {{ item.valor.toFixed(2) }} · Dia {{ item.diaReferencia }}
+                      @if (!item.ativa) {
+                        <span class="badge-inactive">Inativo</span>
+                      }
+                    </p>
+                  </div>
+                  @if (item.ativa) {
+                    <button class="btn-text-danger" type="button" (click)="desativarAporteRecorrente(item.id)">
+                      Desativar
+                    </button>
+                  }
+                </li>
+              }
+            </ul>
+          }
+        </article>
+      </section>
     }
   </div>
 }

@@ -27,6 +27,7 @@ public class ExpansorFluxosCaixaTests
             [salario],
             [],
             [aluguel],
+            [],
             []);
 
         Assert.DoesNotContain(fluxos, f => f.Descricao == "Extra");
