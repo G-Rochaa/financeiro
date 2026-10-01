@@ -4,7 +4,7 @@
 **Branch de trabalho:** `develop`  
 **Branch estável publicada:** `main`  
 **Status do produto:** MVP em uso pessoal (ainda não versionar obsessivamente)  
-**Última atualização:** 2026-09-29  
+**Última atualização:** 2026-09-30  
 **PO:** Gustavo + Deds  
 
 Leia também: `docs/Regras_de_Negocio_MVP_Financeiro.md` (develop) e este arquivo antes de implementar.
@@ -17,110 +17,119 @@ Leia também: `docs/Regras_de_Negocio_MVP_Financeiro.md` (develop) e este arquiv
 - Itens **Aberto** = ainda em entrevista PO; não implementar sem nova decisão.
 - Cada épico tem: objetivo, regra, critérios de aceite, notas técnicas, fora de escopo.
 - Preferir PRs pequenos na `develop`. Promoção `develop` → `main` = release estável (processo separado).
+- **IMPORTANTE:** Discussão de funcionalidade ≠ aprovação de implementação. PO (Gustavo) faz pareamento com Forge para implementar código.
 
 ---
 
-## Épico 1 — Reserva como transferência (A) ✅ Decidido
+## ✅ FEITO — Implementado e merged na `develop`
 
-### Objetivo
-Eliminar a necessidade de "despesa fantasma" ao aportar na reserva. Conta e reserva passam a ser vasos comunicantes.
+**Implementado:** Reserva como transferência atômica conta ↔ reserva + validação hard-block de saldo insuficiente.  
+**Detalhes:** Ver histórico do PR #4.
 
-### Regra de negócio
-- **Aporte** = transferência atômica **conta → reserva**:
-  1. Diminui `SaldoDisponivel` no valor do aporte
-  2. Aumenta `Reserva.ValorAtual` no mesmo valor
-  3. Persiste `MovimentacaoReserva` (tipo Aporte)
-- **Retirada** = inverso **reserva → conta** (mesma atomicidade)
-- **Não** criar `Despesa` / não tratar como gasto de consumo
-- Valores de movimentação: `> 0`
-- Retirada: bloquear se `Reserva.ValorAtual` insuficiente (já existe espírito dessa regra)
-- Aporte: **bloquear obrigatoriamente** se `SaldoDisponivel < valor` (não deixar saldo negativo por aporte). Se o produto depois permitir saldo negativo na conta por outros motivos, aporte ainda não deve criar negativo "escondido".
+### Épico B — Aporte recorrente mensal na projeção (PR #5)
 
-### Critérios de aceite
-- [x] Após aporte de X, `SaldoDisponivel` cai X e `Reserva.ValorAtual` sobe X (mesma transação/unidade de trabalho)
-- [x] Após retirada de X, inverso
-- [x] Falha de validação não altera nenhum dos dois saldos
-- [x] Projeção imediatamente seguinte usa o `SaldoDisponivel` já atualizado (sem evento extra de "despesa")
-- [x] UI/API de reserva deixa claro que é transferência, não gasto
-- [x] Doc `Regras_de_Negocio_MVP_Financeiro.md` atualizado (linguagem: piso da conta ≠ reserva)
+**Implementado:** Aporte recorrente mensal refletido na projeção de 12 meses (saída da conta + evolução da reserva projetada).  
+**Detalhes:** Ver histórico do PR #5.
 
-### Notas técnicas (orientação, não prescritivas)
-- Ponto natural: serviço de perfil / movimentação de reserva (`PerfilFinanceiroService` ou equivalente)
-- Garantir atomicidade (mesmo aggregate/transaction)
-- Testes de domínio/aplicação cobrindo sucesso + saldo insuficiente
+### Docs backlog inicial (PR #3)
 
-### Fora de escopo deste épico
-- Aporte recorrente futuro (Épico 2)
-- Investimentos como entidade separada
+**Implementado:** Documentação estruturada inicial do backlog MVP.
+
+---
+
+## 🚀 PACOTE 0.1.0 — Hoje (aprovado para documentação)
+
+**Status:** Aprovado para documentação. Implementação será realizada pelo PO (Gustavo) em pareamento com Forge posteriormente.  
+**Ordem de implementação:** 1 → 3 → 2 → 4
+
+### 1. JWT secret via User Secrets / env (feature/jwt-secret-env)
+
+**Objetivo:** JWT gerado apenas com secret real de User Secrets ou variável de ambiente; falhar na inicialização se placeholder `CHANGE_ME` ainda estiver presente; remover chave frágil do appsettings commitado.
+
+**Critério de aceite:**
+- [ ] API inicia apenas com secret real (User Secrets ou env)
+- [ ] Falha explícita (fail-fast) se `CHANGE_ME` ou placeholder detectado
+- [ ] Login emite token válido após configuração
+
+---
+
+### 2. Fechar cadastro público via flag (feature/fechar-signup)
+
+**Objetivo:** Flag de configuração `Auth:PermitirRegistro=false` como padrão em ambiente Production desabilita endpoint `/api/auth/registrar`.
+
+**Critério de aceite:**
+- [ ] Registro retorna 403/404 quando flag desabilitada
+- [ ] Login continua funcionando normalmente
+- [ ] Default em Production = `false`
+
+---
+
+### 3. HTTPS redirect (feature/https-dogfood)
+
+**Objetivo:** `UseHttpsRedirection` ativo (+ HSTS quando não Development se hospedagem permitir).
+
+**Critério de aceite:**
+- [ ] Requisições HTTP redirecionam para HTTPS em ambiente dogfood
+- [ ] Configuração condicional conforme ambiente
+
+---
+
+### 4. Versão visível na UI (feature/versao-ui)
+
+**Objetivo:** Bump de versão (`package.json` era 0.0.0 → 0.1.0 ou 0.1.0-dev) e exibição na interface (footer ou tela "sobre").
+
+**Critério de aceite:**
+- [ ] Versão 0.1.0 (ou 0.1.0-dev) visível na UI após login
+- [ ] `package.json` atualizado
+
+---
+
+**Nota sobre promoção `develop` → `main`:** Checklist de pós-uso estável; não é PR de código hoje. Rate limit fora do pacote mínimo de hoje.
+
+---
+
+## 📋 PRÓXIMO SLICE — Após 0.1.0
+
+### "Baixa" / confirmação de movimento no saldo
+
+**Contexto atual:** `SaldoDisponivel` é atualizado manualmente (PUT perfil). Hoje, apenas operações de reserva (aporte/retirada) movimentam saldos automaticamente. Marcar despesa como "Concluir" **não** debita o saldo automaticamente.
+
+**Direção:** Saldo derivado de movimentos + confirmação (baixa), ao invés de 100% automático sem controle. Especificação detalhada será definida após estabilização do pacote 0.1.0.
+
+---
+
+## 🔮 DEPOIS — Funcionalidades futuras
+
+### Hero à vista × parcelamento
+
+**Objetivo:** Overlay de simulação "à vista × N parcelas" via caminho C→B (validação barata no simulador atual primeiro; overlay mínimo somente após 0.1.0).
+
+### Épico 3 — Linguagem piso vs reserva (doc + UX)
+
+**Objetivo:** Eliminar confusão terminológica: `SaldoMinimoDesejado` = piso da conta; reserva = balde separado.  
+**Status:** Aberto se ainda houver necessidade após melhorias anteriores.
+
+### Backlog aberto (O1–O4)
+
+Itens em entrevista PO (não implementar ainda):
+
+| ID | Tema | Status |
+|----|------|--------|
+| O1 | Investimentos vs reserva (entidades distintas?) | Pós-MVP; usuário mistura conceitos |
+| O2 | Concluir/pagar lançamento atualiza saldo? | Será tratado no slice "Baixa" |
+| O3 | Itens atrasados (ativo com data < hoje) | Dependente de O2 |
+| O4 | Categorias (texto livre → catálogo?) | Pós-MVP ou fim do MVP |
+
+---
+
+## 🚫 FORA DE ESCOPO — Não implementar agora
+
+- Hero no motor agora (overlay barato via simulador primeiro)
+- Rate limit (fora do pacote mínimo 0.1.0)
+- Open banking
 - WhatsApp / chatbot
-
----
-
-## Épico 2 — Aporte recorrente na projeção (B) ✅ Implementado
-
-### Objetivo
-A projeção de 12 meses reflete aportes **conhecidos e repetidos** (ex.: R$1000 todo dia 15), sem exigir lançamento manual todo mês só para o motor "achar" a saída.
-
-### Contexto de uso (persona Gustavo)
-- Rendas ~dia 30 e ~dia 15
-- Dia 30: recebe e paga contas
-- Dia 15: recebe e aporta ~R$1000; resto no mês
-- Sobra fim de mês pode ir à reserva (pode continuar manual)
-- Automação externa = pós-MVP; recorrência cadastrada no app é suficiente
-
-### Regra de negócio
-- Existe **AporteRecorrente** (nome a definir no domínio): valor `> 0`, dia do mês `1–28`, opcional início/fim, flag `Ativa`
-- Frequência MVP: **somente Mensal** (igual receitas/despesas recorrentes)
-- Na projeção: cada ocorrência gerada é
-  - saída do fluxo da **conta** (reduz saldo projetado da conta)
-  - entrada na **reserva projetada** (se o modelo de projeção já expõe evolução da reserva; se hoje a reserva é só snapshot, no mínimo a conta deve refletir a saída — evoluir reserva projetada é desejável no mesmo épico se barato)
-- **Não** é despesa de consumo; origem distinta no motor (ex.: `Origem = AporteReserva` / similar)
-- Ocorrências: seguir padrão atual de recorrências (**expandir no cálculo**, não persistir cada mês), salvo decisão técnica documentada no PR
-- Dia clampado ao último dia do mês quando necessário (mesmo padrão das outras recorrências)
-- Aporte pontual (Épico 1) continua existindo; recorrente é cadastro separado "planejado"
-
-### Critérios de aceite
-- [x] CRUD (API + UI mínima) de aporte recorrente ativo
-- [x] `GET` projeção 12m mostra saídas nos dias corretos enquanto ativo
-- [x] Desativar recorrência remove eventos futuros da projeção
-- [x] Simulador de compra continua coerente (mesmo motor)
-- [x] Doc de regras atualizado com o conceito e exemplos (dia 15 / R$1000)
-
-### Notas técnicas
-- `ExpansorFluxosCaixa` + `MotorProjecaoFinanceira`
-- Alinhar "hoje" com `DataReferenciaProjecao` (America/Sao_Paulo)
-- Se evolução da reserva na projeção não existir, abrir subtarefa: ou (i) só debitar conta na projeção e documentar, ou (ii) projetar `Reserva.ValorAtual` mês a mês — **preferir (ii)** se o custo for baixo
-- Testes serão adicionados pelo PO posteriormente (não incluídos neste épico)
-
-### Fora de escopo
-- Chatbot / WhatsApp preenchendo aportes
-- Frequências além de mensal
-- "Investimento" como produto separado da reserva (Épico futuro / aberto)
-
----
-
-## Épico 3 — Linguagem piso vs reserva 🟡 Depende de A (doc + UX)
-
-### Objetivo
-Acabar com confusão: `SaldoMinimoDesejado` = **piso da conta**; reserva = balde separado.
-
-### Critérios de aceite
-- [ ] Doc e labels de UI usam "piso da conta" / equivalente
-- [ ] Remover/corrigir trechos que chamam piso de "reserva mínima"
-
----
-
-## Backlog aberto (entrevista PO — não implementar ainda)
-
-| ID | Tema | Por quê | Dependência |
-|----|------|---------|-------------|
-| O1 | Investimentos vs reserva (entidades distintas?) | Usuário mistura "aporte investimento" com reserva do app | Depois A+B estáveis |
-| O2 | Concluir/pagar lançamento atualiza saldo? | Hoje só muda status; saldo manual | Independente; UX crítica |
-| O3 | Itens atrasados (ativo com data &lt; hoje) | Papel de alerta vs forçar conclusão | O2 |
-| O4 | Categorias (texto livre → catálogo?) | MVP ok com string; SaaS pode precisar | Pós ou fim do MVP |
-| O5 | Patrimônio líquido (saldo+reserva) no DTO | Cosmético no PR #2 | Cosmético |
-| O6 | Versionamento / PR develop→main | Processo de release do MVP | Quando A+B + estabilidade |
-| O7 | Pós-MVP (SaaS, open banking, IA, WhatsApp) | Fila explícita; não bloqueia MVP | Depois do MVP fechado |
+- SaaS multi-tenant
+- Saldo 100% automático sem confirmação (baixa)
 
 ---
 
@@ -130,21 +139,14 @@ MVP "fechado" para o Gustavo:
 1. Saldo + lançamentos confiáveis  
 2. Projeção 12m confiável para decidir  
 3. Simulador óbvio  
-4. Reserva/piso claros — **inclui Épico 1 e 2**
+4. Reserva/piso claros — **inclui Épico A e B** ✅
 
 ---
 
-## Ordem sugerida de implementação
-
-1. Épico 1 (A) + testes  
-2. Épico 3 (doc/UX linguagem) em paralelo ou no mesmo PR de A  
-3. Épico 2 (B) + testes + doc  
-4. Retomar entrevista PO nos itens O1–O7  
-
----
-
+## Épico 2 — Aporte recorrente na projeção (B) ✅ Implementado
 ## Changelog
 
 | Data | Mudança |
 |------|---------|
+| 2026-09-30 | Épicos A e B marcados como **implementados** (develop). Pacote 0.1.0 especificado (JWT, signup, HTTPS, versão UI). Próximo slice (baixa) e fora de escopo atualizados. |
 | 2026-09-29 | Criado. A e B **decididos**. Backlog estruturado para bot sênior. |

@@ -1,5 +1,9 @@
 # Regras de Negócio --- MVP do Sistema Financeiro
 
+**Status de implementação:** Ver [`BACKLOG_MVP.md`](./BACKLOG_MVP.md) para status atualizado dos épicos (Feito, Pacote 0.1.0, Próximo slice).
+
+---
+
 ## 1. Objetivo do produto
 
 O sistema é uma aplicação pessoal de controle e projeção financeira.

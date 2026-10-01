@@ -1,12 +1,14 @@
 # Horizonte — decisões A/B (reserva)
 
-**Status:** ✅ Decidido (2026-09-29)
+**Status:** ✅ Implementado na `develop` (2026-09-30)
 
-- **A:** Aporte/retirada = transferência atômica conta ↔ reserva (não cria despesa).
-- **B:** Aporte recorrente mensal entra na projeção (saída da conta; evolução da reserva desejável).
+- **A:** Aporte/retirada = transferência atômica conta ↔ reserva (não cria despesa). → **Merged** (PR #4)
+- **B:** Aporte recorrente mensal entra na projeção (saída da conta; evolução da reserva). → **Merged** (PR #5)
 
-A especificação completa para implementação está em:
+A especificação completa e histórico estão em:
 
-→ **`BACKLOG_MVP.md`** (épicos, aceite, fora de escopo, fila aberta)
+→ **`BACKLOG_MVP.md`** (seção "FEITO")
 
-Não implemente só com este resumo; use o backlog.
+---
+
+**Próximos passos:** Ver pacote 0.1.0 no backlog (JWT, signup, HTTPS, versão UI).
