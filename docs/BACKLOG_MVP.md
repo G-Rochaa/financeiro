@@ -23,6 +23,8 @@ Leia também: `docs/Regras_de_Negocio_MVP_Financeiro.md` (develop) e este arquiv
 
 ## ✅ FEITO — Implementado e merged na `develop`
 
+### Épico A — Reserva como transferência atômica (PR #4)
+
 **Implementado:** Reserva como transferência atômica conta ↔ reserva + validação hard-block de saldo insuficiente.  
 **Detalhes:** Ver histórico do PR #4.
 
@@ -143,7 +145,6 @@ MVP "fechado" para o Gustavo:
 
 ---
 
-## Épico 2 — Aporte recorrente na projeção (B) ✅ Implementado
 ## Changelog
 
 | Data | Mudança |
