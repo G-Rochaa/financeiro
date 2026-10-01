@@ -1,8 +1,12 @@
+﻿using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
+using Financeiro.Api.Controllers;
+using Financeiro.Api.Middleware;
 using Financeiro.Application;
-using Financeiro.Application.Exceptions;
+using Financeiro.Domain.Exceptions;
 using Financeiro.Infrastructure;
 using Financeiro.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 
@@ -11,7 +15,30 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(builder.Configuration);
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(opcoes =>
+    {
+        // Enums como texto; nÃºmeros e valores inexistentes sÃ£o rejeitados.
+        opcoes.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
+    })
+    .ConfigureApiBehaviorOptions(opcoes =>
+    {
+        // Erros de validaÃ§Ã£o no mesmo formato dos demais erros da API.
+        opcoes.InvalidModelStateResponseFactory = contexto =>
+        {
+            var erros = contexto.ModelState
+                .Where(e => e.Value is { Errors.Count: > 0 })
+                .ToDictionary(
+                    e => e.Key,
+                    e => e.Value!.Errors
+                        .Select(x => string.IsNullOrWhiteSpace(x.ErrorMessage) ? "Valor invÃ¡lido." : x.ErrorMessage)
+                        .ToArray());
+
+            var mensagem = erros.Values.SelectMany(v => v).FirstOrDefault() ?? "RequisiÃ§Ã£o invÃ¡lida.";
+            return new BadRequestObjectResult(new ErroResposta(mensagem, CodigosErro.Validacao, erros));
+        };
+    });
+
 builder.Services.AddOpenApi();
 
 builder.Services.AddCors(options =>
@@ -39,7 +66,7 @@ builder.Services.AddRateLimiter(options =>
                 QueueLimit = 0
             }));
 
-    // Limite restrito para login/registro (força bruta).
+    // Limite restrito para login/registro (forÃ§a bruta).
     options.AddPolicy("autenticacao", contexto =>
         RateLimitPartition.GetFixedWindowLimiter(
             contexto.Connection.RemoteIpAddress?.ToString() ?? "desconhecido",
@@ -54,7 +81,8 @@ builder.Services.AddRateLimiter(options =>
     {
         contexto.HttpContext.Response.ContentType = "application/json";
         await contexto.HttpContext.Response.WriteAsJsonAsync(
-            new { message = "Muitas requisições. Tente novamente em instantes." }, cancellationToken);
+            new ErroResposta("Muitas requisiÃ§Ãµes. Tente novamente em instantes.", CodigosErro.MuitasRequisicoes),
+            cancellationToken);
     };
 });
 
@@ -66,7 +94,7 @@ builder.Services.AddHsts(options =>
 
 var app = builder.Build();
 
-// Migrations automáticas apenas em Development ou quando explicitamente habilitado.
+// Migrations automÃ¡ticas apenas em Development ou quando explicitamente habilitado.
 if (app.Environment.IsDevelopment() || app.Configuration.GetValue<bool>("Database:MigrarAoIniciar"))
 {
     using var scope = app.Services.CreateScope();
@@ -95,9 +123,9 @@ app.Use(async (contexto, next) =>
     await next();
 });
 
-// CORS antes do tratamento de exceção para que respostas de erro também levem os headers de CORS.
+// CORS antes do tratamento de exceÃ§Ã£o para que respostas de erro tambÃ©m levem os headers de CORS.
 app.UseCors("Frontend");
-app.UseMiddleware<ExceptionHandlingMiddleware>();
+app.UseMiddleware<TratamentoDeExcecaoMiddleware>();
 app.UseRateLimiter();
 app.UseAuthentication();
 app.UseAuthorization();
@@ -106,49 +134,3 @@ app.MapControllers();
 app.Run();
 
 public partial class Program;
-
-internal sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<ExceptionHandlingMiddleware> logger)
-{
-    public async Task InvokeAsync(HttpContext context)
-    {
-        try
-        {
-            await next(context);
-        }
-        catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
-        {
-            // O cliente cancelou a requisição (ex.: navegou para outra tela). Não é erro.
-            logger.LogDebug("Requisição cancelada pelo cliente: {Caminho}", context.Request.Path);
-        }
-        catch (Exception ex)
-        {
-            await HandleExceptionAsync(context, ex, logger);
-        }
-    }
-
-    private static Task HandleExceptionAsync(HttpContext context, Exception exception, ILogger logger)
-    {
-        logger.LogError(exception, "Erro não tratado");
-
-        var (status, message) = exception switch
-        {
-            NotFoundException notFound => (StatusCodes.Status404NotFound, notFound.Message),
-            ConflictException conflict => (StatusCodes.Status409Conflict, conflict.Message),
-            UnauthorizedApplicationException unauthorized => (StatusCodes.Status401Unauthorized, unauthorized.Message),
-            Financeiro.Application.Exceptions.ApplicationException appEx => (StatusCodes.Status400BadRequest, appEx.Message),
-            UnauthorizedAccessException => (StatusCodes.Status401Unauthorized, "Não autorizado."),
-            ArgumentException argEx => (StatusCodes.Status400BadRequest, argEx.Message),
-            DbUpdateConcurrencyException => (StatusCodes.Status409Conflict, "Os dados foram alterados por outra operação. Tente novamente."),
-            DbUpdateException { InnerException: Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 } } =>
-                (StatusCodes.Status409Conflict, "Registro já existe."),
-            _ => (StatusCodes.Status500InternalServerError, "Erro interno do servidor.")
-        };
-
-        if (context.Response.HasStarted)
-            return Task.CompletedTask;
-
-        context.Response.ContentType = "application/json";
-        context.Response.StatusCode = status;
-        return context.Response.WriteAsJsonAsync(new { message });
-    }
-}

@@ -42,7 +42,7 @@ public class ProjecaoContextBuilder : IProjecaoContextBuilder
         CancellationToken cancellationToken = default)
     {
         var perfil = await _perfilRepository.ObterPorUsuarioAsync(usuarioId, cancellationToken)
-            ?? throw new InvalidOperationException("Perfil financeiro não encontrado.");
+            ?? throw new Application.Exceptions.NotFoundException("Perfil financeiro não encontrado.");
 
         var receitas = await _receitaRepository.ListarAtivasFuturasAsync(usuarioId, dataReferencia, cancellationToken);
         var receitasRecorrentes = await _receitaRecorrenteRepository.ListarAtivasAsync(usuarioId, cancellationToken);

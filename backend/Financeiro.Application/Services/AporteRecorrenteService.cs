@@ -32,25 +32,18 @@ public class AporteRecorrenteService : IAporteRecorrenteService
 
     public async Task<AporteRecorrenteResponse> CriarAsync(CriarAporteRecorrenteRequest request, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var aporte = AporteRecorrente.Criar(
-                _currentUser.UsuarioId,
-                request.Descricao,
-                request.Valor,
-                request.DiaReferencia,
-                request.DataInicio,
-                request.DataFim);
+        var aporte = AporteRecorrente.Criar(
+            _currentUser.UsuarioId,
+            request.Descricao,
+            request.Valor,
+            request.DiaReferencia,
+            request.DataInicio,
+            request.DataFim);
 
-            await _repository.AdicionarAsync(aporte, cancellationToken);
-            await _repository.SalvarAlteracoesAsync(cancellationToken);
+        await _repository.AdicionarAsync(aporte, cancellationToken);
+        await _repository.SalvarAlteracoesAsync(cancellationToken);
 
-            return Map(aporte);
-        }
-        catch (ArgumentException ex)
-        {
-            throw new Exceptions.ApplicationException(ex.Message);
-        }
+        return Map(aporte);
     }
 
     public async Task<AporteRecorrenteResponse> AtualizarAsync(Guid id, AtualizarAporteRecorrenteRequest request, CancellationToken cancellationToken = default)
@@ -58,16 +51,9 @@ public class AporteRecorrenteService : IAporteRecorrenteService
         var aporte = await _repository.ObterPorIdAsync(id, _currentUser.UsuarioId, cancellationToken)
             ?? throw new NotFoundException("Aporte recorrente não encontrado.");
 
-        try
-        {
-            aporte.Atualizar(request.Descricao, request.Valor, request.DiaReferencia, request.DataInicio, request.DataFim);
-            await _repository.SalvarAlteracoesAsync(cancellationToken);
-            return Map(aporte);
-        }
-        catch (ArgumentException ex)
-        {
-            throw new Exceptions.ApplicationException(ex.Message);
-        }
+        aporte.Atualizar(request.Descricao, request.Valor, request.DiaReferencia, request.DataInicio, request.DataFim);
+        await _repository.SalvarAlteracoesAsync(cancellationToken);
+        return Map(aporte);
     }
 
     public async Task DesativarAsync(Guid id, CancellationToken cancellationToken = default)

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Financeiro.Domain.Enums;
 
 namespace Financeiro.Application.DTOs.Perfil;
 
@@ -23,9 +24,8 @@ public record AtualizarPerfilRequest(
     decimal? ReservaMeta);
 
 public record RegistrarMovimentacaoReservaRequest(
-    [Required(ErrorMessage = "Tipo é obrigatório.")]
-    [StringLength(20, ErrorMessage = "Tipo inválido.")]
-    string Tipo,
+    [EnumDataType(typeof(TipoMovimentacaoReserva), ErrorMessage = "Tipo inválido. Use Aporte ou Retirada.")]
+    TipoMovimentacaoReserva Tipo,
     [Range(LimitesEntrada.ValorMinimo, LimitesEntrada.ValorMaximo, ErrorMessage = "Valor fora do intervalo permitido.")]
     decimal Valor,
     DateOnly Data,

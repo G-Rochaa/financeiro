@@ -16,10 +16,10 @@ public class Parcela
     public static Parcela Criar(Guid parcelamentoId, int numero, decimal valor, DateOnly dataVencimento)
     {
         if (numero < 1)
-            throw new ArgumentException("Número da parcela inválido.", nameof(numero));
+            throw new DominioException("Número da parcela inválido.");
 
         if (valor <= 0)
-            throw new ArgumentException("Valor da parcela deve ser maior que zero.", nameof(valor));
+            throw new DominioException("Valor da parcela deve ser maior que zero.");
 
         return new Parcela
         {
@@ -37,7 +37,7 @@ public class Parcela
     public void Concluir()
     {
         if (Status != StatusItem.Ativa)
-            throw new InvalidOperationException("Somente parcelas ativas podem ser concluídas.");
+            throw new DominioException("Somente parcelas ativas podem ser concluídas.");
 
         Status = StatusItem.Concluida;
     }
@@ -45,7 +45,7 @@ public class Parcela
     public void Cancelar()
     {
         if (Status == StatusItem.Concluida)
-            throw new InvalidOperationException("Parcelas concluídas são imutáveis.");
+            throw new DominioException("Parcelas concluídas são imutáveis.");
 
         Status = StatusItem.Cancelada;
     }

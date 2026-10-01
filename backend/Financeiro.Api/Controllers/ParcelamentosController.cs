@@ -1,32 +1,38 @@
 using Financeiro.Application.DTOs.Parcelamentos;
 using Financeiro.Application.Interfaces;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Financeiro.Api.Controllers;
 
-[ApiController]
-[Authorize]
 [Route("api/parcelamentos")]
-public class ParcelamentosController : ControllerBase
+public class ParcelamentosController : ApiControllerAutenticadoBase
 {
     private readonly IParcelamentoService _parcelamentoService;
 
     public ParcelamentosController(IParcelamentoService service) => _parcelamentoService = service;
 
     [HttpGet]
-    public Task<IReadOnlyList<ParcelamentoResponse>> Listar(CancellationToken cancellationToken) =>
-        _parcelamentoService.ListarAsync(cancellationToken);
+    public async Task<ActionResult<IReadOnlyList<ParcelamentoResponse>>> Listar(CancellationToken cancellationToken) =>
+        Ok(await _parcelamentoService.ListarAsync(cancellationToken));
 
     [HttpPost]
-    public Task<ParcelamentoResponse> Criar([FromBody] CriarParcelamentoRequest request, CancellationToken cancellationToken) =>
-        _parcelamentoService.CriarAsync(request, cancellationToken);
+    [ProducesResponseType(typeof(ParcelamentoResponse), StatusCodes.Status201Created)]
+    public async Task<ActionResult<ParcelamentoResponse>> Criar([FromBody] CriarParcelamentoRequest request, CancellationToken cancellationToken) =>
+        Criado(await _parcelamentoService.CriarAsync(request, cancellationToken));
 
     [HttpPost("{id:guid}/parcelas/{numeroParcela:int}/pagar")]
-    public Task PagarParcela(Guid id, int numeroParcela, CancellationToken cancellationToken) =>
-        _parcelamentoService.PagarParcelaAsync(id, numeroParcela, cancellationToken);
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> PagarParcela(Guid id, int numeroParcela, CancellationToken cancellationToken)
+    {
+        await _parcelamentoService.PagarParcelaAsync(id, numeroParcela, cancellationToken);
+        return NoContent();
+    }
 
     [HttpPost("{id:guid}/cancelar-futuras")]
-    public Task CancelarFuturas(Guid id, CancellationToken cancellationToken) =>
-        _parcelamentoService.CancelarParcelasFuturasAsync(id, cancellationToken);
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> CancelarFuturas(Guid id, CancellationToken cancellationToken)
+    {
+        await _parcelamentoService.CancelarParcelasFuturasAsync(id, cancellationToken);
+        return NoContent();
+    }
 }

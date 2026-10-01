@@ -44,10 +44,10 @@ public class Receita : EntityBase
     private static void ValidarDescricaoValor(string descricao, decimal valor)
     {
         if (string.IsNullOrWhiteSpace(descricao))
-            throw new ArgumentException("Descrição é obrigatória.", nameof(descricao));
+            throw new DominioException("Descrição é obrigatória.");
 
         if (valor <= 0)
-            throw new ArgumentException("Valor deve ser maior que zero.", nameof(valor));
+            throw new DominioException("Valor deve ser maior que zero.");
     }
 
     private static string? NormalizarCategoria(string? categoria) =>

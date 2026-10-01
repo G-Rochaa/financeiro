@@ -1,5 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
-using System.Security.Claims;
 using Financeiro.Application.DTOs.Auth;
 using Financeiro.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -8,34 +6,36 @@ using Microsoft.AspNetCore.RateLimiting;
 
 namespace Financeiro.Api.Controllers;
 
-[ApiController]
 [EnableRateLimiting("autenticacao")]
 [Route("api/auth")]
-public class AuthController : ControllerBase
+[ProducesResponseType(typeof(ErroResposta), StatusCodes.Status429TooManyRequests)]
+public class AuthController : ApiControllerBase
 {
     private readonly IAuthService _authService;
+    private readonly ICurrentUserService _usuarioAtual;
 
-    public AuthController(IAuthService authService) => _authService = authService;
+    public AuthController(IAuthService authService, ICurrentUserService usuarioAtual)
+    {
+        _authService = authService;
+        _usuarioAtual = usuarioAtual;
+    }
 
     [HttpPost("registrar")]
     [AllowAnonymous]
-    public Task<AuthResponse> Registrar([FromBody] RegistrarRequest request, CancellationToken cancellationToken) =>
-        _authService.RegistrarAsync(request, cancellationToken);
+    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ErroResposta), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<AuthResponse>> Registrar([FromBody] RegistrarRequest request, CancellationToken cancellationToken) =>
+        Criado(await _authService.RegistrarAsync(request, cancellationToken));
 
     [HttpPost("login")]
     [AllowAnonymous]
-    public Task<AuthResponse> Login([FromBody] LoginRequest request, CancellationToken cancellationToken) =>
-        _authService.LoginAsync(request, cancellationToken);
+    [ProducesResponseType(typeof(ErroResposta), StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<AuthResponse>> Login([FromBody] LoginRequest request, CancellationToken cancellationToken) =>
+        Ok(await _authService.LoginAsync(request, cancellationToken));
 
     [HttpGet("me")]
     [Authorize]
-    public Task<UsuarioResponse> Me(CancellationToken cancellationToken)
-    {
-        var sub = User.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? User.FindFirstValue(JwtRegisteredClaimNames.Sub)
-            ?? throw new UnauthorizedAccessException();
-
-        var usuarioId = Guid.Parse(sub);
-        return _authService.ObterUsuarioAtualAsync(usuarioId, cancellationToken);
-    }
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    public async Task<ActionResult<UsuarioResponse>> Me(CancellationToken cancellationToken) =>
+        Ok(await _authService.ObterUsuarioAtualAsync(_usuarioAtual.UsuarioId, cancellationToken));
 }

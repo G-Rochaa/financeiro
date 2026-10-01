@@ -14,7 +14,7 @@ public class MovimentacaoReserva : EntityBase
     public static MovimentacaoReserva Criar(Guid usuarioId, TipoMovimentacaoReserva tipo, decimal valor, DateOnly data, string? descricao = null)
     {
         if (valor <= 0)
-            throw new ArgumentException("Valor deve ser maior que zero.", nameof(valor));
+            throw new DominioException("Valor deve ser maior que zero.");
 
         return new MovimentacaoReserva
         {

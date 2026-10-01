@@ -24,16 +24,16 @@ public class Parcelamento : EntityBase
         int diaVencimentoParcela)
     {
         if (string.IsNullOrWhiteSpace(descricao))
-            throw new ArgumentException("Descrição é obrigatória.", nameof(descricao));
+            throw new DominioException("Descrição é obrigatória.");
 
         if (valorTotal <= 0)
-            throw new ArgumentException("Valor total deve ser maior que zero.", nameof(valorTotal));
+            throw new DominioException("Valor total deve ser maior que zero.");
 
         if (numeroParcelas < 1)
-            throw new ArgumentException("Número de parcelas deve ser pelo menos 1.", nameof(numeroParcelas));
+            throw new DominioException("Número de parcelas deve ser pelo menos 1.");
 
         if (diaVencimentoParcela is < 1 or > 28)
-            throw new ArgumentException("Dia de vencimento deve estar entre 1 e 28.", nameof(diaVencimentoParcela));
+            throw new DominioException("Dia de vencimento deve estar entre 1 e 28.");
 
         var parcelamento = new Parcelamento
         {

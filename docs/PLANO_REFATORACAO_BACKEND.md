@@ -1,4 +1,4 @@
-# Plano de refatoração do backend
+﻿# Plano de refatoração do backend
 
 Regras: sem testes unitários por enquanto. Uma fase por chat, build ao final (`dotnet build`), commit por fase.
 Referência de negócio: `Regras_de_Negocio_MVP_Financeiro.md`.
@@ -25,15 +25,18 @@ Referência de negócio: `Regras_de_Negocio_MVP_Financeiro.md`.
 - [ ] Revisar manualmente: `appsettings.Development.json` fora do git e chave nunca commitada
 - [ ] Futuro: query filter global por `UsuarioId`, refresh token / revogação
 
-## Fase 2 — Erros e retornos
-- [ ] `DominioException` no lugar de `ArgumentException`/`InvalidOperationException` no domínio
-- [ ] Remover `(Parameter 'x')` das mensagens
-- [ ] Middleware com ProblemDetails e códigos; LogWarning para 4xx
-- [ ] Renomear `ApplicationException` própria (conflita com System)
-- [ ] `ActionResult<T>`, 201 + Location, 204, `ProducesResponseType`
-- [ ] `Enum.IsDefined` / enums tipados nos DTOs (`Tipo`, `Status`, `Origem`...)
-- [ ] Mensagens sem `:C` dependente de cultura
-
+## Fase 2 — Erros e retornos (feita)
+Decisão adotada: manter o contrato `{ message }` (o Angular lê `error.error.message`) e acrescentar `codigo` e `erros` (por campo). ProblemDetails não foi usado para não quebrar o front.
+- [x] `DominioException` (+ `CodigosErro`) no lugar de `ArgumentException`/`InvalidOperationException` no domínio
+- [x] Sem `(Parameter 'x')` nas mensagens; moeda formatada em pt-BR
+- [x] Middleware próprio (`TratamentoDeExcecaoMiddleware`): 4xx em LogWarning, 5xx em LogError; `ArgumentException` solta agora é 500 (bug, não erro do usuário)
+- [x] Validação de DTO no mesmo formato (`VALIDACAO` + `erros`); rate limit com `codigo`
+- [x] `ApplicationException` própria renomeada para `AplicacaoException` (com `Codigo`)
+- [x] Removidos os `try/catch` dos services
+- [x] Controllers: rota explícita, `ActionResult<T>`, 201 nos POST de criação, 204 nos comandos, `ProducesResponseType`, base `ApiControllerBase`
+- [x] `Tipo` da movimentação como enum (JSON string, inteiros rejeitados)
+- [x] `AuthController.Me` usa `ICurrentUserService`
+- [ ] Pendente: `Location` nos 201 (só Aportes tem GET por id); enums tipados nas *respostas* (`Status`, `Origem`...) — mexe no contrato do front
 ## Fase 3 — Bugs de regra
 - [ ] Parcelamento vs §4.3 (data da primeira parcela / valor da parcela)
 - [ ] Dashboard: critérios de data coerentes e respeitar DataInicio/DataFim
@@ -55,3 +58,4 @@ Referência de negócio: `Regras_de_Negocio_MVP_Financeiro.md`.
 ## Depois
 - [ ] Mesma análise no frontend Angular
 - [ ] Testes (quando você quiser)
+

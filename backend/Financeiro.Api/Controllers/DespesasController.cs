@@ -1,62 +1,71 @@
 using Financeiro.Application.DTOs.Despesas;
 using Financeiro.Application.Interfaces;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Financeiro.Api.Controllers;
 
-[ApiController]
-[Authorize]
 [Route("api/despesas")]
-public class DespesasController : ControllerBase
+public class DespesasController : ApiControllerAutenticadoBase
 {
     private readonly IDespesaService _despesaService;
 
     public DespesasController(IDespesaService service) => _despesaService = service;
 
     [HttpGet]
-    public Task<IReadOnlyList<DespesaResponse>> Listar(CancellationToken cancellationToken) =>
-        _despesaService.ListarAsync(cancellationToken);
+    public async Task<ActionResult<IReadOnlyList<DespesaResponse>>> Listar(CancellationToken cancellationToken) =>
+        Ok(await _despesaService.ListarAsync(cancellationToken));
 
     [HttpPost]
-    public Task<DespesaResponse> Criar([FromBody] CriarDespesaRequest request, CancellationToken cancellationToken) =>
-        _despesaService.CriarAsync(request, cancellationToken);
+    [ProducesResponseType(typeof(DespesaResponse), StatusCodes.Status201Created)]
+    public async Task<ActionResult<DespesaResponse>> Criar([FromBody] CriarDespesaRequest request, CancellationToken cancellationToken) =>
+        Criado(await _despesaService.CriarAsync(request, cancellationToken));
 
     [HttpPut("{id:guid}")]
-    public Task<DespesaResponse> Atualizar(Guid id, [FromBody] AtualizarDespesaRequest request, CancellationToken cancellationToken) =>
-        _despesaService.AtualizarAsync(id, request, cancellationToken);
+    public async Task<ActionResult<DespesaResponse>> Atualizar(Guid id, [FromBody] AtualizarDespesaRequest request, CancellationToken cancellationToken) =>
+        Ok(await _despesaService.AtualizarAsync(id, request, cancellationToken));
 
     [HttpPost("{id:guid}/concluir")]
-    public Task Concluir(Guid id, CancellationToken cancellationToken) =>
-        _despesaService.ConcluirAsync(id, cancellationToken);
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Concluir(Guid id, CancellationToken cancellationToken)
+    {
+        await _despesaService.ConcluirAsync(id, cancellationToken);
+        return NoContent();
+    }
 
     [HttpPost("{id:guid}/cancelar")]
-    public Task Cancelar(Guid id, CancellationToken cancellationToken) =>
-        _despesaService.CancelarAsync(id, cancellationToken);
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Cancelar(Guid id, CancellationToken cancellationToken)
+    {
+        await _despesaService.CancelarAsync(id, cancellationToken);
+        return NoContent();
+    }
 }
 
-[ApiController]
-[Authorize]
 [Route("api/despesas-recorrentes")]
-public class DespesasRecorrentesController : ControllerBase
+public class DespesasRecorrentesController : ApiControllerAutenticadoBase
 {
     private readonly IDespesaRecorrenteService _service;
 
     public DespesasRecorrentesController(IDespesaRecorrenteService service) => _service = service;
 
     [HttpGet]
-    public Task<IReadOnlyList<DespesaRecorrenteResponse>> Listar(CancellationToken cancellationToken) =>
-        _service.ListarAsync(cancellationToken);
+    public async Task<ActionResult<IReadOnlyList<DespesaRecorrenteResponse>>> Listar(CancellationToken cancellationToken) =>
+        Ok(await _service.ListarAsync(cancellationToken));
 
     [HttpPost]
-    public Task<DespesaRecorrenteResponse> Criar([FromBody] CriarDespesaRecorrenteRequest request, CancellationToken cancellationToken) =>
-        _service.CriarAsync(request, cancellationToken);
+    [ProducesResponseType(typeof(DespesaRecorrenteResponse), StatusCodes.Status201Created)]
+    public async Task<ActionResult<DespesaRecorrenteResponse>> Criar([FromBody] CriarDespesaRecorrenteRequest request, CancellationToken cancellationToken) =>
+        Criado(await _service.CriarAsync(request, cancellationToken));
 
     [HttpPut("{id:guid}")]
-    public Task<DespesaRecorrenteResponse> Atualizar(Guid id, [FromBody] AtualizarDespesaRecorrenteRequest request, CancellationToken cancellationToken) =>
-        _service.AtualizarAsync(id, request, cancellationToken);
+    public async Task<ActionResult<DespesaRecorrenteResponse>> Atualizar(Guid id, [FromBody] AtualizarDespesaRecorrenteRequest request, CancellationToken cancellationToken) =>
+        Ok(await _service.AtualizarAsync(id, request, cancellationToken));
 
     [HttpPost("{id:guid}/desativar")]
-    public Task Desativar(Guid id, CancellationToken cancellationToken) =>
-        _service.DesativarAsync(id, cancellationToken);
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Desativar(Guid id, CancellationToken cancellationToken)
+    {
+        await _service.DesativarAsync(id, cancellationToken);
+        return NoContent();
+    }
 }

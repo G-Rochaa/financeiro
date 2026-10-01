@@ -57,15 +57,15 @@ public class DespesaRecorrente : EntityBase
     private static void Validar(string descricao, decimal valor, int diaReferencia, DateOnly dataInicio, DateOnly? dataFim)
     {
         if (string.IsNullOrWhiteSpace(descricao))
-            throw new ArgumentException("Descrição é obrigatória.", nameof(descricao));
+            throw new DominioException("Descrição é obrigatória.");
 
         if (valor <= 0)
-            throw new ArgumentException("Valor deve ser maior que zero.", nameof(valor));
+            throw new DominioException("Valor deve ser maior que zero.");
 
         if (diaReferencia is < 1 or > 28)
-            throw new ArgumentException("Dia de referência deve estar entre 1 e 28.", nameof(diaReferencia));
+            throw new DominioException("Dia de referência deve estar entre 1 e 28.");
 
         if (dataFim.HasValue && dataFim.Value < dataInicio)
-            throw new ArgumentException("Data fim não pode ser anterior à data início.", nameof(dataFim));
+            throw new DominioException("Data fim não pode ser anterior à data início.");
     }
 }

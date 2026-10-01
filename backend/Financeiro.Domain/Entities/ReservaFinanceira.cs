@@ -10,10 +10,10 @@ public class ReservaFinanceira
     public static ReservaFinanceira Criar(decimal valorAtual, decimal? meta = null)
     {
         if (valorAtual < 0)
-            throw new ArgumentException("Valor da reserva não pode ser negativo.", nameof(valorAtual));
+            throw new DominioException("Valor da reserva não pode ser negativo.");
 
         if (meta is < 0)
-            throw new ArgumentException("Meta da reserva não pode ser negativa.", nameof(meta));
+            throw new DominioException("Meta da reserva não pode ser negativa.");
 
         return new ReservaFinanceira
         {
@@ -25,7 +25,7 @@ public class ReservaFinanceira
     public void AtualizarValor(decimal valorAtual)
     {
         if (valorAtual < 0)
-            throw new ArgumentException("Valor da reserva não pode ser negativo.", nameof(valorAtual));
+            throw new DominioException("Valor da reserva não pode ser negativo.");
 
         ValorAtual = valorAtual;
     }
@@ -33,7 +33,7 @@ public class ReservaFinanceira
     public void AtualizarMeta(decimal? meta)
     {
         if (meta is < 0)
-            throw new ArgumentException("Meta da reserva não pode ser negativa.", nameof(meta));
+            throw new DominioException("Meta da reserva não pode ser negativa.");
 
         Meta = meta;
     }

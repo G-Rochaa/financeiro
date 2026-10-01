@@ -6,7 +6,7 @@ public static class LimitesEntrada
     public const int NomeMaximo = 150;
     public const int EmailMaximo = 200;
     public const int SenhaMinimo = 8;
-    public const int SenhaMaximo = 72; // BCrypt só considera os primeiros 72 bytes
+    public const int SenhaMaximo = 72;
     public const int DescricaoMaximo = 200;
     public const int CategoriaMaximo = 100;
 

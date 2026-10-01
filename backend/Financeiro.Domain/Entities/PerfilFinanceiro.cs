@@ -19,10 +19,10 @@ public class PerfilFinanceiro : EntityBase
     public static PerfilFinanceiro Criar(Guid usuarioId, decimal saldoDisponivel, decimal saldoMinimoDesejado = 0, decimal reservaValorAtual = 0, decimal? reservaMeta = null)
     {
         if (saldoDisponivel < 0)
-            throw new ArgumentException("Saldo disponível não pode ser negativo.", nameof(saldoDisponivel));
+            throw new DominioException("Saldo disponível não pode ser negativo.");
 
         if (saldoMinimoDesejado < 0)
-            throw new ArgumentException("Saldo mínimo desejado não pode ser negativo.", nameof(saldoMinimoDesejado));
+            throw new DominioException("Saldo mínimo desejado não pode ser negativo.");
 
         return new PerfilFinanceiro
         {
@@ -37,7 +37,7 @@ public class PerfilFinanceiro : EntityBase
     public void AtualizarSaldo(decimal saldoDisponivel)
     {
         if (saldoDisponivel < 0)
-            throw new ArgumentException("Saldo disponível não pode ser negativo.", nameof(saldoDisponivel));
+            throw new DominioException("Saldo disponível não pode ser negativo.");
 
         SaldoDisponivel = saldoDisponivel;
         DataAtualizacaoSaldo = DateTime.UtcNow;
@@ -46,7 +46,7 @@ public class PerfilFinanceiro : EntityBase
     public void AtualizarSaldoMinimoDesejado(decimal saldoMinimoDesejado)
     {
         if (saldoMinimoDesejado < 0)
-            throw new ArgumentException("Saldo mínimo desejado não pode ser negativo.", nameof(saldoMinimoDesejado));
+            throw new DominioException("Saldo mínimo desejado não pode ser negativo.");
 
         SaldoMinimoDesejado = saldoMinimoDesejado;
     }
@@ -59,10 +59,12 @@ public class PerfilFinanceiro : EntityBase
     public void Aportar(decimal valor)
     {
         if (valor <= 0)
-            throw new ArgumentException("Valor do aporte deve ser maior que zero.", nameof(valor));
+            throw new DominioException("Valor do aporte deve ser maior que zero.");
 
         if (SaldoDisponivel < valor)
-            throw new InvalidOperationException($"Saldo disponível insuficiente para aporte. Disponível: {SaldoDisponivel:C}, Solicitado: {valor:C}");
+            throw new DominioException(
+                $"Saldo disponível insuficiente para aporte. Disponível: {Moeda(SaldoDisponivel)}, solicitado: {Moeda(valor)}.",
+                CodigosErro.SaldoInsuficiente);
 
         SaldoDisponivel -= valor;
         Reserva.AtualizarValor(Reserva.ValorAtual + valor);
@@ -72,13 +74,19 @@ public class PerfilFinanceiro : EntityBase
     public void Retirar(decimal valor)
     {
         if (valor <= 0)
-            throw new ArgumentException("Valor da retirada deve ser maior que zero.", nameof(valor));
+            throw new DominioException("Valor da retirada deve ser maior que zero.");
 
         if (Reserva.ValorAtual < valor)
-            throw new InvalidOperationException($"Reserva insuficiente para retirada. Disponível: {Reserva.ValorAtual:C}, Solicitado: {valor:C}");
+            throw new DominioException(
+                $"Reserva insuficiente para retirada. Disponível: {Moeda(Reserva.ValorAtual)}, solicitado: {Moeda(valor)}.",
+                CodigosErro.ReservaInsuficiente);
 
         Reserva.AtualizarValor(Reserva.ValorAtual - valor);
         SaldoDisponivel += valor;
         DataAtualizacaoSaldo = DateTime.UtcNow;
     }
+
+    private static string Moeda(decimal valor) => valor.ToString("C", CulturaBrasileira);
+
+    private static readonly System.Globalization.CultureInfo CulturaBrasileira = new("pt-BR");
 }

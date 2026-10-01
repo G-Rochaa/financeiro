@@ -1,34 +1,33 @@
 using Financeiro.Application.DTOs.Perfil;
 using Financeiro.Application.Interfaces;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Financeiro.Api.Controllers;
 
-[ApiController]
-[Authorize]
 [Route("api/perfil-financeiro")]
-public class PerfilFinanceiroController : ControllerBase
+public class PerfilFinanceiroController : ApiControllerAutenticadoBase
 {
     private readonly IPerfilFinanceiroService _perfilFinanceiroService;
 
     public PerfilFinanceiroController(IPerfilFinanceiroService service) => _perfilFinanceiroService = service;
 
     [HttpGet]
-    public Task<PerfilFinanceiroResponse> Obter(CancellationToken cancellationToken) =>
-        _perfilFinanceiroService.ObterAsync(cancellationToken);
+    public async Task<ActionResult<PerfilFinanceiroResponse>> Obter(CancellationToken cancellationToken) =>
+        Ok(await _perfilFinanceiroService.ObterAsync(cancellationToken));
 
     [HttpPut]
-    public Task<PerfilFinanceiroResponse> Atualizar([FromBody] AtualizarPerfilRequest request, CancellationToken cancellationToken) =>
-        _perfilFinanceiroService.AtualizarAsync(request, cancellationToken);
+    public async Task<ActionResult<PerfilFinanceiroResponse>> Atualizar([FromBody] AtualizarPerfilRequest request, CancellationToken cancellationToken) =>
+        Ok(await _perfilFinanceiroService.AtualizarAsync(request, cancellationToken));
 
     [HttpGet("reserva/movimentacoes")]
-    public Task<IReadOnlyList<MovimentacaoReservaResponse>> ListarMovimentacoes(CancellationToken cancellationToken) =>
-        _perfilFinanceiroService.ListarMovimentacoesReservaAsync(cancellationToken);
+    public async Task<ActionResult<IReadOnlyList<MovimentacaoReservaResponse>>> ListarMovimentacoes(CancellationToken cancellationToken) =>
+        Ok(await _perfilFinanceiroService.ListarMovimentacoesReservaAsync(cancellationToken));
 
     [HttpPost("reserva/movimentacoes")]
-    public Task<MovimentacaoReservaResponse> RegistrarMovimentacao(
+    [ProducesResponseType(typeof(MovimentacaoReservaResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ErroResposta), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<MovimentacaoReservaResponse>> RegistrarMovimentacao(
         [FromBody] RegistrarMovimentacaoReservaRequest request,
         CancellationToken cancellationToken) =>
-        _perfilFinanceiroService.RegistrarMovimentacaoReservaAsync(request, cancellationToken);
+        Criado(await _perfilFinanceiroService.RegistrarMovimentacaoReservaAsync(request, cancellationToken));
 }

@@ -13,13 +13,13 @@ public class Usuario
     public static Usuario Criar(string nome, string email, string passwordHash)
     {
         if (string.IsNullOrWhiteSpace(nome))
-            throw new ArgumentException("Nome é obrigatório.", nameof(nome));
+            throw new DominioException("Nome é obrigatório.");
 
         if (string.IsNullOrWhiteSpace(email))
-            throw new ArgumentException("Email é obrigatório.", nameof(email));
+            throw new DominioException("Email é obrigatório.");
 
         if (string.IsNullOrWhiteSpace(passwordHash))
-            throw new ArgumentException("PasswordHash é obrigatório.", nameof(passwordHash));
+            throw new DominioException("PasswordHash é obrigatório.");
 
         return new Usuario
         {
