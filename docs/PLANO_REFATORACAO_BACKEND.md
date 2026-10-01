@@ -43,6 +43,11 @@ Decisão adotada: manter o contrato `{ message }` (o Angular lê `error.error.me
 - [x] Limpar meta da reserva: enviar `0` remove a meta (`null` = não alterar)
 - [x] Transições de status de despesa/receita (só ativa conclui; concluída não cancela)
 
+## Extras feitos no meio do caminho
+- [x] Reativar aporte recorrente (API + botão na tela de Reserva); gráfico do dashboard com valores
+- [ ] Reativar também receitas/despesas recorrentes (hoje só desativam)
+- [ ] Front: exibir `aportes` no card do fluxo do mês; tratar 429 e `erros` por campo nas telas
+
 ## Fase 4 — Arquitetura
 - [ ] `IUnitOfWork` (parar de salvar via repositório alheio)
 - [x] `ContinueWith` removido (feito na Fase 1)\n- [ ] `AsNoTracking` nas leituras

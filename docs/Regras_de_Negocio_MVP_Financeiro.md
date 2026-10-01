@@ -284,6 +284,8 @@ sem necessidade de criar eventos extras.
 
 A meta representa o valor que o usuário deseja acumular na reserva.
 
+Informar meta `0` remove a meta (a reserva fica sem meta e sem progresso).
+
 A reserva não deve ser automaticamente utilizada para corrigir um saldo
 negativo da conta.
 
@@ -581,6 +583,9 @@ seguindo o mesmo padrão de receitas e despesas recorrentes.
 
 Aportes marcados como inativos não geram fluxos futuros na projeção.
 
+Um aporte inativo pode ser **reativado**; ao reativar, volta a gerar fluxos
+a partir da data atual (respeitando data de início e fim).
+
 ### Relacionamento com aporte pontual
 
 O aporte pontual (imediato) e o aporte recorrente (planejado) são
@@ -627,7 +632,9 @@ Não implementar neste momento:
 -   automação bancária;
 -   sincronização com contas bancárias;
 -   inteligência artificial para interpretação financeira;
--   status de "previsto" versus "realizado" como regra de negócio;
+-   status de "previsto" versus "realizado" como regra de negócio
+    (existe apenas a marcação de status Ativa/Concluída/Cancelada, ver
+    seção 17, sem efeito sobre o saldo atual);
 -   alteração automática do saldo atual ao pagar/cancelar lançamentos;
 -   uso automático da reserva para cobrir déficit.
 
@@ -699,3 +706,45 @@ COMPARAÇÃO
 O objetivo final é permitir que o usuário entenda não apenas quanto
 possui hoje, mas **como suas decisões financeiras afetam seu dinheiro ao
 longo dos próximos meses**.
+
+------------------------------------------------------------------------
+
+# 17. Regras complementares implementadas
+
+## 17.1 Status de lançamentos
+
+Receitas, despesas e parcelas possuem status **Ativa**, **Concluída** ou
+**Cancelada**. A marcação não altera o saldo atual (ver seção 14).
+
+-   Só um lançamento **ativo** pode ser concluído.
+-   Um lançamento **concluído** não pode ser cancelado (é imutável).
+-   Apenas lançamentos **ativos** entram na projeção.
+
+## 17.2 Dashboard
+
+O fluxo do mês atual do dashboard é calculado a partir da **mesma projeção**
+(seção 11: um único motor), portanto considera apenas eventos a partir da
+data atual (seção 9).
+
+-   Receitas e despesas recorrentes só contam se estiverem **vigentes**
+    (ativas e dentro de data de início/fim).
+-   Aportes recorrentes aparecem separados e **não** entram no resultado do
+    mês, pois são transferência para a reserva e não despesa de consumo.
+
+## 17.3 Limites de entrada
+
+Valores aceitos pela API:
+
+-   valor monetário: de R\$ 0,01 até R\$ 1.000.000.000;
+-   parcelas: de 1 a 120;
+-   dia de referência / vencimento: de 1 a 28;
+-   meses de projeção solicitados: de 1 a 60 (padrão 12);
+-   senha: de 8 a 72 caracteres;
+-   textos: descrição até 200 caracteres, categoria até 100.
+
+## 17.4 Pendências de regra
+
+-   **Parcelamento (seção 4.3):** o documento fala em "data da primeira
+    parcela" e "valor da parcela"; a implementação atual usa data da compra
+    e dia de vencimento, com o valor da parcela calculado (resto na última
+    parcela). A decisão sobre qual modelo vale ainda está em aberto.
