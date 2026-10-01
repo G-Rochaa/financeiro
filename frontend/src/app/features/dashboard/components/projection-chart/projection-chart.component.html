@@ -23,7 +23,7 @@
         }
       </svg>
 
-      @for (point of g.points; track point.mes) {
+      @for (point of g.points; track point.mes; let $odd = $odd) {
         <span
           class="chart__dot"
           [class]="statusClass(point.classificacao)"
@@ -31,6 +31,13 @@
           [style.top.%]="point.cy"
           [title]="point.label + ': ' + formatCurrency(point.saldo)"
         ></span>
+        <span
+          class="chart__value"
+          [class.chart__value--alt]="$odd"
+          [class.chart__value--negative]="point.saldo < 0"
+          [style.left.%]="point.cx"
+          [style.top.%]="point.cy"
+        >{{ point.saldoCompacto }}</span>
       }
     </div>
 

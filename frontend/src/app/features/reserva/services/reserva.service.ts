@@ -52,4 +52,8 @@ export class ReservaService {
   desativarAporteRecorrente(id: string) {
     return this.http.delete<void>(`${environment.apiUrl}/aportes-recorrentes/${id}`);
   }
+
+  ativarAporteRecorrente(id: string) {
+    return this.http.post<void>(`${environment.apiUrl}/aportes-recorrentes/${id}/ativar`, {});
+  }
 }

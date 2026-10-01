@@ -56,6 +56,15 @@ public class AporteRecorrenteService : IAporteRecorrenteService
         return Map(aporte);
     }
 
+    public async Task AtivarAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        var aporte = await _repository.ObterPorIdAsync(id, _currentUser.UsuarioId, cancellationToken)
+            ?? throw new NotFoundException("Aporte recorrente não encontrado.");
+
+        aporte.Ativar();
+        await _repository.SalvarAlteracoesAsync(cancellationToken);
+    }
+
     public async Task DesativarAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var aporte = await _repository.ObterPorIdAsync(id, _currentUser.UsuarioId, cancellationToken)

@@ -264,3 +264,30 @@ h2 {
     grid-template-columns: 1fr;
   }
 }
+
+.btn-text,
+.btn-text-danger {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.25rem 0.5rem;
+}
+
+.btn-text {
+  color: var(--primary);
+}
+
+.btn-text-danger {
+  color: var(--danger);
+}
+
+.badge-inactive {
+  margin-left: 0.4rem;
+  padding: 0.05rem 0.4rem;
+  border-radius: 999px;
+  background: var(--muted, #eee);
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+}

@@ -31,6 +31,14 @@ public class AportesRecorrentesController : ApiControllerAutenticadoBase
     public async Task<ActionResult<AporteRecorrenteResponse>> Atualizar(Guid id, [FromBody] AtualizarAporteRecorrenteRequest request, CancellationToken cancellationToken) =>
         Ok(await _service.AtualizarAsync(id, request, cancellationToken));
 
+    [HttpPost("{id:guid}/ativar")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public async Task<IActionResult> Ativar(Guid id, CancellationToken cancellationToken)
+    {
+        await _service.AtivarAsync(id, cancellationToken);
+        return NoContent();
+    }
+
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> Desativar(Guid id, CancellationToken cancellationToken)

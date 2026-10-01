@@ -1,11 +1,12 @@
 import { Component, Input } from '@angular/core';
 import { MesProjecao } from '../../models/dashboard.model';
-import { formatCurrency, formatMonthLabel } from '../../../../shared/utils/format';
+import { formatCurrency, formatCurrencyCompact, formatMonthLabel } from '../../../../shared/utils/format';
 
 interface ChartPoint {
   mes: string;
   label: string;
   saldo: number;
+  saldoCompacto: string;
   classificacao: string;
   cx: number;
   cy: number;
@@ -77,6 +78,7 @@ export class ProjectionChartComponent {
         mes: m.mes,
         label: formatMonthLabel(m.mes),
         saldo: m.saldoFinal,
+        saldoCompacto: formatCurrencyCompact(m.saldoFinal),
         classificacao: m.classificacao,
         cx: x(i),
         cy: y(m.saldoFinal)

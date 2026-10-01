@@ -50,6 +50,8 @@ public class AporteRecorrente : EntityBase
 
     public void Desativar() => Ativa = false;
 
+    public void Ativar() => Ativa = true;
+
     private static void Validar(string descricao, decimal valor, int diaReferencia, DateOnly dataInicio, DateOnly? dataFim)
     {
         if (string.IsNullOrWhiteSpace(descricao))

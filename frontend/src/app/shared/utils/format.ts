@@ -5,6 +5,15 @@ export function formatCurrency(value: number): string {
   }).format(value);
 }
 
+export function formatCurrencyCompact(value: number): string {
+  return new Intl.NumberFormat('pt-BR', {
+    style: 'currency',
+    currency: 'BRL',
+    notation: 'compact',
+    maximumFractionDigits: 1
+  }).format(value);
+}
+
 export function formatSignedCurrency(value: number): string {
   const formatted = formatCurrency(Math.abs(value));
   if (value > 0) {

@@ -242,6 +242,19 @@ export class ReservaPageComponent implements OnInit {
     });
   }
 
+  ativarAporteRecorrente(id: string): void {
+    this.reservaService.ativarAporteRecorrente(id).subscribe({
+      next: () => {
+        this.toast.success('Aporte reativado', 'Voltou a aparecer na projeção futura.');
+        this.carregar();
+      },
+      error: (error: HttpErrorResponse) => {
+        const message = this.resolveError(error, 'Não foi possível reativar o aporte.');
+        this.toast.danger('Erro ao reativar', message);
+      }
+    });
+  }
+
   private resolveError(error: HttpErrorResponse, fallback: string): string {
     const message = error.error?.message;
     if (typeof message === 'string' && message.trim()) {

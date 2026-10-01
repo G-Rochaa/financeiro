@@ -212,6 +212,10 @@
                     <button class="btn-text-danger" type="button" (click)="desativarAporteRecorrente(item.id)">
                       Desativar
                     </button>
+                  } @else {
+                    <button class="btn-text" type="button" (click)="ativarAporteRecorrente(item.id)">
+                      Reativar
+                    </button>
                   }
                 </li>
               }
