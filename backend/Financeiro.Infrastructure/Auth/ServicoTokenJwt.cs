@@ -8,12 +8,12 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace Financeiro.Infrastructure.Auth;
 
-public class JwtTokenService : ITokenService
+public class ServicoTokenJwt : IServicoToken
 {
     private readonly IConfiguration _configuration;
     private readonly IRelogio _relogio;
 
-    public JwtTokenService(IConfiguration configuration, IRelogio relogio)
+    public ServicoTokenJwt(IConfiguration configuration, IRelogio relogio)
     {
         _configuration = configuration;
         _relogio = relogio;
@@ -21,11 +21,11 @@ public class JwtTokenService : ITokenService
 
     public string GerarToken(Guid usuarioId, string email, string nome)
     {
-        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
-        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
-        var expirationHours = int.Parse(_configuration["Jwt:ExpirationHours"] ?? "24");
+        var chave = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!));
+        var credenciais = new SigningCredentials(chave, SecurityAlgorithms.HmacSha256);
+        var horasExpiracao = int.Parse(_configuration["Jwt:ExpirationHours"] ?? "24");
 
-        var claims = new[]
+        var declaracoes = new[]
         {
             new Claim(ClaimTypes.NameIdentifier, usuarioId.ToString()),
             new Claim(JwtRegisteredClaimNames.Sub, usuarioId.ToString()),
@@ -37,9 +37,9 @@ public class JwtTokenService : ITokenService
         var token = new JwtSecurityToken(
             issuer: _configuration["Jwt:Issuer"],
             audience: _configuration["Jwt:Audience"],
-            claims: claims,
-            expires: _relogio.UtcAgora.UtcDateTime.AddHours(expirationHours),
-            signingCredentials: credentials);
+            claims: declaracoes,
+            expires: _relogio.UtcAgora.UtcDateTime.AddHours(horasExpiracao),
+            signingCredentials: credenciais);
 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }

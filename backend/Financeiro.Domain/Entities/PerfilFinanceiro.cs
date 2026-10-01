@@ -1,6 +1,6 @@
 namespace Financeiro.Domain.Entities;
 
-public class PerfilFinanceiro : EntityBase
+public class PerfilFinanceiro : EntidadeBase
 {
     public decimal SaldoDisponivel { get; private set; }
 

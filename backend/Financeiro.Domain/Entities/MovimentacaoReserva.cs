@@ -2,7 +2,7 @@ using Financeiro.Domain.Enums;
 
 namespace Financeiro.Domain.Entities;
 
-public class MovimentacaoReserva : EntityBase
+public class MovimentacaoReserva : EntidadeBase
 {
     public TipoMovimentacaoReserva Tipo { get; private set; }
     public decimal Valor { get; private set; }

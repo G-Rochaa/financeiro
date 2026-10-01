@@ -4,8 +4,8 @@ namespace Financeiro.Application.Interfaces;
 
 public interface IParcelamentoService
 {
-    Task<IReadOnlyList<ParcelamentoResponse>> ListarAsync(CancellationToken cancellationToken = default);
-    Task<ParcelamentoResponse> CriarAsync(CriarParcelamentoRequest request, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ParcelamentoResposta>> ListarAsync(CancellationToken cancellationToken = default);
+    Task<ParcelamentoResposta> CriarAsync(CriarParcelamentoRequisicao request, CancellationToken cancellationToken = default);
     Task PagarParcelaAsync(Guid parcelamentoId, int numeroParcela, CancellationToken cancellationToken = default);
     Task CancelarParcelasFuturasAsync(Guid id, CancellationToken cancellationToken = default);
 }

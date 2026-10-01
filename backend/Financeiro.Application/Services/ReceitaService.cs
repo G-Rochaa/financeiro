@@ -10,38 +10,38 @@ public class ReceitaService : IReceitaService
 {
     private readonly IReceitaRepository _receitaRepository;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserService _currentUser;
+    private readonly IUsuarioAtualService _usuarioAtual;
 
     public ReceitaService(
         IReceitaRepository receitaRepository,
         IUnitOfWork unitOfWork,
-        ICurrentUserService currentUser)
+        IUsuarioAtualService usuarioAtual)
     {
         _receitaRepository = receitaRepository;
         _unitOfWork = unitOfWork;
-        _currentUser = currentUser;
+        _usuarioAtual = usuarioAtual;
     }
 
-    public async Task<IReadOnlyList<ReceitaResponse>> ListarAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ReceitaResposta>> ListarAsync(CancellationToken cancellationToken = default)
     {
-        var receitas = await _receitaRepository.ListarPorUsuarioAsync(_currentUser.UsuarioId, cancellationToken);
-        return receitas.Select(Map).ToList();
+        var receitas = await _receitaRepository.ListarPorUsuarioAsync(_usuarioAtual.UsuarioId, cancellationToken);
+        return receitas.Select(Mapear).ToList();
     }
 
-    public async Task<ReceitaResponse> CriarAsync(CriarReceitaRequest request, CancellationToken cancellationToken = default)
+    public async Task<ReceitaResposta> CriarAsync(CriarReceitaRequisicao request, CancellationToken cancellationToken = default)
     {
-        var receita = Receita.Criar(_currentUser.UsuarioId, request.Descricao, request.Valor, request.DataPrevista, request.Categoria);
+        var receita = Receita.Criar(_usuarioAtual.UsuarioId, request.Descricao, request.Valor, request.DataPrevista, request.Categoria);
         await _receitaRepository.AdicionarAsync(receita, cancellationToken);
         await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
-        return Map(receita);
+        return Mapear(receita);
     }
 
-    public async Task<ReceitaResponse> AtualizarAsync(Guid id, AtualizarReceitaRequest request, CancellationToken cancellationToken = default)
+    public async Task<ReceitaResposta> AtualizarAsync(Guid id, AtualizarReceitaRequisicao request, CancellationToken cancellationToken = default)
     {
         var receita = await ObterAsync(id, cancellationToken);
         receita.Atualizar(request.Descricao, request.Valor, request.DataPrevista, request.Categoria);
         await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
-        return Map(receita);
+        return Mapear(receita);
     }
 
     public async Task ConcluirAsync(Guid id, CancellationToken cancellationToken = default)
@@ -60,10 +60,10 @@ public class ReceitaService : IReceitaService
 
     private async Task<Receita> ObterAsync(Guid id, CancellationToken cancellationToken)
     {
-        return await _receitaRepository.ObterPorIdAsync(id, _currentUser.UsuarioId, cancellationToken)
+        return await _receitaRepository.ObterPorIdAsync(id, _usuarioAtual.UsuarioId, cancellationToken)
             ?? throw new NotFoundException("Receita não encontrada.");
     }
 
-    private static ReceitaResponse Map(Receita receita) =>
+    private static ReceitaResposta Mapear(Receita receita) =>
         new(receita.Id, receita.Descricao, receita.Valor, receita.DataPrevista, receita.Categoria, receita.Status);
 }

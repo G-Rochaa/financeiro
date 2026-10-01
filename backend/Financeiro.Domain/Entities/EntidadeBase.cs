@@ -1,6 +1,6 @@
 namespace Financeiro.Domain.Entities;
 
-public abstract class EntityBase
+public abstract class EntidadeBase
 {
     public Guid Id { get; protected set; } = Guid.NewGuid();
     public Guid UsuarioId { get; protected set; }
@@ -8,9 +8,9 @@ public abstract class EntityBase
     /// <summary>Preenchido na persistência via <c>IRelogio</c> (interceptor).</summary>
     public DateTime CriadoEm { get; protected set; }
 
-    protected EntityBase() { }
+    protected EntidadeBase() { }
 
-    protected EntityBase(Guid usuarioId)
+    protected EntidadeBase(Guid usuarioId)
     {
         UsuarioId = usuarioId;
     }

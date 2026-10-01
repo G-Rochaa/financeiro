@@ -392,7 +392,7 @@ namespace Financeiro.Infrastructure.Migrations
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
 
-                    b.Property<string>("PasswordHash")
+                    b.Property<string>("SenhaHash")
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");

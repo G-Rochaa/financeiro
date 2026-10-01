@@ -6,7 +6,8 @@ Referência de negócio: `Regras_de_Negocio_MVP_Financeiro.md`.
 ## Decisões tomadas
 - [x] Manter concluir/cancelar/atrasados (o §14 do doc foi ajustado).
 - [x] Formato de erro: `{ message, codigo, erros }` (Angular lê `error.error.message`; ProblemDetails não usado).
-- [ ] Sufixo dos DTOs: `Request/Response` ou `Requisicao/Resposta`? (adiado à Fase 5)
+- [x] Sufixo dos DTOs: `Requisicao` / `Resposta` (Fase 5).
+- [x] `Ativa` mantida em `StatusItem` e nas recorrências (já em português; troca para `Ativo` quebraria o JSON do Angular).
 
 ## Fase 1 — Segurança
 - [x] Validação de entrada nos DTOs (DataAnnotations: tamanhos, Range, e-mail, senha 8–72)
@@ -33,7 +34,7 @@ Decisão adotada: manter o contrato `{ message }` (o Angular lê `error.error.me
 - [x] Removidos os `try/catch` dos services
 - [x] Controllers: rota explícita, `ActionResult<T>`, 201 nos POST de criação, 204 nos comandos, `ProducesResponseType`, base `ApiControllerBase`
 - [x] `Tipo` da movimentação como enum (JSON string, inteiros rejeitados)
-- [x] `AuthController.Me` usa `ICurrentUserService`
+- [x] `AuthController.Me` usa `IUsuarioAtualService`
 - [ ] Pendente: `Location` nos 201 (só Aportes tem GET por id); enums tipados nas *respostas* (`Status`, `Origem`...) — mexe no contrato do front
 
 ## Fase 3 — Bugs de regra
@@ -43,22 +44,24 @@ Decisão adotada: manter o contrato `{ message }` (o Angular lê `error.error.me
 - [x] Validar transições de status (concluir despesa cancelada)
 
 ## Fase 4 — Arquitetura (feita)
-- [x] `IUnitOfWork` (parar de salvar via repositório alheio; aporte/retirada + movimentação no mesmo `SaveChanges`)
-- [x] `AsNoTracking` nas leituras (listagens / contagens / projeção); `ObterPorId` / perfil mantém tracking para mutação
-- [x] Removido `ContinueWith` dos repositórios
-- [x] `ProjecaoContextBuilder` movido para Application (`MontarAsync` devolve perfil + listas + contexto)
-- [x] Dividido: `ProjecaoService` / `DashboardService` / `SimulacaoService` (sem consultas duplicadas no dashboard)
-- [x] `IRelogio` (+ `RelogioSistema`); `DataReferenciaProjecao.Hoje(DateTimeOffset)` puro; timestamps de perfil via relógio
-- [x] `CriadoEm` via `AuditoriaCriacaoInterceptor` + `IRelogio` (sem `DateTime.UtcNow` no domínio)
-- [x] Um tipo por arquivo (configs EF, repositórios, exceptions, interfaces de auth); middleware já estava fora do `Program.cs`
-- [x] `AporteRecorrenteConfiguration` + migration `ConfigurarAporteRecorrente` (aplicar com `dotnet ef database update` / Development ao subir)
-- [x] `DataPrimeiraParcela` opcional (backend + campo no formulário de despesas; simulador envia a partir de "Começa em")
+- [x] `IUnitOfWork`, `AsNoTracking`, `ProjecaoContextBuilder` na Application
+- [x] `ProjecaoService` / `DashboardService` / `SimulacaoService`
+- [x] `IRelogio` + `AuditoriaCriacaoInterceptor` para `CriadoEm`
+- [x] Um tipo por arquivo; `AporteRecorrenteConfiguration` + migrations
+- [x] `DataPrimeiraParcela` opcional (backend + front)
 
-## Fase 5 — Nomes em português (próxima)
-- [ ] `PasswordHash`->`SenhaHash`, `Map`->`Mapear`, `CurrentUser`->`UsuarioAtual`, `EntityBase`->`EntidadeBase`, etc.
-- [ ] Padronizar `Ativa/Ativo`, nomes de variáveis em inglês (`sub`, `key`, `claims`...)
-- [ ] Sufixo DTOs `Request/Response` vs `Requisicao/Resposta`
+## Fase 5 — Nomes em português (feita)
+- [x] `PasswordHash`→`SenhaHash` (+ migration `RenomearSenhaHash`)
+- [x] `EntityBase`→`EntidadeBase`
+- [x] `Map`→`Mapear`; `ProjecaoMapper`→`MapeadorProjecao` (`MapearParaResposta`)
+- [x] `ICurrentUserService`/`CurrentUserService`→`IUsuarioAtualService`/`UsuarioAtualService`
+- [x] `IPasswordHasher`→`IHasheadorSenha`; `BcryptPasswordHasher`→`HasheadorSenhaBcrypt` (`Hashear`)
+- [x] `ITokenService`/`JwtTokenService`→`IServicoToken`/`ServicoTokenJwt`
+- [x] Variáveis EN em auth: `chave`, `credenciais`, `declaracoes`, `valorIdentificador`, `horasExpiracao`
+- [x] DTOs: `Request`/`Response`→`Requisicao`/`Resposta` (contrato JSON inalterado)
+- [x] `Ativa` padronizada (mantida; ver decisão acima)
 
 ## Depois
 - [ ] Mesma análise no frontend Angular (além do que já entrou na Fase 4)
 - [ ] Testes (quando você quiser)
+- [ ] Pendências da Fase 2 que mexem no contrato do front (`Location`, enums tipados nas respostas)

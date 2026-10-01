@@ -12,16 +12,16 @@ public class DespesasController : ApiControllerAutenticadoBase
     public DespesasController(IDespesaService service) => _despesaService = service;
 
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<DespesaResponse>>> Listar(CancellationToken cancellationToken) =>
+    public async Task<ActionResult<IReadOnlyList<DespesaResposta>>> Listar(CancellationToken cancellationToken) =>
         Ok(await _despesaService.ListarAsync(cancellationToken));
 
     [HttpPost]
-    [ProducesResponseType(typeof(DespesaResponse), StatusCodes.Status201Created)]
-    public async Task<ActionResult<DespesaResponse>> Criar([FromBody] CriarDespesaRequest request, CancellationToken cancellationToken) =>
+    [ProducesResponseType(typeof(DespesaResposta), StatusCodes.Status201Created)]
+    public async Task<ActionResult<DespesaResposta>> Criar([FromBody] CriarDespesaRequisicao request, CancellationToken cancellationToken) =>
         Criado(await _despesaService.CriarAsync(request, cancellationToken));
 
     [HttpPut("{id:guid}")]
-    public async Task<ActionResult<DespesaResponse>> Atualizar(Guid id, [FromBody] AtualizarDespesaRequest request, CancellationToken cancellationToken) =>
+    public async Task<ActionResult<DespesaResposta>> Atualizar(Guid id, [FromBody] AtualizarDespesaRequisicao request, CancellationToken cancellationToken) =>
         Ok(await _despesaService.AtualizarAsync(id, request, cancellationToken));
 
     [HttpPost("{id:guid}/concluir")]
@@ -49,16 +49,16 @@ public class DespesasRecorrentesController : ApiControllerAutenticadoBase
     public DespesasRecorrentesController(IDespesaRecorrenteService service) => _service = service;
 
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<DespesaRecorrenteResponse>>> Listar(CancellationToken cancellationToken) =>
+    public async Task<ActionResult<IReadOnlyList<DespesaRecorrenteResposta>>> Listar(CancellationToken cancellationToken) =>
         Ok(await _service.ListarAsync(cancellationToken));
 
     [HttpPost]
-    [ProducesResponseType(typeof(DespesaRecorrenteResponse), StatusCodes.Status201Created)]
-    public async Task<ActionResult<DespesaRecorrenteResponse>> Criar([FromBody] CriarDespesaRecorrenteRequest request, CancellationToken cancellationToken) =>
+    [ProducesResponseType(typeof(DespesaRecorrenteResposta), StatusCodes.Status201Created)]
+    public async Task<ActionResult<DespesaRecorrenteResposta>> Criar([FromBody] CriarDespesaRecorrenteRequisicao request, CancellationToken cancellationToken) =>
         Criado(await _service.CriarAsync(request, cancellationToken));
 
     [HttpPut("{id:guid}")]
-    public async Task<ActionResult<DespesaRecorrenteResponse>> Atualizar(Guid id, [FromBody] AtualizarDespesaRecorrenteRequest request, CancellationToken cancellationToken) =>
+    public async Task<ActionResult<DespesaRecorrenteResposta>> Atualizar(Guid id, [FromBody] AtualizarDespesaRecorrenteRequisicao request, CancellationToken cancellationToken) =>
         Ok(await _service.AtualizarAsync(id, request, cancellationToken));
 
     [HttpPost("{id:guid}/desativar")]

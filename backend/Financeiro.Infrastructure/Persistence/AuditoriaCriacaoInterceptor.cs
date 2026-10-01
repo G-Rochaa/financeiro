@@ -41,10 +41,10 @@ public sealed class AuditoriaCriacaoInterceptor : SaveChangesInterceptor
             if (entrada.State != EntityState.Added)
                 continue;
 
-            if (entrada.Entity is EntityBase && entrada.Property(nameof(EntityBase.CriadoEm)).CurrentValue is DateTime criadoEm
+            if (entrada.Entity is EntidadeBase && entrada.Property(nameof(EntidadeBase.CriadoEm)).CurrentValue is DateTime criadoEm
                 && criadoEm == default)
             {
-                entrada.Property(nameof(EntityBase.CriadoEm)).CurrentValue = agora;
+                entrada.Property(nameof(EntidadeBase.CriadoEm)).CurrentValue = agora;
             }
             else if (entrada.Entity is Usuario && entrada.Property(nameof(Usuario.CriadoEm)).CurrentValue is DateTime criadoUsuario
                 && criadoUsuario == default)

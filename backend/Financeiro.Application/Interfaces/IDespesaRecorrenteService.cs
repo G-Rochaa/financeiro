@@ -4,8 +4,8 @@ namespace Financeiro.Application.Interfaces;
 
 public interface IDespesaRecorrenteService
 {
-    Task<IReadOnlyList<DespesaRecorrenteResponse>> ListarAsync(CancellationToken cancellationToken = default);
-    Task<DespesaRecorrenteResponse> CriarAsync(CriarDespesaRecorrenteRequest request, CancellationToken cancellationToken = default);
-    Task<DespesaRecorrenteResponse> AtualizarAsync(Guid id, AtualizarDespesaRecorrenteRequest request, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<DespesaRecorrenteResposta>> ListarAsync(CancellationToken cancellationToken = default);
+    Task<DespesaRecorrenteResposta> CriarAsync(CriarDespesaRecorrenteRequisicao request, CancellationToken cancellationToken = default);
+    Task<DespesaRecorrenteResposta> AtualizarAsync(Guid id, AtualizarDespesaRecorrenteRequisicao request, CancellationToken cancellationToken = default);
     Task DesativarAsync(Guid id, CancellationToken cancellationToken = default);
 }

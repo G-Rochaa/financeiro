@@ -1,6 +1,6 @@
 namespace Financeiro.Application.Interfaces;
 
-public interface ICurrentUserService
+public interface IUsuarioAtualService
 {
     Guid UsuarioId { get; }
 }

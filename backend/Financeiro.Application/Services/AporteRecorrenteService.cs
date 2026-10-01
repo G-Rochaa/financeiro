@@ -10,35 +10,35 @@ public class AporteRecorrenteService : IAporteRecorrenteService
 {
     private readonly IAporteRecorrenteRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserService _currentUser;
+    private readonly IUsuarioAtualService _usuarioAtual;
 
     public AporteRecorrenteService(
         IAporteRecorrenteRepository repository,
         IUnitOfWork unitOfWork,
-        ICurrentUserService currentUser)
+        IUsuarioAtualService usuarioAtual)
     {
         _repository = repository;
         _unitOfWork = unitOfWork;
-        _currentUser = currentUser;
+        _usuarioAtual = usuarioAtual;
     }
 
-    public async Task<IReadOnlyList<AporteRecorrenteResponse>> ListarAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<AporteRecorrenteResposta>> ListarAsync(CancellationToken cancellationToken = default)
     {
-        var aportes = await _repository.ListarPorUsuarioAsync(_currentUser.UsuarioId, cancellationToken);
-        return aportes.Select(Map).ToList();
+        var aportes = await _repository.ListarPorUsuarioAsync(_usuarioAtual.UsuarioId, cancellationToken);
+        return aportes.Select(Mapear).ToList();
     }
 
-    public async Task<AporteRecorrenteResponse> ObterPorIdAsync(Guid id, CancellationToken cancellationToken = default)
+    public async Task<AporteRecorrenteResposta> ObterPorIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var aporte = await _repository.ObterPorIdAsync(id, _currentUser.UsuarioId, cancellationToken)
+        var aporte = await _repository.ObterPorIdAsync(id, _usuarioAtual.UsuarioId, cancellationToken)
             ?? throw new NotFoundException("Aporte recorrente não encontrado.");
-        return Map(aporte);
+        return Mapear(aporte);
     }
 
-    public async Task<AporteRecorrenteResponse> CriarAsync(CriarAporteRecorrenteRequest request, CancellationToken cancellationToken = default)
+    public async Task<AporteRecorrenteResposta> CriarAsync(CriarAporteRecorrenteRequisicao request, CancellationToken cancellationToken = default)
     {
         var aporte = AporteRecorrente.Criar(
-            _currentUser.UsuarioId,
+            _usuarioAtual.UsuarioId,
             request.Descricao,
             request.Valor,
             request.DiaReferencia,
@@ -48,22 +48,22 @@ public class AporteRecorrenteService : IAporteRecorrenteService
         await _repository.AdicionarAsync(aporte, cancellationToken);
         await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
 
-        return Map(aporte);
+        return Mapear(aporte);
     }
 
-    public async Task<AporteRecorrenteResponse> AtualizarAsync(Guid id, AtualizarAporteRecorrenteRequest request, CancellationToken cancellationToken = default)
+    public async Task<AporteRecorrenteResposta> AtualizarAsync(Guid id, AtualizarAporteRecorrenteRequisicao request, CancellationToken cancellationToken = default)
     {
-        var aporte = await _repository.ObterPorIdAsync(id, _currentUser.UsuarioId, cancellationToken)
+        var aporte = await _repository.ObterPorIdAsync(id, _usuarioAtual.UsuarioId, cancellationToken)
             ?? throw new NotFoundException("Aporte recorrente não encontrado.");
 
         aporte.Atualizar(request.Descricao, request.Valor, request.DiaReferencia, request.DataInicio, request.DataFim);
         await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
-        return Map(aporte);
+        return Mapear(aporte);
     }
 
     public async Task AtivarAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var aporte = await _repository.ObterPorIdAsync(id, _currentUser.UsuarioId, cancellationToken)
+        var aporte = await _repository.ObterPorIdAsync(id, _usuarioAtual.UsuarioId, cancellationToken)
             ?? throw new NotFoundException("Aporte recorrente não encontrado.");
 
         aporte.Ativar();
@@ -72,13 +72,13 @@ public class AporteRecorrenteService : IAporteRecorrenteService
 
     public async Task DesativarAsync(Guid id, CancellationToken cancellationToken = default)
     {
-        var aporte = await _repository.ObterPorIdAsync(id, _currentUser.UsuarioId, cancellationToken)
+        var aporte = await _repository.ObterPorIdAsync(id, _usuarioAtual.UsuarioId, cancellationToken)
             ?? throw new NotFoundException("Aporte recorrente não encontrado.");
 
         aporte.Desativar();
         await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
     }
 
-    private static AporteRecorrenteResponse Map(AporteRecorrente aporte) =>
+    private static AporteRecorrenteResposta Mapear(AporteRecorrente aporte) =>
         new(aporte.Id, aporte.Descricao, aporte.Valor, aporte.DiaReferencia, aporte.DataInicio, aporte.DataFim, aporte.Ativa);
 }

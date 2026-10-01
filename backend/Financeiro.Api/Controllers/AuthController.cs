@@ -12,9 +12,9 @@ namespace Financeiro.Api.Controllers;
 public class AuthController : ApiControllerBase
 {
     private readonly IAuthService _authService;
-    private readonly ICurrentUserService _usuarioAtual;
+    private readonly IUsuarioAtualService _usuarioAtual;
 
-    public AuthController(IAuthService authService, ICurrentUserService usuarioAtual)
+    public AuthController(IAuthService authService, IUsuarioAtualService usuarioAtual)
     {
         _authService = authService;
         _usuarioAtual = usuarioAtual;
@@ -22,20 +22,20 @@ public class AuthController : ApiControllerBase
 
     [HttpPost("registrar")]
     [AllowAnonymous]
-    [ProducesResponseType(typeof(AuthResponse), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(AuthResposta), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ErroResposta), StatusCodes.Status409Conflict)]
-    public async Task<ActionResult<AuthResponse>> Registrar([FromBody] RegistrarRequest request, CancellationToken cancellationToken) =>
+    public async Task<ActionResult<AuthResposta>> Registrar([FromBody] RegistrarRequisicao request, CancellationToken cancellationToken) =>
         Criado(await _authService.RegistrarAsync(request, cancellationToken));
 
     [HttpPost("login")]
     [AllowAnonymous]
     [ProducesResponseType(typeof(ErroResposta), StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<AuthResponse>> Login([FromBody] LoginRequest request, CancellationToken cancellationToken) =>
+    public async Task<ActionResult<AuthResposta>> Login([FromBody] LoginRequisicao request, CancellationToken cancellationToken) =>
         Ok(await _authService.LoginAsync(request, cancellationToken));
 
     [HttpGet("me")]
     [Authorize]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
-    public async Task<ActionResult<UsuarioResponse>> Me(CancellationToken cancellationToken) =>
+    public async Task<ActionResult<UsuarioResposta>> Me(CancellationToken cancellationToken) =>
         Ok(await _authService.ObterUsuarioAtualAsync(_usuarioAtual.UsuarioId, cancellationToken));
 }

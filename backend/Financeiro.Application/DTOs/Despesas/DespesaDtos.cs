@@ -4,7 +4,7 @@ using Financeiro.Domain.Enums;
 
 namespace Financeiro.Application.DTOs.Despesas;
 
-public record CriarDespesaRequest(
+public record CriarDespesaRequisicao(
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string Descricao,
@@ -14,7 +14,7 @@ public record CriarDespesaRequest(
     [StringLength(LimitesEntrada.CategoriaMaximo, ErrorMessage = "Categoria deve ter no máximo {1} caracteres.")]
     string? Categoria);
 
-public record AtualizarDespesaRequest(
+public record AtualizarDespesaRequisicao(
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string Descricao,
@@ -24,9 +24,9 @@ public record AtualizarDespesaRequest(
     [StringLength(LimitesEntrada.CategoriaMaximo, ErrorMessage = "Categoria deve ter no máximo {1} caracteres.")]
     string? Categoria);
 
-public record DespesaResponse(Guid Id, string Descricao, decimal Valor, DateOnly DataPrevista, string? Categoria, StatusItem Status);
+public record DespesaResposta(Guid Id, string Descricao, decimal Valor, DateOnly DataPrevista, string? Categoria, StatusItem Status);
 
-public record CriarDespesaRecorrenteRequest(
+public record CriarDespesaRecorrenteRequisicao(
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string Descricao,
@@ -39,7 +39,7 @@ public record CriarDespesaRecorrenteRequest(
     [StringLength(LimitesEntrada.CategoriaMaximo, ErrorMessage = "Categoria deve ter no máximo {1} caracteres.")]
     string? Categoria);
 
-public record AtualizarDespesaRecorrenteRequest(
+public record AtualizarDespesaRecorrenteRequisicao(
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string Descricao,
@@ -52,7 +52,7 @@ public record AtualizarDespesaRecorrenteRequest(
     [StringLength(LimitesEntrada.CategoriaMaximo, ErrorMessage = "Categoria deve ter no máximo {1} caracteres.")]
     string? Categoria);
 
-public record DespesaRecorrenteResponse(
+public record DespesaRecorrenteResposta(
     Guid Id,
     string Descricao,
     decimal Valor,

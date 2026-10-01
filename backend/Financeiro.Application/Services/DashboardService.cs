@@ -17,7 +17,7 @@ public class DashboardService : IDashboardService
     private readonly IMotorProjecaoFinanceira _motor;
     private readonly IReceitaRepository _receitaRepository;
     private readonly IDespesaRepository _despesaRepository;
-    private readonly ICurrentUserService _currentUser;
+    private readonly IUsuarioAtualService _usuarioAtual;
     private readonly IRelogio _relogio;
 
     public DashboardService(
@@ -25,20 +25,20 @@ public class DashboardService : IDashboardService
         IMotorProjecaoFinanceira motor,
         IReceitaRepository receitaRepository,
         IDespesaRepository despesaRepository,
-        ICurrentUserService currentUser,
+        IUsuarioAtualService usuarioAtual,
         IRelogio relogio)
     {
         _contextBuilder = contextBuilder;
         _motor = motor;
         _receitaRepository = receitaRepository;
         _despesaRepository = despesaRepository;
-        _currentUser = currentUser;
+        _usuarioAtual = usuarioAtual;
         _relogio = relogio;
     }
 
-    public async Task<DashboardResponse> ObterDashboardAsync(CancellationToken cancellationToken = default)
+    public async Task<DashboardResposta> ObterDashboardAsync(CancellationToken cancellationToken = default)
     {
-        var usuarioId = _currentUser.UsuarioId;
+        var usuarioId = _usuarioAtual.UsuarioId;
         var hoje = _relogio.Hoje();
 
         // Uma única montagem: perfil, recorrências, parcelamentos e fluxos (sem consultas duplicadas).
@@ -58,7 +58,7 @@ public class DashboardService : IDashboardService
         var gastosFixos = despesasVigentes.Sum(d => d.Valor);
 
         var projecaoDominio = _motor.Projetar(montagem.Contexto);
-        var projecao = ProjecaoMapper.ToResponse(projecaoDominio);
+        var projecao = MapeadorProjecao.MapearParaResposta(projecaoDominio);
         var eventosMes = projecao.Meses.FirstOrDefault()?.Eventos ?? [];
 
         decimal SomarOrigem(params string[] origens) =>
@@ -70,7 +70,7 @@ public class DashboardService : IDashboardService
         var parcelasDoMes = SomarOrigem(OrigensFluxo.Parcela);
         var aportesMes = SomarOrigem(OrigensFluxo.AporteRecorrente);
 
-        var fluxo = new FluxoMesResponse(
+        var fluxo = new FluxoMesResposta(
             receitasMes,
             gastosFixosMes,
             despesasVariaveisMes,
@@ -85,7 +85,7 @@ public class DashboardService : IDashboardService
         var parcelamentosAtivos = montagem.Parcelamentos.Count(p =>
             p.Parcelas.Any(pa => pa.Status == StatusItem.Ativa && pa.EhFutura(hoje)));
 
-        return new DashboardResponse(
+        return new DashboardResposta(
             rendaMensal,
             perfil.SaldoDisponivel,
             gastosFixos,
@@ -95,7 +95,7 @@ public class DashboardService : IDashboardService
             itensAtrasados,
             projecao,
             fluxo,
-            new ReservaDashboardResponse(
+            new ReservaDashboardResposta(
                 perfil.Reserva.ValorAtual,
                 perfil.Reserva.Meta,
                 perfil.Reserva.ProgressoMetaPercentual));

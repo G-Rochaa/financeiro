@@ -10,28 +10,28 @@ public class DespesaRecorrenteService : IDespesaRecorrenteService
 {
     private readonly IDespesaRecorrenteRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserService _currentUser;
+    private readonly IUsuarioAtualService _usuarioAtual;
 
     public DespesaRecorrenteService(
         IDespesaRecorrenteRepository repository,
         IUnitOfWork unitOfWork,
-        ICurrentUserService currentUser)
+        IUsuarioAtualService usuarioAtual)
     {
         _repository = repository;
         _unitOfWork = unitOfWork;
-        _currentUser = currentUser;
+        _usuarioAtual = usuarioAtual;
     }
 
-    public async Task<IReadOnlyList<DespesaRecorrenteResponse>> ListarAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<DespesaRecorrenteResposta>> ListarAsync(CancellationToken cancellationToken = default)
     {
-        var items = await _repository.ListarPorUsuarioAsync(_currentUser.UsuarioId, cancellationToken);
-        return items.Select(Map).ToList();
+        var items = await _repository.ListarPorUsuarioAsync(_usuarioAtual.UsuarioId, cancellationToken);
+        return items.Select(Mapear).ToList();
     }
 
-    public async Task<DespesaRecorrenteResponse> CriarAsync(CriarDespesaRecorrenteRequest request, CancellationToken cancellationToken = default)
+    public async Task<DespesaRecorrenteResposta> CriarAsync(CriarDespesaRecorrenteRequisicao request, CancellationToken cancellationToken = default)
     {
         var despesa = DespesaRecorrente.Criar(
-            _currentUser.UsuarioId,
+            _usuarioAtual.UsuarioId,
             request.Descricao,
             request.Valor,
             request.DiaReferencia,
@@ -41,15 +41,15 @@ public class DespesaRecorrenteService : IDespesaRecorrenteService
 
         await _repository.AdicionarAsync(despesa, cancellationToken);
         await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
-        return Map(despesa);
+        return Mapear(despesa);
     }
 
-    public async Task<DespesaRecorrenteResponse> AtualizarAsync(Guid id, AtualizarDespesaRecorrenteRequest request, CancellationToken cancellationToken = default)
+    public async Task<DespesaRecorrenteResposta> AtualizarAsync(Guid id, AtualizarDespesaRecorrenteRequisicao request, CancellationToken cancellationToken = default)
     {
         var despesa = await ObterAsync(id, cancellationToken);
         despesa.Atualizar(request.Descricao, request.Valor, request.DiaReferencia, request.DataInicio, request.DataFim, request.Categoria);
         await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
-        return Map(despesa);
+        return Mapear(despesa);
     }
 
     public async Task DesativarAsync(Guid id, CancellationToken cancellationToken = default)
@@ -61,10 +61,10 @@ public class DespesaRecorrenteService : IDespesaRecorrenteService
 
     private async Task<DespesaRecorrente> ObterAsync(Guid id, CancellationToken cancellationToken)
     {
-        return await _repository.ObterPorIdAsync(id, _currentUser.UsuarioId, cancellationToken)
+        return await _repository.ObterPorIdAsync(id, _usuarioAtual.UsuarioId, cancellationToken)
             ?? throw new NotFoundException("Despesa recorrente não encontrada.");
     }
 
-    private static DespesaRecorrenteResponse Map(DespesaRecorrente despesa) =>
+    private static DespesaRecorrenteResposta Mapear(DespesaRecorrente despesa) =>
         new(despesa.Id, despesa.Descricao, despesa.Valor, despesa.DiaReferencia, despesa.DataInicio, despesa.DataFim, despesa.Categoria, despesa.Ativa);
 }

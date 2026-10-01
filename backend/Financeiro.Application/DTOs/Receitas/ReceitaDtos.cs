@@ -4,7 +4,7 @@ using Financeiro.Domain.Enums;
 
 namespace Financeiro.Application.DTOs.Receitas;
 
-public record CriarReceitaRequest(
+public record CriarReceitaRequisicao(
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string Descricao,
@@ -14,7 +14,7 @@ public record CriarReceitaRequest(
     [StringLength(LimitesEntrada.CategoriaMaximo, ErrorMessage = "Categoria deve ter no máximo {1} caracteres.")]
     string? Categoria);
 
-public record AtualizarReceitaRequest(
+public record AtualizarReceitaRequisicao(
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string Descricao,
@@ -24,9 +24,9 @@ public record AtualizarReceitaRequest(
     [StringLength(LimitesEntrada.CategoriaMaximo, ErrorMessage = "Categoria deve ter no máximo {1} caracteres.")]
     string? Categoria);
 
-public record ReceitaResponse(Guid Id, string Descricao, decimal Valor, DateOnly DataPrevista, string? Categoria, StatusItem Status);
+public record ReceitaResposta(Guid Id, string Descricao, decimal Valor, DateOnly DataPrevista, string? Categoria, StatusItem Status);
 
-public record CriarReceitaRecorrenteRequest(
+public record CriarReceitaRecorrenteRequisicao(
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string Descricao,
@@ -39,7 +39,7 @@ public record CriarReceitaRecorrenteRequest(
     [StringLength(LimitesEntrada.CategoriaMaximo, ErrorMessage = "Categoria deve ter no máximo {1} caracteres.")]
     string? Categoria);
 
-public record AtualizarReceitaRecorrenteRequest(
+public record AtualizarReceitaRecorrenteRequisicao(
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string Descricao,
@@ -52,7 +52,7 @@ public record AtualizarReceitaRecorrenteRequest(
     [StringLength(LimitesEntrada.CategoriaMaximo, ErrorMessage = "Categoria deve ter no máximo {1} caracteres.")]
     string? Categoria);
 
-public record ReceitaRecorrenteResponse(
+public record ReceitaRecorrenteResposta(
     Guid Id,
     string Descricao,
     decimal Valor,

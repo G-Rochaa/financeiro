@@ -4,5 +4,5 @@ namespace Financeiro.Application.Interfaces;
 
 public interface IDashboardService
 {
-    Task<DashboardResponse> ObterDashboardAsync(CancellationToken cancellationToken = default);
+    Task<DashboardResposta> ObterDashboardAsync(CancellationToken cancellationToken = default);
 }

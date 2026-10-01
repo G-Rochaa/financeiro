@@ -13,32 +13,32 @@ public class ProjecaoService : IProjecaoService
 
     private readonly IProjecaoContextBuilder _contextBuilder;
     private readonly IMotorProjecaoFinanceira _motor;
-    private readonly ICurrentUserService _currentUser;
+    private readonly IUsuarioAtualService _usuarioAtual;
     private readonly IRelogio _relogio;
 
     public ProjecaoService(
         IProjecaoContextBuilder contextBuilder,
         IMotorProjecaoFinanceira motor,
-        ICurrentUserService currentUser,
+        IUsuarioAtualService usuarioAtual,
         IRelogio relogio)
     {
         _contextBuilder = contextBuilder;
         _motor = motor;
-        _currentUser = currentUser;
+        _usuarioAtual = usuarioAtual;
         _relogio = relogio;
     }
 
-    public async Task<ProjecaoResponse> ObterProjecaoAsync(int meses = MesesPadrao, CancellationToken cancellationToken = default)
+    public async Task<ProjecaoResposta> ObterProjecaoAsync(int meses = MesesPadrao, CancellationToken cancellationToken = default)
     {
         var hoje = _relogio.Hoje();
         var montagem = await _contextBuilder.MontarAsync(
-            _currentUser.UsuarioId,
+            _usuarioAtual.UsuarioId,
             hoje,
             MesReferencia.FromDate(hoje),
             meses,
             null,
             cancellationToken);
 
-        return ProjecaoMapper.ToResponse(_motor.Projetar(montagem.Contexto));
+        return MapeadorProjecao.MapearParaResposta(_motor.Projetar(montagem.Contexto));
     }
 }

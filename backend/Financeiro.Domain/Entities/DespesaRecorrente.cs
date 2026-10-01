@@ -2,7 +2,7 @@ using Financeiro.Domain.Enums;
 
 namespace Financeiro.Domain.Entities;
 
-public class DespesaRecorrente : EntityBase
+public class DespesaRecorrente : EntidadeBase
 {
     public string Descricao { get; private set; } = string.Empty;
     public string? Categoria { get; private set; }

@@ -4,7 +4,7 @@ using Financeiro.Domain.Enums;
 
 namespace Financeiro.Application.DTOs.Parcelamentos;
 
-public record CriarParcelamentoRequest(
+public record CriarParcelamentoRequisicao(
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string Descricao,
@@ -18,12 +18,12 @@ public record CriarParcelamentoRequest(
     /// <summary>Opcional (§4.3). Se omitida, a primeira parcela é derivada de DataCompra + DiaVencimentoParcela.</summary>
     DateOnly? DataPrimeiraParcela = null);
 
-public record ParcelaResponse(int Numero, decimal Valor, DateOnly DataVencimento, StatusItem Status);
-public record ParcelamentoResponse(
+public record ParcelaResposta(int Numero, decimal Valor, DateOnly DataVencimento, StatusItem Status);
+public record ParcelamentoResposta(
     Guid Id,
     string Descricao,
     decimal ValorTotal,
     int NumeroParcelas,
     DateOnly DataCompra,
     int DiaVencimentoParcela,
-    IReadOnlyList<ParcelaResponse> Parcelas);
+    IReadOnlyList<ParcelaResposta> Parcelas);

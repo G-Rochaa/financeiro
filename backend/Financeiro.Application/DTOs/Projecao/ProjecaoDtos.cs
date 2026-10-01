@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Financeiro.Application.DTOs.Projecao;
 
-public record ProjecaoResponse(
+public record ProjecaoResposta(
     decimal SaldoInicial,
     decimal SaldoFinal,
     decimal MenorSaldo,
@@ -13,9 +13,9 @@ public record ProjecaoResponse(
     decimal SaldoMinimoDesejado,
     IReadOnlyList<string> MesesAbaixoSaldoMinimo,
     IReadOnlyList<string> MesesPrecisariaUsarReserva,
-    IReadOnlyList<MesProjecaoResponse> Meses);
+    IReadOnlyList<MesProjecaoResposta> Meses);
 
-public record EventoFluxoResponse(
+public record EventoFluxoResposta(
     string DataOcorrencia,
     string Descricao,
     string Tipo,
@@ -24,7 +24,7 @@ public record EventoFluxoResponse(
     string Origem,
     bool Simulado);
 
-public record MesProjecaoResponse(
+public record MesProjecaoResposta(
     string Mes,
     decimal SaldoInicial,
     decimal TotalReceitas,
@@ -35,9 +35,9 @@ public record MesProjecaoResponse(
     string Classificacao,
     bool AbaixoSaldoMinimo,
     bool PrecisariaUsarReserva,
-    IReadOnlyList<EventoFluxoResponse> Eventos);
+    IReadOnlyList<EventoFluxoResposta> Eventos);
 
-public record DashboardResponse(
+public record DashboardResposta(
     decimal RendaMensalRecorrente,
     decimal SaldoDisponivel,
     decimal GastosFixosRecorrentes,
@@ -45,11 +45,11 @@ public record DashboardResponse(
     int QuantidadeDespesasRecorrentes,
     int QuantidadeParcelamentosAtivos,
     int ItensAtrasados,
-    ProjecaoResponse Projecao,
-    FluxoMesResponse FluxoMesAtual,
-    ReservaDashboardResponse Reserva);
+    ProjecaoResposta Projecao,
+    FluxoMesResposta FluxoMesAtual,
+    ReservaDashboardResposta Reserva);
 
-public record FluxoMesResponse(
+public record FluxoMesResposta(
     decimal Receitas,
     decimal GastosFixos,
     decimal GastosVariaveis,
@@ -59,12 +59,12 @@ public record FluxoMesResponse(
     decimal Resultado);
 
 /// <summary>Só o balde da reserva (sem o piso da conta).</summary>
-public record ReservaDashboardResponse(
+public record ReservaDashboardResposta(
     decimal ValorAtual,
     decimal? Meta,
     decimal? ProgressoMetaPercentual);
 
-public record SimularCompraRequest(
+public record SimularCompraRequisicao(
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string Descricao,
@@ -78,9 +78,9 @@ public record SimularCompraRequest(
     /// <summary>Opcional (§4.3). Se omitida, a primeira parcela é derivada de DataCompra + DiaVencimentoParcela.</summary>
     DateOnly? DataPrimeiraParcela = null);
 
-public record ComparacaoProjecaoResponse(
-    ProjecaoResponse ProjecaoAtual,
-    ProjecaoResponse ProjecaoComSimulacao,
+public record ComparacaoProjecaoResposta(
+    ProjecaoResposta ProjecaoAtual,
+    ProjecaoResposta ProjecaoComSimulacao,
     decimal ImpactoMenorSaldo,
     decimal ImpactoSaldoFinal,
     bool CompraAfetaSaldoMinimo,

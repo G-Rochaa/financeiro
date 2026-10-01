@@ -3,9 +3,9 @@ using Financeiro.Domain.ValueObjects;
 
 namespace Financeiro.Application.Mappings;
 
-public static class ProjecaoMapper
+public static class MapeadorProjecao
 {
-    public static ProjecaoResponse ToResponse(ProjecaoFinanceira projecao) =>
+    public static ProjecaoResposta MapearParaResposta(ProjecaoFinanceira projecao) =>
         new(
             projecao.SaldoInicial,
             projecao.SaldoFinal,
@@ -17,9 +17,9 @@ public static class ProjecaoMapper
             projecao.SaldoMinimoDesejado,
             projecao.MesesAbaixoSaldoMinimo.Select(m => m.ToString()).ToList(),
             projecao.MesesPrecisariaUsarReserva.Select(m => m.ToString()).ToList(),
-            projecao.Meses.Select(ToMesResponse).ToList());
+            projecao.Meses.Select(MapearMes).ToList());
 
-    public static MesProjecaoResponse ToMesResponse(MesProjecao mes) =>
+    public static MesProjecaoResposta MapearMes(MesProjecao mes) =>
         new(
             mes.Mes.ToString(),
             mes.SaldoInicial,
@@ -31,7 +31,7 @@ public static class ProjecaoMapper
             mes.Classificacao.ToString(),
             mes.AbaixoSaldoMinimo,
             mes.PrecisariaUsarReserva,
-            mes.Eventos.Select(e => new EventoFluxoResponse(
+            mes.Eventos.Select(e => new EventoFluxoResposta(
                 e.DataOcorrencia.ToString("yyyy-MM-dd"),
                 e.Descricao,
                 e.Tipo.ToString(),
@@ -40,10 +40,10 @@ public static class ProjecaoMapper
                 e.Origem,
                 e.Simulado)).ToList());
 
-    public static ComparacaoProjecaoResponse ToResponse(ComparacaoProjecao comparacao) =>
+    public static ComparacaoProjecaoResposta MapearParaResposta(ComparacaoProjecao comparacao) =>
         new(
-            ToResponse(comparacao.ProjecaoAtual),
-            ToResponse(comparacao.ProjecaoComSimulacao),
+            MapearParaResposta(comparacao.ProjecaoAtual),
+            MapearParaResposta(comparacao.ProjecaoComSimulacao),
             comparacao.ImpactoMenorSaldo,
             comparacao.ImpactoSaldoFinal,
             comparacao.CompraAfetaSaldoMinimo,

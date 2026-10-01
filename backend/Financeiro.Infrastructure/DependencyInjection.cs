@@ -27,9 +27,9 @@ public static class DependencyInjection
         });
 
         services.AddHttpContextAccessor();
-        services.AddScoped<ICurrentUserService, CurrentUserService>();
-        services.AddScoped<ITokenService, JwtTokenService>();
-        services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
+        services.AddScoped<IUsuarioAtualService, UsuarioAtualService>();
+        services.AddScoped<IServicoToken, ServicoTokenJwt>();
+        services.AddScoped<IHasheadorSenha, HasheadorSenhaBcrypt>();
 
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
         services.AddScoped<IPerfilFinanceiroRepository, PerfilFinanceiroRepository>();

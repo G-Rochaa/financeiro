@@ -4,7 +4,7 @@ namespace Financeiro.Application.Interfaces;
 
 public interface IAuthService
 {
-    Task<AuthResponse> RegistrarAsync(RegistrarRequest request, CancellationToken cancellationToken = default);
-    Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default);
-    Task<UsuarioResponse> ObterUsuarioAtualAsync(Guid usuarioId, CancellationToken cancellationToken = default);
+    Task<AuthResposta> RegistrarAsync(RegistrarRequisicao request, CancellationToken cancellationToken = default);
+    Task<AuthResposta> LoginAsync(LoginRequisicao request, CancellationToken cancellationToken = default);
+    Task<UsuarioResposta> ObterUsuarioAtualAsync(Guid usuarioId, CancellationToken cancellationToken = default);
 }

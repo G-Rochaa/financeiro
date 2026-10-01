@@ -11,31 +11,31 @@ public class ParcelamentoService : IParcelamentoService
 {
     private readonly IParcelamentoRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserService _currentUser;
+    private readonly IUsuarioAtualService _usuarioAtual;
     private readonly IRelogio _relogio;
 
     public ParcelamentoService(
         IParcelamentoRepository repository,
         IUnitOfWork unitOfWork,
-        ICurrentUserService currentUser,
+        IUsuarioAtualService usuarioAtual,
         IRelogio relogio)
     {
         _repository = repository;
         _unitOfWork = unitOfWork;
-        _currentUser = currentUser;
+        _usuarioAtual = usuarioAtual;
         _relogio = relogio;
     }
 
-    public async Task<IReadOnlyList<ParcelamentoResponse>> ListarAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<ParcelamentoResposta>> ListarAsync(CancellationToken cancellationToken = default)
     {
-        var parcelamentos = await _repository.ListarPorUsuarioAsync(_currentUser.UsuarioId, cancellationToken);
-        return parcelamentos.Select(Map).ToList();
+        var parcelamentos = await _repository.ListarPorUsuarioAsync(_usuarioAtual.UsuarioId, cancellationToken);
+        return parcelamentos.Select(Mapear).ToList();
     }
 
-    public async Task<ParcelamentoResponse> CriarAsync(CriarParcelamentoRequest request, CancellationToken cancellationToken = default)
+    public async Task<ParcelamentoResposta> CriarAsync(CriarParcelamentoRequisicao request, CancellationToken cancellationToken = default)
     {
         var parcelamento = Parcelamento.Criar(
-            _currentUser.UsuarioId,
+            _usuarioAtual.UsuarioId,
             request.Descricao,
             request.ValorTotal,
             request.NumeroParcelas,
@@ -45,7 +45,7 @@ public class ParcelamentoService : IParcelamentoService
 
         await _repository.AdicionarAsync(parcelamento, cancellationToken);
         await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
-        return Map(parcelamento);
+        return Mapear(parcelamento);
     }
 
     public async Task PagarParcelaAsync(Guid parcelamentoId, int numeroParcela, CancellationToken cancellationToken = default)
@@ -67,11 +67,11 @@ public class ParcelamentoService : IParcelamentoService
 
     private async Task<Parcelamento> ObterAsync(Guid id, CancellationToken cancellationToken)
     {
-        return await _repository.ObterPorIdAsync(id, _currentUser.UsuarioId, cancellationToken)
+        return await _repository.ObterPorIdAsync(id, _usuarioAtual.UsuarioId, cancellationToken)
             ?? throw new NotFoundException("Parcelamento não encontrado.");
     }
 
-    private static ParcelamentoResponse Map(Parcelamento parcelamento) =>
+    private static ParcelamentoResposta Mapear(Parcelamento parcelamento) =>
         new(
             parcelamento.Id,
             parcelamento.Descricao,
@@ -79,5 +79,5 @@ public class ParcelamentoService : IParcelamentoService
             parcelamento.NumeroParcelas,
             parcelamento.DataCompra,
             parcelamento.DiaVencimentoParcela,
-            parcelamento.Parcelas.Select(p => new ParcelaResponse(p.Numero, p.Valor, p.DataVencimento, p.Status)).ToList());
+            parcelamento.Parcelas.Select(p => new ParcelaResposta(p.Numero, p.Valor, p.DataVencimento, p.Status)).ToList());
 }

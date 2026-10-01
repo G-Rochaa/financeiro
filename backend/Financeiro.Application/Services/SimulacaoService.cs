@@ -13,22 +13,22 @@ public class SimulacaoService : ISimulacaoService
 
     private readonly IProjecaoContextBuilder _contextBuilder;
     private readonly IMotorProjecaoFinanceira _motor;
-    private readonly ICurrentUserService _currentUser;
+    private readonly IUsuarioAtualService _usuarioAtual;
     private readonly IRelogio _relogio;
 
     public SimulacaoService(
         IProjecaoContextBuilder contextBuilder,
         IMotorProjecaoFinanceira motor,
-        ICurrentUserService currentUser,
+        IUsuarioAtualService usuarioAtual,
         IRelogio relogio)
     {
         _contextBuilder = contextBuilder;
         _motor = motor;
-        _currentUser = currentUser;
+        _usuarioAtual = usuarioAtual;
         _relogio = relogio;
     }
 
-    public async Task<ComparacaoProjecaoResponse> SimularCompraAsync(SimularCompraRequest request, CancellationToken cancellationToken = default)
+    public async Task<ComparacaoProjecaoResposta> SimularCompraAsync(SimularCompraRequisicao request, CancellationToken cancellationToken = default)
     {
         var hoje = _relogio.Hoje();
         var mesInicial = MesReferencia.FromDate(hoje);
@@ -44,7 +44,7 @@ public class SimulacaoService : ISimulacaoService
             request.DataPrimeiraParcela);
 
         var montagem = await _contextBuilder.MontarAsync(
-            _currentUser.UsuarioId,
+            _usuarioAtual.UsuarioId,
             hoje,
             mesInicial,
             MesesPadrao,
@@ -61,6 +61,6 @@ public class SimulacaoService : ISimulacaoService
             contextoAtual.Fluxos.Concat(fluxosSimulados).ToList());
 
         var comparacao = _motor.Comparar(contextoAtual, contextoSimulado);
-        return ProjecaoMapper.ToResponse(comparacao);
+        return MapeadorProjecao.MapearParaResposta(comparacao);
     }
 }

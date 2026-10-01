@@ -2,7 +2,7 @@ using Financeiro.Domain.Enums;
 
 namespace Financeiro.Domain.Entities;
 
-public class Parcelamento : EntityBase
+public class Parcelamento : EntidadeBase
 {
     private readonly List<Parcela> _parcelas = [];
 

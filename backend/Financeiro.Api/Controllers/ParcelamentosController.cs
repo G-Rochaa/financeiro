@@ -12,12 +12,12 @@ public class ParcelamentosController : ApiControllerAutenticadoBase
     public ParcelamentosController(IParcelamentoService service) => _parcelamentoService = service;
 
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<ParcelamentoResponse>>> Listar(CancellationToken cancellationToken) =>
+    public async Task<ActionResult<IReadOnlyList<ParcelamentoResposta>>> Listar(CancellationToken cancellationToken) =>
         Ok(await _parcelamentoService.ListarAsync(cancellationToken));
 
     [HttpPost]
-    [ProducesResponseType(typeof(ParcelamentoResponse), StatusCodes.Status201Created)]
-    public async Task<ActionResult<ParcelamentoResponse>> Criar([FromBody] CriarParcelamentoRequest request, CancellationToken cancellationToken) =>
+    [ProducesResponseType(typeof(ParcelamentoResposta), StatusCodes.Status201Created)]
+    public async Task<ActionResult<ParcelamentoResposta>> Criar([FromBody] CriarParcelamentoRequisicao request, CancellationToken cancellationToken) =>
         Criado(await _parcelamentoService.CriarAsync(request, cancellationToken));
 
     [HttpPost("{id:guid}/parcelas/{numeroParcela:int}/pagar")]

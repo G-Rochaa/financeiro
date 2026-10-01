@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Financeiro.Application.DTOs.AportesRecorrentes;
 
-public record AporteRecorrenteResponse(
+public record AporteRecorrenteResposta(
     Guid Id,
     string Descricao,
     decimal Valor,
@@ -11,7 +11,7 @@ public record AporteRecorrenteResponse(
     DateOnly? DataFim,
     bool Ativa);
 
-public record CriarAporteRecorrenteRequest(
+public record CriarAporteRecorrenteRequisicao(
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string Descricao,
@@ -22,7 +22,7 @@ public record CriarAporteRecorrenteRequest(
     DateOnly DataInicio,
     DateOnly? DataFim = null);
 
-public record AtualizarAporteRecorrenteRequest(
+public record AtualizarAporteRecorrenteRequisicao(
     [Required(ErrorMessage = "Descrição é obrigatória.")]
     [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string Descricao,

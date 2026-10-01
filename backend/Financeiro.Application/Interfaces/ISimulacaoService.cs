@@ -4,5 +4,5 @@ namespace Financeiro.Application.Interfaces;
 
 public interface ISimulacaoService
 {
-    Task<ComparacaoProjecaoResponse> SimularCompraAsync(SimularCompraRequest request, CancellationToken cancellationToken = default);
+    Task<ComparacaoProjecaoResposta> SimularCompraAsync(SimularCompraRequisicao request, CancellationToken cancellationToken = default);
 }

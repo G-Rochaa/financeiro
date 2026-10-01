@@ -4,10 +4,10 @@ namespace Financeiro.Application.Interfaces;
 
 public interface IAporteRecorrenteService
 {
-    Task<IReadOnlyList<AporteRecorrenteResponse>> ListarAsync(CancellationToken cancellationToken = default);
-    Task<AporteRecorrenteResponse> ObterPorIdAsync(Guid id, CancellationToken cancellationToken = default);
-    Task<AporteRecorrenteResponse> CriarAsync(CriarAporteRecorrenteRequest request, CancellationToken cancellationToken = default);
-    Task<AporteRecorrenteResponse> AtualizarAsync(Guid id, AtualizarAporteRecorrenteRequest request, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<AporteRecorrenteResposta>> ListarAsync(CancellationToken cancellationToken = default);
+    Task<AporteRecorrenteResposta> ObterPorIdAsync(Guid id, CancellationToken cancellationToken = default);
+    Task<AporteRecorrenteResposta> CriarAsync(CriarAporteRecorrenteRequisicao request, CancellationToken cancellationToken = default);
+    Task<AporteRecorrenteResposta> AtualizarAsync(Guid id, AtualizarAporteRecorrenteRequisicao request, CancellationToken cancellationToken = default);
     Task DesativarAsync(Guid id, CancellationToken cancellationToken = default);
     Task AtivarAsync(Guid id, CancellationToken cancellationToken = default);
 }

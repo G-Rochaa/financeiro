@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Financeiro.Application.DTOs.Auth;
 
-public record RegistrarRequest(
+public record RegistrarRequisicao(
     [Required(ErrorMessage = "Nome é obrigatório.")]
     [StringLength(LimitesEntrada.NomeMaximo, ErrorMessage = "Nome deve ter no máximo {1} caracteres.")]
     string Nome,
@@ -15,7 +15,7 @@ public record RegistrarRequest(
         ErrorMessage = "Senha deve ter entre {2} e {1} caracteres.")]
     string Senha);
 
-public record LoginRequest(
+public record LoginRequisicao(
     [Required(ErrorMessage = "Email é obrigatório.")]
     [StringLength(LimitesEntrada.EmailMaximo, ErrorMessage = "Email inválido.")]
     string Email,
@@ -23,5 +23,5 @@ public record LoginRequest(
     [StringLength(LimitesEntrada.SenhaMaximo, ErrorMessage = "Senha inválida.")]
     string Senha);
 
-public record AuthResponse(string Token, Guid UsuarioId, string Nome, string Email);
-public record UsuarioResponse(Guid Id, string Nome, string Email);
+public record AuthResposta(string Token, Guid UsuarioId, string Nome, string Email);
+public record UsuarioResposta(Guid Id, string Nome, string Email);

@@ -10,38 +10,38 @@ public class DespesaService : IDespesaService
 {
     private readonly IDespesaRepository _despesaRepository;
     private readonly IUnitOfWork _unitOfWork;
-    private readonly ICurrentUserService _currentUser;
+    private readonly IUsuarioAtualService _usuarioAtual;
 
     public DespesaService(
         IDespesaRepository despesaRepository,
         IUnitOfWork unitOfWork,
-        ICurrentUserService currentUser)
+        IUsuarioAtualService usuarioAtual)
     {
         _despesaRepository = despesaRepository;
         _unitOfWork = unitOfWork;
-        _currentUser = currentUser;
+        _usuarioAtual = usuarioAtual;
     }
 
-    public async Task<IReadOnlyList<DespesaResponse>> ListarAsync(CancellationToken cancellationToken = default)
+    public async Task<IReadOnlyList<DespesaResposta>> ListarAsync(CancellationToken cancellationToken = default)
     {
-        var despesas = await _despesaRepository.ListarPorUsuarioAsync(_currentUser.UsuarioId, cancellationToken);
-        return despesas.Select(Map).ToList();
+        var despesas = await _despesaRepository.ListarPorUsuarioAsync(_usuarioAtual.UsuarioId, cancellationToken);
+        return despesas.Select(Mapear).ToList();
     }
 
-    public async Task<DespesaResponse> CriarAsync(CriarDespesaRequest request, CancellationToken cancellationToken = default)
+    public async Task<DespesaResposta> CriarAsync(CriarDespesaRequisicao request, CancellationToken cancellationToken = default)
     {
-        var despesa = Despesa.Criar(_currentUser.UsuarioId, request.Descricao, request.Valor, request.DataPrevista, request.Categoria);
+        var despesa = Despesa.Criar(_usuarioAtual.UsuarioId, request.Descricao, request.Valor, request.DataPrevista, request.Categoria);
         await _despesaRepository.AdicionarAsync(despesa, cancellationToken);
         await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
-        return Map(despesa);
+        return Mapear(despesa);
     }
 
-    public async Task<DespesaResponse> AtualizarAsync(Guid id, AtualizarDespesaRequest request, CancellationToken cancellationToken = default)
+    public async Task<DespesaResposta> AtualizarAsync(Guid id, AtualizarDespesaRequisicao request, CancellationToken cancellationToken = default)
     {
         var despesa = await ObterAsync(id, cancellationToken);
         despesa.Atualizar(request.Descricao, request.Valor, request.DataPrevista, request.Categoria);
         await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
-        return Map(despesa);
+        return Mapear(despesa);
     }
 
     public async Task ConcluirAsync(Guid id, CancellationToken cancellationToken = default)
@@ -60,10 +60,10 @@ public class DespesaService : IDespesaService
 
     private async Task<Despesa> ObterAsync(Guid id, CancellationToken cancellationToken)
     {
-        return await _despesaRepository.ObterPorIdAsync(id, _currentUser.UsuarioId, cancellationToken)
+        return await _despesaRepository.ObterPorIdAsync(id, _usuarioAtual.UsuarioId, cancellationToken)
             ?? throw new NotFoundException("Despesa não encontrada.");
     }
 
-    private static DespesaResponse Map(Despesa despesa) =>
+    private static DespesaResposta Mapear(Despesa despesa) =>
         new(despesa.Id, despesa.Descricao, despesa.Valor, despesa.DataPrevista, despesa.Categoria, despesa.Status);
 }

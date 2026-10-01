@@ -12,23 +12,23 @@ public class AportesRecorrentesController : ApiControllerAutenticadoBase
     public AportesRecorrentesController(IAporteRecorrenteService service) => _service = service;
 
     [HttpGet]
-    public async Task<ActionResult<IReadOnlyList<AporteRecorrenteResponse>>> Listar(CancellationToken cancellationToken) =>
+    public async Task<ActionResult<IReadOnlyList<AporteRecorrenteResposta>>> Listar(CancellationToken cancellationToken) =>
         Ok(await _service.ListarAsync(cancellationToken));
 
     [HttpGet("{id:guid}")]
-    public async Task<ActionResult<AporteRecorrenteResponse>> ObterPorId(Guid id, CancellationToken cancellationToken) =>
+    public async Task<ActionResult<AporteRecorrenteResposta>> ObterPorId(Guid id, CancellationToken cancellationToken) =>
         Ok(await _service.ObterPorIdAsync(id, cancellationToken));
 
     [HttpPost]
-    [ProducesResponseType(typeof(AporteRecorrenteResponse), StatusCodes.Status201Created)]
-    public async Task<ActionResult<AporteRecorrenteResponse>> Criar([FromBody] CriarAporteRecorrenteRequest request, CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(AporteRecorrenteResposta), StatusCodes.Status201Created)]
+    public async Task<ActionResult<AporteRecorrenteResposta>> Criar([FromBody] CriarAporteRecorrenteRequisicao request, CancellationToken cancellationToken)
     {
         var aporte = await _service.CriarAsync(request, cancellationToken);
         return CreatedAtAction(nameof(ObterPorId), new { id = aporte.Id }, aporte);
     }
 
     [HttpPut("{id:guid}")]
-    public async Task<ActionResult<AporteRecorrenteResponse>> Atualizar(Guid id, [FromBody] AtualizarAporteRecorrenteRequest request, CancellationToken cancellationToken) =>
+    public async Task<ActionResult<AporteRecorrenteResposta>> Atualizar(Guid id, [FromBody] AtualizarAporteRecorrenteRequisicao request, CancellationToken cancellationToken) =>
         Ok(await _service.AtualizarAsync(id, request, cancellationToken));
 
     [HttpPost("{id:guid}/ativar")]
