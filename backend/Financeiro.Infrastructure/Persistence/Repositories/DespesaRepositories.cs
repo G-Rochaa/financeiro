@@ -1,4 +1,4 @@
-using Financeiro.Domain.Entities;
+﻿using Financeiro.Domain.Entities;
 using Financeiro.Domain.Enums;
 using Financeiro.Domain.Repositories;
 using Financeiro.Infrastructure.Persistence;
@@ -12,15 +12,13 @@ public class DespesaRepository : IDespesaRepository
 
     public DespesaRepository(FinanceiroDbContext context) => _context = context;
 
-    public Task<IReadOnlyList<Despesa>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
-        _context.Despesas.Where(d => d.UsuarioId == usuarioId).OrderBy(d => d.DataPrevista).ToListAsync(cancellationToken)
-            .ContinueWith(t => (IReadOnlyList<Despesa>)t.Result, cancellationToken);
+    public async Task<IReadOnlyList<Despesa>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
+        await _context.Despesas.Where(d => d.UsuarioId == usuarioId).OrderBy(d => d.DataPrevista).ToListAsync(cancellationToken);
 
-    public Task<IReadOnlyList<Despesa>> ListarAtivasFuturasAsync(Guid usuarioId, DateOnly dataReferencia, CancellationToken cancellationToken = default) =>
-        _context.Despesas
+    public async Task<IReadOnlyList<Despesa>> ListarAtivasFuturasAsync(Guid usuarioId, DateOnly dataReferencia, CancellationToken cancellationToken = default) =>
+        await _context.Despesas
             .Where(d => d.UsuarioId == usuarioId && d.Status == StatusItem.Ativa && d.DataPrevista >= dataReferencia)
-            .ToListAsync(cancellationToken)
-            .ContinueWith(t => (IReadOnlyList<Despesa>)t.Result, cancellationToken);
+            .ToListAsync(cancellationToken);
 
     public Task<int> ContarAtrasadasAsync(Guid usuarioId, DateOnly dataReferencia, CancellationToken cancellationToken = default) =>
         _context.Despesas.CountAsync(
@@ -49,13 +47,11 @@ public class DespesaRecorrenteRepository : IDespesaRecorrenteRepository
 
     public DespesaRecorrenteRepository(FinanceiroDbContext context) => _context = context;
 
-    public Task<IReadOnlyList<DespesaRecorrente>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
-        _context.DespesasRecorrentes.Where(d => d.UsuarioId == usuarioId).ToListAsync(cancellationToken)
-            .ContinueWith(t => (IReadOnlyList<DespesaRecorrente>)t.Result, cancellationToken);
+    public async Task<IReadOnlyList<DespesaRecorrente>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
+        await _context.DespesasRecorrentes.Where(d => d.UsuarioId == usuarioId).ToListAsync(cancellationToken);
 
-    public Task<IReadOnlyList<DespesaRecorrente>> ListarAtivasAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
-        _context.DespesasRecorrentes.Where(d => d.UsuarioId == usuarioId && d.Ativa).ToListAsync(cancellationToken)
-            .ContinueWith(t => (IReadOnlyList<DespesaRecorrente>)t.Result, cancellationToken);
+    public async Task<IReadOnlyList<DespesaRecorrente>> ListarAtivasAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
+        await _context.DespesasRecorrentes.Where(d => d.UsuarioId == usuarioId && d.Ativa).ToListAsync(cancellationToken);
 
     public Task<DespesaRecorrente?> ObterPorIdAsync(Guid id, Guid usuarioId, CancellationToken cancellationToken = default) =>
         _context.DespesasRecorrentes.FirstOrDefaultAsync(d => d.Id == id && d.UsuarioId == usuarioId, cancellationToken);
@@ -112,12 +108,11 @@ public class MovimentacaoReservaRepository : IMovimentacaoReservaRepository
 
     public MovimentacaoReservaRepository(FinanceiroDbContext context) => _context = context;
 
-    public Task<IReadOnlyList<MovimentacaoReserva>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
-        _context.MovimentacoesReserva
+    public async Task<IReadOnlyList<MovimentacaoReserva>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
+        await _context.MovimentacoesReserva
             .Where(m => m.UsuarioId == usuarioId)
             .OrderByDescending(m => m.Data)
-            .ToListAsync(cancellationToken)
-            .ContinueWith(t => (IReadOnlyList<MovimentacaoReserva>)t.Result, cancellationToken);
+            .ToListAsync(cancellationToken);
 
     public async Task AdicionarAsync(MovimentacaoReserva movimentacao, CancellationToken cancellationToken = default) =>
         await _context.MovimentacoesReserva.AddAsync(movimentacao, cancellationToken);

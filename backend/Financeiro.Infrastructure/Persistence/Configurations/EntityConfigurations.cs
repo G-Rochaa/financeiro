@@ -26,6 +26,7 @@ public class PerfilFinanceiroConfiguration : IEntityTypeConfiguration<PerfilFina
         builder.HasKey(p => p.Id);
         builder.Property(p => p.SaldoDisponivel).HasPrecision(18, 2);
         builder.Property(p => p.SaldoMinimoDesejado).HasPrecision(18, 2);
+        builder.Property(p => p.VersaoLinha).IsRowVersion();
         builder.OwnsOne(p => p.Reserva, reserva =>
         {
             reserva.Property(r => r.ValorAtual).HasColumnName("ReservaValorAtual").HasPrecision(18, 2);

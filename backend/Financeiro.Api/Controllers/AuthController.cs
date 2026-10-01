@@ -4,10 +4,12 @@ using Financeiro.Application.DTOs.Auth;
 using Financeiro.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Financeiro.Api.Controllers;
 
 [ApiController]
+[EnableRateLimiting("autenticacao")]
 [Route("api/auth")]
 public class AuthController : ControllerBase
 {

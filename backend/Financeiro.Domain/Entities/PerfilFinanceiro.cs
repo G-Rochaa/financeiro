@@ -9,6 +9,9 @@ public class PerfilFinanceiro : EntityBase
 
     public DateTime DataAtualizacaoSaldo { get; private set; }
 
+    /// <summary>Token de concorrência otimista (evita perda de atualização em aportes/retiradas simultâneos).</summary>
+    public byte[] VersaoLinha { get; private set; } = [];
+
     public ReservaFinanceira Reserva { get; private set; } = null!;
 
     private PerfilFinanceiro() { }

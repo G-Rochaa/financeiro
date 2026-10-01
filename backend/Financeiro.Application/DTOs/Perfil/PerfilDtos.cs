@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Financeiro.Application.DTOs.Perfil;
 
 public record PerfilFinanceiroResponse(
@@ -13,14 +15,21 @@ public record ReservaResponse(
     decimal? ProgressoMetaPercentual);
 
 public record AtualizarPerfilRequest(
+    [Range(0, LimitesEntrada.ValorMaximo, ErrorMessage = "Saldo fora do intervalo permitido.")]
     decimal? SaldoDisponivel,
+    [Range(0, LimitesEntrada.ValorMaximo, ErrorMessage = "Saldo mínimo fora do intervalo permitido.")]
     decimal? SaldoMinimoDesejado,
+    [Range(0, LimitesEntrada.ValorMaximo, ErrorMessage = "Meta fora do intervalo permitido.")]
     decimal? ReservaMeta);
 
 public record RegistrarMovimentacaoReservaRequest(
+    [Required(ErrorMessage = "Tipo é obrigatório.")]
+    [StringLength(20, ErrorMessage = "Tipo inválido.")]
     string Tipo,
+    [Range(LimitesEntrada.ValorMinimo, LimitesEntrada.ValorMaximo, ErrorMessage = "Valor fora do intervalo permitido.")]
     decimal Valor,
     DateOnly Data,
+    [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string? Descricao);
 
 public record MovimentacaoReservaResponse(

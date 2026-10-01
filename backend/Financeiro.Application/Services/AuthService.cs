@@ -45,8 +45,13 @@ public class AuthService : IAuthService
 
     public async Task<AuthResponse> LoginAsync(LoginRequest request, CancellationToken cancellationToken = default)
     {
-        var usuario = await _usuarioRepository.ObterPorEmailAsync(request.Email.Trim().ToLowerInvariant(), cancellationToken)
-            ?? throw new UnauthorizedApplicationException("Email ou senha inválidos.");
+        var usuario = await _usuarioRepository.ObterPorEmailAsync(request.Email.Trim().ToLowerInvariant(), cancellationToken);
+
+        if (usuario is null)
+        {
+            _passwordHasher.SimularVerificacao(request.Senha);
+            throw new UnauthorizedApplicationException("Email ou senha inválidos.");
+        }
 
         if (!_passwordHasher.Verificar(request.Senha, usuario.PasswordHash))
             throw new UnauthorizedApplicationException("Email ou senha inválidos.");

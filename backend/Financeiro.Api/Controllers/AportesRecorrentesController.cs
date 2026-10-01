@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace Financeiro.Api.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api/aportes-recorrentes")]
 [Authorize]
 public class AportesRecorrentesController : ControllerBase
 {

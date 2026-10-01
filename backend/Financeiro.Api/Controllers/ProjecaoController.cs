@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+using Financeiro.Application.DTOs;
 using Financeiro.Application.DTOs.Projecao;
 using Financeiro.Application.Interfaces;
 using Microsoft.AspNetCore.Authorization;
@@ -19,7 +21,7 @@ public class ProjecaoController : ControllerBase
         _projecaoService.ObterDashboardAsync(cancellationToken);
 
     [HttpGet("projecao")]
-    public Task<ProjecaoResponse> ObterProjecao([FromQuery] int meses = 12, CancellationToken cancellationToken = default) =>
+    public Task<ProjecaoResponse> ObterProjecao([FromQuery, Range(LimitesEntrada.MesesProjecaoMinimo, LimitesEntrada.MesesProjecaoMaximo, ErrorMessage = "Meses deve estar entre {1} e {2}.")] int meses = 12, CancellationToken cancellationToken = default) =>
         _projecaoService.ObterProjecaoAsync(meses, cancellationToken);
 
     [HttpPost("simulacoes/compra")]

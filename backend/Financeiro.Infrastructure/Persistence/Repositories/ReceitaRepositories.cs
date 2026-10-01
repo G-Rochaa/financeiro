@@ -1,4 +1,4 @@
-using Financeiro.Domain.Entities;
+﻿using Financeiro.Domain.Entities;
 using Financeiro.Domain.Enums;
 using Financeiro.Domain.Repositories;
 using Financeiro.Infrastructure.Persistence;
@@ -12,15 +12,13 @@ public class ReceitaRepository : IReceitaRepository
 
     public ReceitaRepository(FinanceiroDbContext context) => _context = context;
 
-    public Task<IReadOnlyList<Receita>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
-        _context.Receitas.Where(r => r.UsuarioId == usuarioId).OrderBy(r => r.DataPrevista).ToListAsync(cancellationToken)
-            .ContinueWith(t => (IReadOnlyList<Receita>)t.Result, cancellationToken);
+    public async Task<IReadOnlyList<Receita>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
+        await _context.Receitas.Where(r => r.UsuarioId == usuarioId).OrderBy(r => r.DataPrevista).ToListAsync(cancellationToken);
 
-    public Task<IReadOnlyList<Receita>> ListarAtivasFuturasAsync(Guid usuarioId, DateOnly dataReferencia, CancellationToken cancellationToken = default) =>
-        _context.Receitas
+    public async Task<IReadOnlyList<Receita>> ListarAtivasFuturasAsync(Guid usuarioId, DateOnly dataReferencia, CancellationToken cancellationToken = default) =>
+        await _context.Receitas
             .Where(r => r.UsuarioId == usuarioId && r.Status == StatusItem.Ativa && r.DataPrevista >= dataReferencia)
-            .ToListAsync(cancellationToken)
-            .ContinueWith(t => (IReadOnlyList<Receita>)t.Result, cancellationToken);
+            .ToListAsync(cancellationToken);
 
     public Task<int> ContarAtrasadasAsync(Guid usuarioId, DateOnly dataReferencia, CancellationToken cancellationToken = default) =>
         _context.Receitas.CountAsync(
@@ -49,13 +47,11 @@ public class ReceitaRecorrenteRepository : IReceitaRecorrenteRepository
 
     public ReceitaRecorrenteRepository(FinanceiroDbContext context) => _context = context;
 
-    public Task<IReadOnlyList<ReceitaRecorrente>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
-        _context.ReceitasRecorrentes.Where(r => r.UsuarioId == usuarioId).ToListAsync(cancellationToken)
-            .ContinueWith(t => (IReadOnlyList<ReceitaRecorrente>)t.Result, cancellationToken);
+    public async Task<IReadOnlyList<ReceitaRecorrente>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
+        await _context.ReceitasRecorrentes.Where(r => r.UsuarioId == usuarioId).ToListAsync(cancellationToken);
 
-    public Task<IReadOnlyList<ReceitaRecorrente>> ListarAtivasAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
-        _context.ReceitasRecorrentes.Where(r => r.UsuarioId == usuarioId && r.Ativa).ToListAsync(cancellationToken)
-            .ContinueWith(t => (IReadOnlyList<ReceitaRecorrente>)t.Result, cancellationToken);
+    public async Task<IReadOnlyList<ReceitaRecorrente>> ListarAtivasAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
+        await _context.ReceitasRecorrentes.Where(r => r.UsuarioId == usuarioId && r.Ativa).ToListAsync(cancellationToken);
 
     public Task<ReceitaRecorrente?> ObterPorIdAsync(Guid id, Guid usuarioId, CancellationToken cancellationToken = default) =>
         _context.ReceitasRecorrentes.FirstOrDefaultAsync(r => r.Id == id && r.UsuarioId == usuarioId, cancellationToken);

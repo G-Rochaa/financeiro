@@ -36,7 +36,14 @@ public static class DependencyInjection
         services.AddScoped<IMovimentacaoReservaRepository, MovimentacaoReservaRepository>();
         services.AddScoped<IAporteRecorrenteRepository, AporteRecorrenteRepository>();
 
-        var jwtKey = configuration["Jwt:Key"] ?? throw new InvalidOperationException("Jwt:Key não configurada.");
+        var jwtKey = configuration["Jwt:Key"];
+        if (string.IsNullOrWhiteSpace(jwtKey)
+            || jwtKey.StartsWith("CHANGE_ME", StringComparison.OrdinalIgnoreCase)
+            || Encoding.UTF8.GetByteCount(jwtKey) < 32)
+        {
+            throw new InvalidOperationException(
+                "Jwt:Key não configurada ou insegura. Defina uma chave com no mínimo 32 caracteres via user-secrets ou variável de ambiente (Jwt__Key).");
+        }
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
@@ -46,6 +53,7 @@ public static class DependencyInjection
                     ValidateAudience = true,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
+                    ClockSkew = TimeSpan.FromMinutes(1),
                     ValidIssuer = configuration["Jwt:Issuer"],
                     ValidAudience = configuration["Jwt:Audience"],
                     IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey))

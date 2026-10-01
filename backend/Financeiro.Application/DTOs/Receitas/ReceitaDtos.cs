@@ -1,23 +1,53 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Financeiro.Application.DTOs.Receitas;
 
-public record CriarReceitaRequest(string Descricao, decimal Valor, DateOnly DataPrevista, string? Categoria);
-public record AtualizarReceitaRequest(string Descricao, decimal Valor, DateOnly DataPrevista, string? Categoria);
+public record CriarReceitaRequest(
+    [Required(ErrorMessage = "Descrição é obrigatória.")]
+    [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
+    string Descricao,
+    [Range(LimitesEntrada.ValorMinimo, LimitesEntrada.ValorMaximo, ErrorMessage = "Valor fora do intervalo permitido.")]
+    decimal Valor,
+    DateOnly DataPrevista,
+    [StringLength(LimitesEntrada.CategoriaMaximo, ErrorMessage = "Categoria deve ter no máximo {1} caracteres.")]
+    string? Categoria);
+
+public record AtualizarReceitaRequest(
+    [Required(ErrorMessage = "Descrição é obrigatória.")]
+    [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
+    string Descricao,
+    [Range(LimitesEntrada.ValorMinimo, LimitesEntrada.ValorMaximo, ErrorMessage = "Valor fora do intervalo permitido.")]
+    decimal Valor,
+    DateOnly DataPrevista,
+    [StringLength(LimitesEntrada.CategoriaMaximo, ErrorMessage = "Categoria deve ter no máximo {1} caracteres.")]
+    string? Categoria);
+
 public record ReceitaResponse(Guid Id, string Descricao, decimal Valor, DateOnly DataPrevista, string? Categoria, string Status);
 
 public record CriarReceitaRecorrenteRequest(
+    [Required(ErrorMessage = "Descrição é obrigatória.")]
+    [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string Descricao,
+    [Range(LimitesEntrada.ValorMinimo, LimitesEntrada.ValorMaximo, ErrorMessage = "Valor fora do intervalo permitido.")]
     decimal Valor,
+    [Range(LimitesEntrada.DiaReferenciaMinimo, LimitesEntrada.DiaReferenciaMaximo, ErrorMessage = "Dia deve estar entre {1} e {2}.")]
     int DiaReferencia,
     DateOnly DataInicio,
     DateOnly? DataFim,
+    [StringLength(LimitesEntrada.CategoriaMaximo, ErrorMessage = "Categoria deve ter no máximo {1} caracteres.")]
     string? Categoria);
 
 public record AtualizarReceitaRecorrenteRequest(
+    [Required(ErrorMessage = "Descrição é obrigatória.")]
+    [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string Descricao,
+    [Range(LimitesEntrada.ValorMinimo, LimitesEntrada.ValorMaximo, ErrorMessage = "Valor fora do intervalo permitido.")]
     decimal Valor,
+    [Range(LimitesEntrada.DiaReferenciaMinimo, LimitesEntrada.DiaReferenciaMaximo, ErrorMessage = "Dia deve estar entre {1} e {2}.")]
     int DiaReferencia,
     DateOnly DataInicio,
     DateOnly? DataFim,
+    [StringLength(LimitesEntrada.CategoriaMaximo, ErrorMessage = "Categoria deve ter no máximo {1} caracteres.")]
     string? Categoria);
 
 public record ReceitaRecorrenteResponse(

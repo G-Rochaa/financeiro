@@ -1,10 +1,17 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace Financeiro.Application.DTOs.Parcelamentos;
 
 public record CriarParcelamentoRequest(
+    [Required(ErrorMessage = "Descrição é obrigatória.")]
+    [StringLength(LimitesEntrada.DescricaoMaximo, ErrorMessage = "Descrição deve ter no máximo {1} caracteres.")]
     string Descricao,
+    [Range(LimitesEntrada.ValorMinimo, LimitesEntrada.ValorMaximo, ErrorMessage = "Valor fora do intervalo permitido.")]
     decimal ValorTotal,
+    [Range(LimitesEntrada.ParcelasMinimo, LimitesEntrada.ParcelasMaximo, ErrorMessage = "Número de parcelas deve estar entre {1} e {2}.")]
     int NumeroParcelas,
     DateOnly DataCompra,
+    [Range(LimitesEntrada.DiaReferenciaMinimo, LimitesEntrada.DiaReferenciaMaximo, ErrorMessage = "Dia deve estar entre {1} e {2}.")]
     int DiaVencimentoParcela);
 
 public record ParcelaResponse(int Numero, decimal Valor, DateOnly DataVencimento, string Status);
