@@ -35,7 +35,8 @@ public class ReservaFinanceira
         if (meta is < 0)
             throw new DominioException("Meta da reserva não pode ser negativa.");
 
-        Meta = meta;
+        // Meta 0 equivale a "sem meta" (permite limpar a meta pelo formulário).
+        Meta = meta is 0 ? null : meta;
     }
 
     public decimal? ProgressoMetaPercentual =>

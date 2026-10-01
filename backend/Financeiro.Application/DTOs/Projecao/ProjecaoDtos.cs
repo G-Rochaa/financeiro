@@ -54,6 +54,8 @@ public record FluxoMesResponse(
     decimal GastosFixos,
     decimal GastosVariaveis,
     decimal Parcelas,
+    decimal Aportes,
+    /// <summary>Receitas menos despesas de consumo. Aportes à reserva são transferência e não entram aqui.</summary>
     decimal Resultado);
 
 /// <summary>Só o balde da reserva (sem o piso da conta).</summary>

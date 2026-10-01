@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
+using Financeiro.Domain.Enums;
+
 namespace Financeiro.Application.DTOs.Receitas;
 
 public record CriarReceitaRequest(
@@ -22,7 +24,7 @@ public record AtualizarReceitaRequest(
     [StringLength(LimitesEntrada.CategoriaMaximo, ErrorMessage = "Categoria deve ter no máximo {1} caracteres.")]
     string? Categoria);
 
-public record ReceitaResponse(Guid Id, string Descricao, decimal Valor, DateOnly DataPrevista, string? Categoria, string Status);
+public record ReceitaResponse(Guid Id, string Descricao, decimal Valor, DateOnly DataPrevista, string? Categoria, StatusItem Status);
 
 public record CriarReceitaRecorrenteRequest(
     [Required(ErrorMessage = "Descrição é obrigatória.")]

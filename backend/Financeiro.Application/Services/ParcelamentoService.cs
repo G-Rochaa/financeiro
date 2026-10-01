@@ -70,5 +70,5 @@ public class ParcelamentoService : IParcelamentoService
             parcelamento.NumeroParcelas,
             parcelamento.DataCompra,
             parcelamento.DiaVencimentoParcela,
-            parcelamento.Parcelas.Select(p => new ParcelaResponse(p.Numero, p.Valor, p.DataVencimento, p.Status.ToString())).ToList());
+            parcelamento.Parcelas.Select(p => new ParcelaResponse(p.Numero, p.Valor, p.DataVencimento, p.Status)).ToList());
 }

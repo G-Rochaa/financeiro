@@ -34,7 +34,7 @@ public record RegistrarMovimentacaoReservaRequest(
 
 public record MovimentacaoReservaResponse(
     Guid Id,
-    string Tipo,
+    TipoMovimentacaoReserva Tipo,
     decimal Valor,
     DateOnly Data,
     string? Descricao);

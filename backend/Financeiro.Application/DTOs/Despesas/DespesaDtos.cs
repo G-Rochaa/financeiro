@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
+using Financeiro.Domain.Enums;
+
 namespace Financeiro.Application.DTOs.Despesas;
 
 public record CriarDespesaRequest(
@@ -22,7 +24,7 @@ public record AtualizarDespesaRequest(
     [StringLength(LimitesEntrada.CategoriaMaximo, ErrorMessage = "Categoria deve ter no máximo {1} caracteres.")]
     string? Categoria);
 
-public record DespesaResponse(Guid Id, string Descricao, decimal Valor, DateOnly DataPrevista, string? Categoria, string Status);
+public record DespesaResponse(Guid Id, string Descricao, decimal Valor, DateOnly DataPrevista, string? Categoria, StatusItem Status);
 
 public record CriarDespesaRecorrenteRequest(
     [Required(ErrorMessage = "Descrição é obrigatória.")]

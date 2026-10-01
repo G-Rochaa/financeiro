@@ -54,6 +54,10 @@ public class DespesaRecorrente : EntityBase
 
     public void Desativar() => Ativa = false;
 
+    /// <summary>Ativa e dentro do período de validade na data informada.</summary>
+    public bool VigenteEm(DateOnly data) =>
+        Ativa && DataInicio <= data && (DataFim is null || DataFim >= data);
+
     private static void Validar(string descricao, decimal valor, int diaReferencia, DateOnly dataInicio, DateOnly? dataFim)
     {
         if (string.IsNullOrWhiteSpace(descricao))

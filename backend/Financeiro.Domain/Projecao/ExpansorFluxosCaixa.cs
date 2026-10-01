@@ -37,7 +37,7 @@ public static class ExpansorFluxosCaixa
                     MesReferencia.FromDate(receita.DataPrevista),
                     receita.DataPrevista,
                     receita.Descricao,
-                    "Receita"));
+                    OrigensFluxo.Receita));
             }
         }
 
@@ -54,7 +54,7 @@ public static class ExpansorFluxosCaixa
                     MesReferencia.FromDate(despesa.DataPrevista),
                     despesa.DataPrevista,
                     despesa.Descricao,
-                    "Despesa"));
+                    OrigensFluxo.Despesa));
             }
         }
 
@@ -70,7 +70,7 @@ public static class ExpansorFluxosCaixa
                 recorrente.DataFim,
                 recorrente.Descricao,
                 TipoFluxoCaixa.Receita,
-                "ReceitaRecorrente"));
+                OrigensFluxo.ReceitaRecorrente));
         }
 
         foreach (var recorrente in despesasRecorrentes.Where(r => r.Ativa))
@@ -85,7 +85,7 @@ public static class ExpansorFluxosCaixa
                 recorrente.DataFim,
                 recorrente.Descricao,
                 TipoFluxoCaixa.Despesa,
-                "DespesaRecorrente"));
+                OrigensFluxo.DespesaRecorrente));
         }
 
         foreach (var aporte in aportesRecorrentes.Where(a => a.Ativa))
@@ -100,7 +100,7 @@ public static class ExpansorFluxosCaixa
                 aporte.DataFim,
                 aporte.Descricao,
                 TipoFluxoCaixa.Despesa,
-                "AporteRecorrente"));
+                OrigensFluxo.AporteRecorrente));
         }
 
         foreach (var parcelamento in parcelamentos)
@@ -125,7 +125,7 @@ public static class ExpansorFluxosCaixa
                     mes,
                     parcela.DataVencimento,
                     desc,
-                    "Parcela"));
+                    OrigensFluxo.Parcela));
             }
         }
 
@@ -170,7 +170,7 @@ public static class ExpansorFluxosCaixa
                 numeroParcelas == 1
                     ? descricao
                     : $"{descricao} ({p.Numero}/{numeroParcelas})",
-                "Simulacao",
+                OrigensFluxo.Simulacao,
                 Simulado: true))
             .Where(f => EstaNoPeriodo(f.Mes, mesInicial, fim))
             .ToList();

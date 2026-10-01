@@ -60,5 +60,5 @@ public class DespesaService : IDespesaService
     }
 
     private static DespesaResponse Map(Despesa despesa) =>
-        new(despesa.Id, despesa.Descricao, despesa.Valor, despesa.DataPrevista, despesa.Categoria, despesa.Status.ToString());
+        new(despesa.Id, despesa.Descricao, despesa.Valor, despesa.DataPrevista, despesa.Categoria, despesa.Status);
 }

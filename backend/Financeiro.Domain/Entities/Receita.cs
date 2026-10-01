@@ -37,9 +37,21 @@ public class Receita : EntityBase
         Categoria = NormalizarCategoria(categoria);
     }
 
-    public void Concluir() => Status = StatusItem.Concluida;
+    public void Concluir()
+    {
+        if (Status != StatusItem.Ativa)
+            throw new DominioException("Somente receitas ativas podem ser concluídas.");
 
-    public void Cancelar() => Status = StatusItem.Cancelada;
+        Status = StatusItem.Concluida;
+    }
+
+    public void Cancelar()
+    {
+        if (Status == StatusItem.Concluida)
+            throw new DominioException("Receitas concluídas não podem ser canceladas.");
+
+        Status = StatusItem.Cancelada;
+    }
 
     private static void ValidarDescricaoValor(string descricao, decimal valor)
     {

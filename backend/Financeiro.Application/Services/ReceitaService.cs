@@ -60,5 +60,5 @@ public class ReceitaService : IReceitaService
     }
 
     private static ReceitaResponse Map(Receita receita) =>
-        new(receita.Id, receita.Descricao, receita.Valor, receita.DataPrevista, receita.Categoria, receita.Status.ToString());
+        new(receita.Id, receita.Descricao, receita.Valor, receita.DataPrevista, receita.Categoria, receita.Status);
 }

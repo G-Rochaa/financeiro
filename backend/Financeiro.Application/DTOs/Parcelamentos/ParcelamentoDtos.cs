@@ -1,5 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 
+using Financeiro.Domain.Enums;
+
 namespace Financeiro.Application.DTOs.Parcelamentos;
 
 public record CriarParcelamentoRequest(
@@ -14,7 +16,7 @@ public record CriarParcelamentoRequest(
     [Range(LimitesEntrada.DiaReferenciaMinimo, LimitesEntrada.DiaReferenciaMaximo, ErrorMessage = "Dia deve estar entre {1} e {2}.")]
     int DiaVencimentoParcela);
 
-public record ParcelaResponse(int Numero, decimal Valor, DateOnly DataVencimento, string Status);
+public record ParcelaResponse(int Numero, decimal Valor, DateOnly DataVencimento, StatusItem Status);
 public record ParcelamentoResponse(
     Guid Id,
     string Descricao,

@@ -70,14 +70,14 @@ public class PerfilFinanceiroService : IPerfilFinanceiroService
         await _movimentacaoRepository.AdicionarAsync(movimentacao, cancellationToken);
         await _movimentacaoRepository.SalvarAlteracoesAsync(cancellationToken);
 
-        return new MovimentacaoReservaResponse(movimentacao.Id, tipo.ToString(), movimentacao.Valor, movimentacao.Data, movimentacao.Descricao);
+        return new MovimentacaoReservaResponse(movimentacao.Id, tipo, movimentacao.Valor, movimentacao.Data, movimentacao.Descricao);
     }
 
     public async Task<IReadOnlyList<MovimentacaoReservaResponse>> ListarMovimentacoesReservaAsync(CancellationToken cancellationToken = default)
     {
         var movimentacoes = await _movimentacaoRepository.ListarPorUsuarioAsync(_currentUser.UsuarioId, cancellationToken);
         return movimentacoes
-            .Select(m => new MovimentacaoReservaResponse(m.Id, m.Tipo.ToString(), m.Valor, m.Data, m.Descricao))
+            .Select(m => new MovimentacaoReservaResponse(m.Id, m.Tipo, m.Valor, m.Data, m.Descricao))
             .ToList();
     }
 

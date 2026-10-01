@@ -37,9 +37,21 @@ public class Despesa : EntityBase
         Categoria = NormalizarCategoria(categoria);
     }
 
-    public void Concluir() => Status = StatusItem.Concluida;
+    public void Concluir()
+    {
+        if (Status != StatusItem.Ativa)
+            throw new DominioException("Somente despesas ativas podem ser concluídas.");
 
-    public void Cancelar() => Status = StatusItem.Cancelada;
+        Status = StatusItem.Concluida;
+    }
+
+    public void Cancelar()
+    {
+        if (Status == StatusItem.Concluida)
+            throw new DominioException("Despesas concluídas não podem ser canceladas.");
+
+        Status = StatusItem.Cancelada;
+    }
 
     private static void Validar(string descricao, decimal valor)
     {

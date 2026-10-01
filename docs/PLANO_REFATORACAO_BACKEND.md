@@ -1,12 +1,12 @@
-﻿# Plano de refatoração do backend
+# Plano de refatoração do backend
 
 Regras: sem testes unitários por enquanto. Uma fase por chat, build ao final (`dotnet build`), commit por fase.
 Referência de negócio: `Regras_de_Negocio_MVP_Financeiro.md`.
 
 ## Decisões pendentes (Fase 0)
-- [ ] Vale o §14 do doc (sem concluir/cancelar/atrasados) ou o código atual?
+- [x] §14 x código atual: mantido o código atual (concluir/cancelar/atrasados continuam). Revisar o §14 do doc depois
 - [ ] Sufixo dos DTOs: `Request/Response` ou `Requisicao/Resposta`?
-- [ ] Formato de erro: ProblemDetails (RFC 7807) + código estável (ex.: `SALDO_INSUFICIENTE`)
+- [x] Formato de erro: `{ message, codigo, erros }` (compatível com o front; sem ProblemDetails)
 
 ## Fase 1 — Segurança
 - [x] Validação de entrada nos DTOs (DataAnnotations: tamanhos, Range, e-mail, senha 8–72)
@@ -20,7 +20,7 @@ Referência de negócio: `Regras_de_Negocio_MVP_Financeiro.md`.
 - [x] CORS antes do middleware de exceção
 - [x] E-mail duplicado concorrente -> 409 (unique violation)
 - [x] `RowVersion` em `PerfilFinanceiro` + 409 em conflito de concorrência
-- [ ] Aplicar a migration `AddVersaoLinhaPerfilFinanceiro` (`dotnet ef database update`; reiniciar a API) — Development aplica sozinho ao subir
+- [x] Migration `AddVersaoLinhaPerfilFinanceiro` aplicada (Development aplica ao subir)
 - [ ] Achado novo: `AporteRecorrente` não tem `IEntityTypeConfiguration` (sem precisão em `Valor`, sem MaxLength, sem tabela explícita) — tratar na Fase 4
 - [ ] Revisar manualmente: `appsettings.Development.json` fora do git e chave nunca commitada
 - [ ] Futuro: query filter global por `UsuarioId`, refresh token / revogação
@@ -36,16 +36,16 @@ Decisão adotada: manter o contrato `{ message }` (o Angular lê `error.error.me
 - [x] Controllers: rota explícita, `ActionResult<T>`, 201 nos POST de criação, 204 nos comandos, `ProducesResponseType`, base `ApiControllerBase`
 - [x] `Tipo` da movimentação como enum (JSON string, inteiros rejeitados)
 - [x] `AuthController.Me` usa `ICurrentUserService`
-- [ ] Pendente: `Location` nos 201 (só Aportes tem GET por id); enums tipados nas *respostas* (`Status`, `Origem`...) — mexe no contrato do front
-## Fase 3 — Bugs de regra
-- [ ] Parcelamento vs §4.3 (data da primeira parcela / valor da parcela)
-- [ ] Dashboard: critérios de data coerentes e respeitar DataInicio/DataFim
-- [ ] Permitir limpar meta da reserva (`null`)
-- [ ] Validar transições de status (concluir despesa cancelada)
+- [x] Enums tipados nas respostas: `Status` (despesa/receita/parcela) e `Tipo` (movimentação); JSON continua texto\n- [ ] Adiado: `Location` nos 201 (só Aportes tem GET por id); `Origem`/`Tipo`/`Classificacao` da projeção seguem string
+## Fase 3 — Bugs de regra (feita, exceto Parcelamento)
+- [ ] Parcelamento vs §4.3 (data da primeira parcela / valor da parcela) — DECISÃO PENDENTE: exige mudar o formulário do front (hoje: data da compra + dia de vencimento)
+- [x] Dashboard: fluxo do mês vem da projeção (eventos a partir de hoje, §9), recorrências só se vigentes (DataInicio/DataFim), `Aportes` separado; menos consultas
+- [x] Limpar meta da reserva: enviar `0` remove a meta (`null` = não alterar)
+- [x] Transições de status de despesa/receita (só ativa conclui; concluída não cancela)
 
 ## Fase 4 — Arquitetura
 - [ ] `IUnitOfWork` (parar de salvar via repositório alheio)
-- [ ] Remover `ContinueWith`, usar `AsNoTracking` nas leituras
+- [x] `ContinueWith` removido (feito na Fase 1)\n- [ ] `AsNoTracking` nas leituras
 - [ ] Mover `ProjecaoContextBuilder` para Application
 - [ ] Dividir `ProjecaoService` (projeção / dashboard / simulação)
 - [ ] `IRelogio` no lugar de `DateTime.UtcNow`

@@ -55,38 +55,40 @@ public class ProjecaoService : IProjecaoService
     {
         var usuarioId = _currentUser.UsuarioId;
         var hoje = DataReferenciaProjecao.Hoje();
-        var mesAtual = MesReferencia.FromDate(hoje);
 
         var perfil = await _perfilRepository.ObterPorUsuarioAsync(usuarioId, cancellationToken)
             ?? throw new Exceptions.NotFoundException("Perfil financeiro não encontrado.");
 
         var receitasRecorrentes = await _receitaRecorrenteRepository.ListarAtivasAsync(usuarioId, cancellationToken);
         var despesasRecorrentes = await _despesaRecorrenteRepository.ListarAtivasAsync(usuarioId, cancellationToken);
-        var parcelas = await _parcelamentoRepository.ListarParcelasAtivasFuturasAsync(usuarioId, hoje, cancellationToken);
-        var receitasMes = await _receitaRepository.ListarAtivasFuturasAsync(usuarioId, mesAtual.PrimeiroDia(), cancellationToken);
-        var despesasMes = await _despesaRepository.ListarAtivasFuturasAsync(usuarioId, mesAtual.PrimeiroDia(), cancellationToken);
 
-        var rendaMensal = receitasRecorrentes.Sum(r => r.Valor);
-        var gastosFixos = despesasRecorrentes.Sum(d => d.Valor);
-        var parcelasDoMes = parcelas.Where(p => MesReferencia.FromDate(p.DataVencimento).Equals(mesAtual)).Sum(p => p.Valor);
+        // Só recorrências vigentes hoje (respeita DataInicio/DataFim).
+        var receitasVigentes = receitasRecorrentes.Where(r => r.VigenteEm(hoje)).ToList();
+        var despesasVigentes = despesasRecorrentes.Where(d => d.VigenteEm(hoje)).ToList();
 
-        var receitasVariaveisMes = receitasMes
-            .Where(r => r.DataPrevista.Month == mesAtual.Mes && r.DataPrevista.Year == mesAtual.Ano)
-            .Sum(r => r.Valor);
+        var rendaMensal = receitasVigentes.Sum(r => r.Valor);
+        var gastosFixos = despesasVigentes.Sum(d => d.Valor);
 
-        var despesasVariaveisMes = despesasMes
-            .Where(d => d.DataPrevista.Month == mesAtual.Mes && d.DataPrevista.Year == mesAtual.Ano)
-            .Sum(d => d.Valor);
+        // Fluxo do mês atual vem do mesmo motor da projeção: eventos a partir de hoje (regra §9 do doc).
+        var projecao = await ObterProjecaoAsync(MesesPadrao, cancellationToken);
+        var eventosMes = projecao.Meses.FirstOrDefault()?.Eventos ?? [];
+
+        decimal SomarOrigem(params string[] origens) =>
+            eventosMes.Where(e => origens.Contains(e.Origem)).Sum(e => e.Valor);
+
+        var receitasMes = SomarOrigem(OrigensFluxo.Receita, OrigensFluxo.ReceitaRecorrente);
+        var gastosFixosMes = SomarOrigem(OrigensFluxo.DespesaRecorrente);
+        var despesasVariaveisMes = SomarOrigem(OrigensFluxo.Despesa);
+        var parcelasDoMes = SomarOrigem(OrigensFluxo.Parcela);
+        var aportesMes = SomarOrigem(OrigensFluxo.AporteRecorrente);
 
         var fluxo = new FluxoMesResponse(
-            rendaMensal + receitasVariaveisMes,
-            gastosFixos,
+            receitasMes,
+            gastosFixosMes,
             despesasVariaveisMes,
             parcelasDoMes,
-            rendaMensal + receitasVariaveisMes - gastosFixos - despesasVariaveisMes - parcelasDoMes);
-
-        var projecao = await ObterProjecaoAsync(MesesPadrao, cancellationToken);
-
+            aportesMes,
+            receitasMes - gastosFixosMes - despesasVariaveisMes - parcelasDoMes);
         var itensAtrasados =
             await _receitaRepository.ContarAtrasadasAsync(usuarioId, hoje, cancellationToken) +
             await _despesaRepository.ContarAtrasadasAsync(usuarioId, hoje, cancellationToken);
@@ -99,7 +101,7 @@ public class ProjecaoService : IProjecaoService
             perfil.SaldoDisponivel,
             gastosFixos,
             parcelasDoMes,
-            despesasRecorrentes.Count,
+            despesasVigentes.Count,
             parcelamentosAtivos,
             itensAtrasados,
             projecao,
