@@ -6,7 +6,9 @@ public class Usuario
     public string Nome { get; private set; } = string.Empty;
     public string Email { get; private set; } = string.Empty;
     public string PasswordHash { get; private set; } = string.Empty;
-    public DateTime CriadoEm { get; private set; } = DateTime.UtcNow;
+
+    /// <summary>Preenchido na persistência via <c>IRelogio</c> (interceptor).</summary>
+    public DateTime CriadoEm { get; private set; }
 
     private Usuario() { }
 

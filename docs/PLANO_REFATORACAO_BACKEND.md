@@ -20,7 +20,6 @@ Referência de negócio: `Regras_de_Negocio_MVP_Financeiro.md`.
 - [x] CORS antes do middleware de exceção
 - [x] E-mail duplicado concorrente -> 409 (unique violation)
 - [x] `RowVersion` em `PerfilFinanceiro` + 409 em conflito de concorrência
-- [ ] Aplicar a migration `AddVersaoLinhaPerfilFinanceiro` (`dotnet ef database update`; reiniciar a API) — Development aplica sozinho ao subir
 - [ ] Revisar manualmente: `appsettings.Development.json` fora do git e chave nunca commitada
 - [ ] Futuro: query filter global por `UsuarioId`, refresh token / revogação
 
@@ -38,29 +37,28 @@ Decisão adotada: manter o contrato `{ message }` (o Angular lê `error.error.me
 - [ ] Pendente: `Location` nos 201 (só Aportes tem GET por id); enums tipados nas *respostas* (`Status`, `Origem`...) — mexe no contrato do front
 
 ## Fase 3 — Bugs de regra
-- [x] Parcelamento vs §4.3 (`DataPrimeiraParcela` opcional no backend)
+- [x] Parcelamento vs §4.3 (`DataPrimeiraParcela` opcional)
 - [x] Dashboard: critérios de data coerentes e respeitar DataInicio/DataFim
 - [x] Permitir limpar meta da reserva (`null`)
 - [x] Validar transições de status (concluir despesa cancelada)
 
-## Fase 4 — Arquitetura (feita neste chat)
+## Fase 4 — Arquitetura (feita)
 - [x] `IUnitOfWork` (parar de salvar via repositório alheio; aporte/retirada + movimentação no mesmo `SaveChanges`)
 - [x] `AsNoTracking` nas leituras (listagens / contagens / projeção); `ObterPorId` / perfil mantém tracking para mutação
 - [x] Removido `ContinueWith` dos repositórios
 - [x] `ProjecaoContextBuilder` movido para Application (`MontarAsync` devolve perfil + listas + contexto)
 - [x] Dividido: `ProjecaoService` / `DashboardService` / `SimulacaoService` (sem consultas duplicadas no dashboard)
 - [x] `IRelogio` (+ `RelogioSistema`); `DataReferenciaProjecao.Hoje(DateTimeOffset)` puro; timestamps de perfil via relógio
+- [x] `CriadoEm` via `AuditoriaCriacaoInterceptor` + `IRelogio` (sem `DateTime.UtcNow` no domínio)
 - [x] Um tipo por arquivo (configs EF, repositórios, exceptions, interfaces de auth); middleware já estava fora do `Program.cs`
-- [x] `AporteRecorrenteConfiguration` (precisão `Valor`, MaxLength, `Frequencia` como string) + migration `ConfigurarAporteRecorrente`
-- [x] `DataPrimeiraParcela` opcional na criação/simulação (backend; front pode omitir — sem breaking)
-- [ ] Aplicar migration `ConfigurarAporteRecorrente` (Development aplica ao subir)
-- [ ] `EntityBase.CriadoEm` / `Usuario.CriadoEm` ainda usam `DateTime.UtcNow` (metadado de persistência; alinhar na Fase 5 se quiser)
-- [ ] Front: campo opcional de data da primeira parcela no formulário de parcelamento/simulação
+- [x] `AporteRecorrenteConfiguration` + migration `ConfigurarAporteRecorrente` (aplicar com `dotnet ef database update` / Development ao subir)
+- [x] `DataPrimeiraParcela` opcional (backend + campo no formulário de despesas; simulador envia a partir de "Começa em")
 
-## Fase 5 — Nomes em português (por último)
+## Fase 5 — Nomes em português (próxima)
 - [ ] `PasswordHash`->`SenhaHash`, `Map`->`Mapear`, `CurrentUser`->`UsuarioAtual`, `EntityBase`->`EntidadeBase`, etc.
 - [ ] Padronizar `Ativa/Ativo`, nomes de variáveis em inglês (`sub`, `key`, `claims`...)
 - [ ] Sufixo DTOs `Request/Response` vs `Requisicao/Resposta`
 
 ## Depois
-- [ ] Mesma análise no frontend Angular
+- [ ] Mesma análise no frontend Angular (além do que já entrou na Fase 4)
+- [ ] Testes (quando você quiser)

@@ -10,14 +10,17 @@ public partial class ConfigurarAporteRecorrente : Migration
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
     {
-        // int -> string com valor do enum (Mensal = 1), sem truncar dados.
-        migrationBuilder.Sql("""
-            ALTER TABLE [AportesRecorrentes] ADD [FrequenciaNova] nvarchar(20) NULL;
-            UPDATE [AportesRecorrentes] SET [FrequenciaNova] = CASE [Frequencia] WHEN 1 THEN N'Mensal' ELSE N'Mensal' END;
-            ALTER TABLE [AportesRecorrentes] DROP COLUMN [Frequencia];
-            EXEC sp_rename N'AportesRecorrentes.FrequenciaNova', N'Frequencia', N'COLUMN';
-            ALTER TABLE [AportesRecorrentes] ALTER COLUMN [Frequencia] nvarchar(20) NOT NULL;
-            """);
+        // Comandos separados: SQL Server valida o batch inteiro e rejeita coluna ainda não criada.
+        migrationBuilder.Sql(
+            "ALTER TABLE [AportesRecorrentes] ADD [FrequenciaNova] nvarchar(20) NULL;");
+        migrationBuilder.Sql(
+            "UPDATE [AportesRecorrentes] SET [FrequenciaNova] = CASE [Frequencia] WHEN 1 THEN N'Mensal' ELSE N'Mensal' END;");
+        migrationBuilder.Sql(
+            "ALTER TABLE [AportesRecorrentes] DROP COLUMN [Frequencia];");
+        migrationBuilder.Sql(
+            "EXEC sp_rename N'AportesRecorrentes.FrequenciaNova', N'Frequencia', N'COLUMN';");
+        migrationBuilder.Sql(
+            "ALTER TABLE [AportesRecorrentes] ALTER COLUMN [Frequencia] nvarchar(20) NOT NULL;");
 
         migrationBuilder.AlterColumn<string>(
             name: "Descricao",
@@ -41,13 +44,16 @@ public partial class ConfigurarAporteRecorrente : Migration
             name: "IX_AportesRecorrentes_UsuarioId",
             table: "AportesRecorrentes");
 
-        migrationBuilder.Sql("""
-            ALTER TABLE [AportesRecorrentes] ADD [FrequenciaAntiga] int NULL;
-            UPDATE [AportesRecorrentes] SET [FrequenciaAntiga] = CASE [Frequencia] WHEN N'Mensal' THEN 1 ELSE 1 END;
-            ALTER TABLE [AportesRecorrentes] DROP COLUMN [Frequencia];
-            EXEC sp_rename N'AportesRecorrentes.FrequenciaAntiga', N'Frequencia', N'COLUMN';
-            ALTER TABLE [AportesRecorrentes] ALTER COLUMN [Frequencia] int NOT NULL;
-            """);
+        migrationBuilder.Sql(
+            "ALTER TABLE [AportesRecorrentes] ADD [FrequenciaAntiga] int NULL;");
+        migrationBuilder.Sql(
+            "UPDATE [AportesRecorrentes] SET [FrequenciaAntiga] = CASE [Frequencia] WHEN N'Mensal' THEN 1 ELSE 1 END;");
+        migrationBuilder.Sql(
+            "ALTER TABLE [AportesRecorrentes] DROP COLUMN [Frequencia];");
+        migrationBuilder.Sql(
+            "EXEC sp_rename N'AportesRecorrentes.FrequenciaAntiga', N'Frequencia', N'COLUMN';");
+        migrationBuilder.Sql(
+            "ALTER TABLE [AportesRecorrentes] ALTER COLUMN [Frequencia] int NOT NULL;");
 
         migrationBuilder.AlterColumn<string>(
             name: "Descricao",

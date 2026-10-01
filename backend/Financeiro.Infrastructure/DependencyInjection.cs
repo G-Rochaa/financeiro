@@ -18,11 +18,15 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddDbContext<FinanceiroDbContext>(options =>
-            options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
+        services.AddSingleton<IRelogio, RelogioSistema>();
+        services.AddSingleton<AuditoriaCriacaoInterceptor>();
+        services.AddDbContext<FinanceiroDbContext>((sp, options) =>
+        {
+            options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
+            options.AddInterceptors(sp.GetRequiredService<AuditoriaCriacaoInterceptor>());
+        });
 
         services.AddHttpContextAccessor();
-        services.AddSingleton<IRelogio, RelogioSistema>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<ITokenService, JwtTokenService>();
         services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();

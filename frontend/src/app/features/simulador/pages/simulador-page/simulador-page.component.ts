@@ -120,13 +120,18 @@ export class SimuladorPageComponent {
     this.loading.set(true);
     this.errorMessage.set(null);
 
+    const dataCompra = this.dataCompraFromOffset(Number(value.startOffset));
+    const dia = Number(value.diaVencimentoParcela);
+    const dataPrimeiraParcela = this.dataPrimeiraParcelaFrom(dataCompra, dia);
+
     this.projecaoService
       .simularCompra({
         descricao: value.descricao.trim() || 'Nova compra',
         valorTotal: Number(value.valorTotal),
         numeroParcelas: Number(value.numeroParcelas),
-        dataCompra: this.dataCompraFromOffset(Number(value.startOffset)),
-        diaVencimentoParcela: Number(value.diaVencimentoParcela)
+        dataCompra,
+        diaVencimentoParcela: dia,
+        dataPrimeiraParcela
       })
       .subscribe({
         next: (data) => {
@@ -168,6 +173,13 @@ export class SimuladorPageComponent {
 
   private dataCompraFromOffset(offset: number): string {
     return addCalendarMonths(hojeReferenciaProjecao(), offset);
+  }
+
+  /** Usa o mês de "Começa em" + dia de vencimento como 1ª parcela (§4.3). */
+  private dataPrimeiraParcelaFrom(dataCompra: string, diaVencimento: number): string {
+    const [ano, mes] = dataCompra.split('-').map(Number);
+    const dia = Math.min(Math.max(diaVencimento, 1), 28);
+    return `${ano}-${String(mes).padStart(2, '0')}-${String(dia).padStart(2, '0')}`;
   }
 
   private resolveError(error: HttpErrorResponse, fallback: string): string {

@@ -9,6 +9,8 @@ export interface SimularCompraRequest {
   numeroParcelas: number;
   dataCompra: string;
   diaVencimentoParcela: number;
+  /** Opcional (§4.3). Se omitida, a API deriva da data da compra. */
+  dataPrimeiraParcela?: string | null;
 }
 
 export interface ComparacaoProjecao {

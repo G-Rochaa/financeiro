@@ -43,7 +43,8 @@ export class DespesasPageComponent implements OnInit {
     dataPrevista: [hojeReferenciaProjecao(), Validators.required],
     numeroParcelas: [1, [Validators.required, Validators.min(1)]],
     dataCompra: [hojeReferenciaProjecao(), Validators.required],
-    diaVencimentoParcela: [10, [Validators.required, Validators.min(1), Validators.max(28)]]
+    diaVencimentoParcela: [10, [Validators.required, Validators.min(1), Validators.max(28)]],
+    dataPrimeiraParcela: ['']
   });
 
   constructor(
@@ -134,7 +135,8 @@ export class DespesasPageComponent implements OnInit {
       dataPrevista: hojeReferenciaProjecao(),
       numeroParcelas: 1,
       dataCompra: hojeReferenciaProjecao(),
-      diaVencimentoParcela: 10
+      diaVencimentoParcela: 10,
+      dataPrimeiraParcela: ''
     });
   }
 
@@ -151,7 +153,8 @@ export class DespesasPageComponent implements OnInit {
       dataPrevista: item.dataPrevista.slice(0, 10),
       numeroParcelas: 1,
       dataCompra: hojeReferenciaProjecao(),
-      diaVencimentoParcela: 10
+      diaVencimentoParcela: 10,
+      dataPrimeiraParcela: ''
     });
   }
 
@@ -207,7 +210,8 @@ export class DespesasPageComponent implements OnInit {
         valorTotal: Number(value.valor),
         numeroParcelas: Number(value.numeroParcelas),
         dataCompra: value.dataCompra,
-        diaVencimentoParcela: Number(value.diaVencimentoParcela)
+        diaVencimentoParcela: Number(value.diaVencimentoParcela),
+        dataPrimeiraParcela: value.dataPrimeiraParcela.trim() || null
       });
     }
 
@@ -303,7 +307,8 @@ export class DespesasPageComponent implements OnInit {
       dataPrevista: hojeReferenciaProjecao(),
       numeroParcelas: 1,
       dataCompra: hojeReferenciaProjecao(),
-      diaVencimentoParcela: 10
+      diaVencimentoParcela: 10,
+      dataPrimeiraParcela: ''
     });
   }
 
