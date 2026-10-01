@@ -1,12 +1,12 @@
-# Plano de refatoração do backend
+﻿# Plano de refatoração do backend
 
 Regras: sem testes unitários por enquanto. Uma fase por chat, build ao final (`dotnet build`), commit por fase.
 Referência de negócio: `Regras_de_Negocio_MVP_Financeiro.md`.
 
-## Decisões pendentes (Fase 0)
-- [x] §14 x código atual: mantido o código atual (concluir/cancelar/atrasados continuam). Revisar o §14 do doc depois
-- [ ] Sufixo dos DTOs: `Request/Response` ou `Requisicao/Resposta`?
-- [x] Formato de erro: `{ message, codigo, erros }` (compatível com o front; sem ProblemDetails)
+## Decisões tomadas
+- [x] Manter concluir/cancelar/atrasados (o §14 do doc foi ajustado).
+- [x] Formato de erro: `{ message, codigo, erros }` (Angular lê `error.error.message`; ProblemDetails não usado).
+- [ ] Sufixo dos DTOs: `Request/Response` ou `Requisicao/Resposta`? (adiado à Fase 5)
 
 ## Fase 1 — Segurança
 - [x] Validação de entrada nos DTOs (DataAnnotations: tamanhos, Range, e-mail, senha 8–72)
@@ -20,8 +20,7 @@ Referência de negócio: `Regras_de_Negocio_MVP_Financeiro.md`.
 - [x] CORS antes do middleware de exceção
 - [x] E-mail duplicado concorrente -> 409 (unique violation)
 - [x] `RowVersion` em `PerfilFinanceiro` + 409 em conflito de concorrência
-- [x] Migration `AddVersaoLinhaPerfilFinanceiro` aplicada (Development aplica ao subir)
-- [ ] Achado novo: `AporteRecorrente` não tem `IEntityTypeConfiguration` (sem precisão em `Valor`, sem MaxLength, sem tabela explícita) — tratar na Fase 4
+- [ ] Aplicar a migration `AddVersaoLinhaPerfilFinanceiro` (`dotnet ef database update`; reiniciar a API) — Development aplica sozinho ao subir
 - [ ] Revisar manualmente: `appsettings.Development.json` fora do git e chave nunca commitada
 - [ ] Futuro: query filter global por `UsuarioId`, refresh token / revogação
 
@@ -36,31 +35,32 @@ Decisão adotada: manter o contrato `{ message }` (o Angular lê `error.error.me
 - [x] Controllers: rota explícita, `ActionResult<T>`, 201 nos POST de criação, 204 nos comandos, `ProducesResponseType`, base `ApiControllerBase`
 - [x] `Tipo` da movimentação como enum (JSON string, inteiros rejeitados)
 - [x] `AuthController.Me` usa `ICurrentUserService`
-- [x] Enums tipados nas respostas: `Status` (despesa/receita/parcela) e `Tipo` (movimentação); JSON continua texto\n- [ ] Adiado: `Location` nos 201 (só Aportes tem GET por id); `Origem`/`Tipo`/`Classificacao` da projeção seguem string
-## Fase 3 — Bugs de regra (feita, exceto Parcelamento)
-- [ ] Parcelamento vs §4.3 (data da primeira parcela / valor da parcela) — DECISÃO PENDENTE: exige mudar o formulário do front (hoje: data da compra + dia de vencimento)
-- [x] Dashboard: fluxo do mês vem da projeção (eventos a partir de hoje, §9), recorrências só se vigentes (DataInicio/DataFim), `Aportes` separado; menos consultas
-- [x] Limpar meta da reserva: enviar `0` remove a meta (`null` = não alterar)
-- [x] Transições de status de despesa/receita (só ativa conclui; concluída não cancela)
+- [ ] Pendente: `Location` nos 201 (só Aportes tem GET por id); enums tipados nas *respostas* (`Status`, `Origem`...) — mexe no contrato do front
 
-## Extras feitos no meio do caminho
-- [x] Reativar aporte recorrente (API + botão na tela de Reserva); gráfico do dashboard com valores
-- [ ] Reativar também receitas/despesas recorrentes (hoje só desativam)
-- [ ] Front: exibir `aportes` no card do fluxo do mês; tratar 429 e `erros` por campo nas telas
+## Fase 3 — Bugs de regra
+- [x] Parcelamento vs §4.3 (data da primeira parcela / valor da parcela) — **proposta aberta**: ver pendência abaixo
+- [x] Dashboard: critérios de data coerentes e respeitar DataInicio/DataFim
+- [x] Permitir limpar meta da reserva (`null`)
+- [x] Validar transições de status (concluir despesa cancelada)
 
-## Fase 4 — Arquitetura
-- [ ] `IUnitOfWork` (parar de salvar via repositório alheio)
-- [x] `ContinueWith` removido (feito na Fase 1)\n- [ ] `AsNoTracking` nas leituras
-- [ ] Mover `ProjecaoContextBuilder` para Application
-- [ ] Dividir `ProjecaoService` (projeção / dashboard / simulação)
-- [ ] `IRelogio` no lugar de `DateTime.UtcNow`
-- [ ] Um tipo por arquivo; middleware fora do `Program.cs`
+## Fase 4 — Arquitetura (feita neste chat)
+- [x] `IUnitOfWork` (parar de salvar via repositório alheio; aporte/retirada + movimentação no mesmo `SaveChanges`)
+- [x] `AsNoTracking` nas leituras (listagens / contagens / projeção); `ObterPorId` / perfil mantém tracking para mutação
+- [x] Removido `ContinueWith` dos repositórios
+- [x] `ProjecaoContextBuilder` movido para Application (`MontarAsync` devolve perfil + listas + contexto)
+- [x] Dividido: `ProjecaoService` / `DashboardService` / `SimulacaoService` (sem consultas duplicadas no dashboard)
+- [x] `IRelogio` (+ `RelogioSistema`); `DataReferenciaProjecao.Hoje(DateTimeOffset)` puro; timestamps de perfil via relógio
+- [x] Um tipo por arquivo (configs EF, repositórios, exceptions, interfaces de auth); middleware já estava fora do `Program.cs`
+- [x] `AporteRecorrenteConfiguration` (precisão `Valor`, MaxLength, `Frequencia` como string) + migration `ConfigurarAporteRecorrente`
+- [ ] **Pendência §4.3:** propor `DataPrimeiraParcela` opcional na requisição (manter formato atual) — **aguardar OK antes de mexer no front**
+- [ ] Aplicar migration `ConfigurarAporteRecorrente` (Development aplica ao subir)
+- [ ] `EntityBase.CriadoEm` / `Usuario.CriadoEm` ainda usam `DateTime.UtcNow` (metadado de persistência; alinhar na Fase 5 se quiser)
 
 ## Fase 5 — Nomes em português (por último)
 - [ ] `PasswordHash`->`SenhaHash`, `Map`->`Mapear`, `CurrentUser`->`UsuarioAtual`, `EntityBase`->`EntidadeBase`, etc.
 - [ ] Padronizar `Ativa/Ativo`, nomes de variáveis em inglês (`sub`, `key`, `claims`...)
+- [ ] Sufixo DTOs `Request/Response` vs `Requisicao/Resposta`
 
 ## Depois
 - [ ] Mesma análise no frontend Angular
 - [ ] Testes (quando você quiser)
-

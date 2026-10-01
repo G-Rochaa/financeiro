@@ -10,5 +10,4 @@ public interface IReceitaRepository
     Task<Receita?> ObterPorIdAsync(Guid id, Guid usuarioId, CancellationToken cancellationToken = default);
     Task AdicionarAsync(Receita receita, CancellationToken cancellationToken = default);
     Task RemoverAsync(Receita receita, CancellationToken cancellationToken = default);
-    Task SalvarAlteracoesAsync(CancellationToken cancellationToken = default);
 }

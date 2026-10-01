@@ -9,11 +9,16 @@ namespace Financeiro.Application.Services;
 public class DespesaService : IDespesaService
 {
     private readonly IDespesaRepository _despesaRepository;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUser;
 
-    public DespesaService(IDespesaRepository despesaRepository, ICurrentUserService currentUser)
+    public DespesaService(
+        IDespesaRepository despesaRepository,
+        IUnitOfWork unitOfWork,
+        ICurrentUserService currentUser)
     {
         _despesaRepository = despesaRepository;
+        _unitOfWork = unitOfWork;
         _currentUser = currentUser;
     }
 
@@ -27,7 +32,7 @@ public class DespesaService : IDespesaService
     {
         var despesa = Despesa.Criar(_currentUser.UsuarioId, request.Descricao, request.Valor, request.DataPrevista, request.Categoria);
         await _despesaRepository.AdicionarAsync(despesa, cancellationToken);
-        await _despesaRepository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
         return Map(despesa);
     }
 
@@ -35,7 +40,7 @@ public class DespesaService : IDespesaService
     {
         var despesa = await ObterAsync(id, cancellationToken);
         despesa.Atualizar(request.Descricao, request.Valor, request.DataPrevista, request.Categoria);
-        await _despesaRepository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
         return Map(despesa);
     }
 
@@ -43,14 +48,14 @@ public class DespesaService : IDespesaService
     {
         var despesa = await ObterAsync(id, cancellationToken);
         despesa.Concluir();
-        await _despesaRepository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
     }
 
     public async Task CancelarAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var despesa = await ObterAsync(id, cancellationToken);
         despesa.Cancelar();
-        await _despesaRepository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
     }
 
     private async Task<Despesa> ObterAsync(Guid id, CancellationToken cancellationToken)

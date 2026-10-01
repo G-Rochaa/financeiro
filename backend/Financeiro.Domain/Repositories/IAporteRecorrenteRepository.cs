@@ -8,5 +8,4 @@ public interface IAporteRecorrenteRepository
     Task<IReadOnlyList<AporteRecorrente>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken cancellationToken = default);
     Task<IReadOnlyList<AporteRecorrente>> ListarAtivosPorUsuarioAsync(Guid usuarioId, CancellationToken cancellationToken = default);
     Task AdicionarAsync(AporteRecorrente aporteRecorrente, CancellationToken cancellationToken = default);
-    Task SalvarAlteracoesAsync(CancellationToken cancellationToken = default);
 }

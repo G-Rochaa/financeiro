@@ -744,7 +744,11 @@ Valores aceitos pela API:
 
 ## 17.4 Pendências de regra
 
--   **Parcelamento (seção 4.3):** o documento fala em "data da primeira
-    parcela" e "valor da parcela"; a implementação atual usa data da compra
-    e dia de vencimento, com o valor da parcela calculado (resto na última
-    parcela). A decisão sobre qual modelo vale ainda está em aberto.
+-   **Parcelamento (seção 4.3):** o documento pede "data da primeira
+    parcela" e "valor da parcela"; a implementação atual usa `DataCompra` +
+    `DiaVencimentoParcela`, com valor da parcela calculado (resto na última).
+    **Proposta (Fase 4):** aceitar `DataPrimeiraParcela` opcional na
+    requisição de criação (e na simulação), mantendo o formato atual quando
+    omitida. Se informada, as parcelas começam nessa data (respeitando o dia
+    de vencimento). Aguardar confirmação antes de alterar o front Angular.
+

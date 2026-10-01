@@ -1,15 +1,14 @@
 namespace Financeiro.Domain;
 
 /// <summary>
-/// "Hoje" civil da projeção (corte de eventos futuros). Fuso: <c>America/Sao_Paulo</c>.
+/// Conversão de instante UTC para "hoje" civil da projeção (fuso America/Sao_Paulo).
+/// Use <see cref="IRelogio"/> para obter o instante atual.
 /// </summary>
 public static class DataReferenciaProjecao
 {
     public const string TimeZoneId = "America/Sao_Paulo";
 
-    private static readonly Lazy<TimeZoneInfo> Fuso = new(ResolveFuso);
-
-    public static DateOnly Hoje() => Hoje(DateTimeOffset.UtcNow);
+    private static readonly Lazy<TimeZoneInfo> Fuso = new(ResolverFuso);
 
     public static DateOnly Hoje(DateTimeOffset utcAgora)
     {
@@ -17,7 +16,7 @@ public static class DataReferenciaProjecao
         return DateOnly.FromDateTime(local);
     }
 
-    private static TimeZoneInfo ResolveFuso()
+    private static TimeZoneInfo ResolverFuso()
     {
         try
         {
@@ -25,7 +24,6 @@ public static class DataReferenciaProjecao
         }
         catch (TimeZoneNotFoundException)
         {
-            // Windows: mesmo fuso civil do MVP.
             return TimeZoneInfo.FindSystemTimeZoneById("E. South America Standard Time");
         }
     }

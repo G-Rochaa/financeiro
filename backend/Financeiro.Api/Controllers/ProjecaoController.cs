@@ -10,12 +10,22 @@ namespace Financeiro.Api.Controllers;
 public class ProjecaoController : ApiControllerAutenticadoBase
 {
     private readonly IProjecaoService _projecaoService;
+    private readonly IDashboardService _dashboardService;
+    private readonly ISimulacaoService _simulacaoService;
 
-    public ProjecaoController(IProjecaoService service) => _projecaoService = service;
+    public ProjecaoController(
+        IProjecaoService projecaoService,
+        IDashboardService dashboardService,
+        ISimulacaoService simulacaoService)
+    {
+        _projecaoService = projecaoService;
+        _dashboardService = dashboardService;
+        _simulacaoService = simulacaoService;
+    }
 
     [HttpGet("dashboard")]
     public async Task<ActionResult<DashboardResponse>> ObterDashboard(CancellationToken cancellationToken) =>
-        Ok(await _projecaoService.ObterDashboardAsync(cancellationToken));
+        Ok(await _dashboardService.ObterDashboardAsync(cancellationToken));
 
     [HttpGet("projecao")]
     public async Task<ActionResult<ProjecaoResponse>> ObterProjecao(
@@ -25,5 +35,5 @@ public class ProjecaoController : ApiControllerAutenticadoBase
 
     [HttpPost("simulacoes/compra")]
     public async Task<ActionResult<ComparacaoProjecaoResponse>> SimularCompra([FromBody] SimularCompraRequest request, CancellationToken cancellationToken) =>
-        Ok(await _projecaoService.SimularCompraAsync(request, cancellationToken));
+        Ok(await _simulacaoService.SimularCompraAsync(request, cancellationToken));
 }

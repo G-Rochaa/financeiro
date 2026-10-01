@@ -16,7 +16,13 @@ public class PerfilFinanceiro : EntityBase
 
     private PerfilFinanceiro() { }
 
-    public static PerfilFinanceiro Criar(Guid usuarioId, decimal saldoDisponivel, decimal saldoMinimoDesejado = 0, decimal reservaValorAtual = 0, decimal? reservaMeta = null)
+    public static PerfilFinanceiro Criar(
+        Guid usuarioId,
+        decimal saldoDisponivel,
+        DateTime utcAgora,
+        decimal saldoMinimoDesejado = 0,
+        decimal reservaValorAtual = 0,
+        decimal? reservaMeta = null)
     {
         if (saldoDisponivel < 0)
             throw new DominioException("Saldo disponível não pode ser negativo.");
@@ -29,18 +35,18 @@ public class PerfilFinanceiro : EntityBase
             UsuarioId = usuarioId,
             SaldoDisponivel = saldoDisponivel,
             SaldoMinimoDesejado = saldoMinimoDesejado,
-            DataAtualizacaoSaldo = DateTime.UtcNow,
+            DataAtualizacaoSaldo = utcAgora,
             Reserva = ReservaFinanceira.Criar(reservaValorAtual, reservaMeta)
         };
     }
 
-    public void AtualizarSaldo(decimal saldoDisponivel)
+    public void AtualizarSaldo(decimal saldoDisponivel, DateTime utcAgora)
     {
         if (saldoDisponivel < 0)
             throw new DominioException("Saldo disponível não pode ser negativo.");
 
         SaldoDisponivel = saldoDisponivel;
-        DataAtualizacaoSaldo = DateTime.UtcNow;
+        DataAtualizacaoSaldo = utcAgora;
     }
 
     public void AtualizarSaldoMinimoDesejado(decimal saldoMinimoDesejado)
@@ -56,7 +62,7 @@ public class PerfilFinanceiro : EntityBase
         Reserva.AtualizarMeta(meta);
     }
 
-    public void Aportar(decimal valor)
+    public void Aportar(decimal valor, DateTime utcAgora)
     {
         if (valor <= 0)
             throw new DominioException("Valor do aporte deve ser maior que zero.");
@@ -68,10 +74,10 @@ public class PerfilFinanceiro : EntityBase
 
         SaldoDisponivel -= valor;
         Reserva.AtualizarValor(Reserva.ValorAtual + valor);
-        DataAtualizacaoSaldo = DateTime.UtcNow;
+        DataAtualizacaoSaldo = utcAgora;
     }
 
-    public void Retirar(decimal valor)
+    public void Retirar(decimal valor, DateTime utcAgora)
     {
         if (valor <= 0)
             throw new DominioException("Valor da retirada deve ser maior que zero.");
@@ -83,7 +89,7 @@ public class PerfilFinanceiro : EntityBase
 
         Reserva.AtualizarValor(Reserva.ValorAtual - valor);
         SaldoDisponivel += valor;
-        DataAtualizacaoSaldo = DateTime.UtcNow;
+        DataAtualizacaoSaldo = utcAgora;
     }
 
     private static string Moeda(decimal valor) => valor.ToString("C", CulturaBrasileira);

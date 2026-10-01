@@ -1,6 +1,5 @@
 ﻿using Financeiro.Domain.Entities;
 using Financeiro.Domain.Repositories;
-using Financeiro.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
 namespace Financeiro.Infrastructure.Persistence.Repositories;
@@ -15,14 +14,15 @@ public class AporteRecorrenteRepository : IAporteRecorrenteRepository
         _context.AportesRecorrentes.FirstOrDefaultAsync(a => a.Id == id && a.UsuarioId == usuarioId, cancellationToken);
 
     public async Task<IReadOnlyList<AporteRecorrente>> ListarPorUsuarioAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
-        await _context.AportesRecorrentes.Where(a => a.UsuarioId == usuarioId).ToListAsync(cancellationToken);
+        await _context.AportesRecorrentes.AsNoTracking()
+            .Where(a => a.UsuarioId == usuarioId)
+            .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<AporteRecorrente>> ListarAtivosPorUsuarioAsync(Guid usuarioId, CancellationToken cancellationToken = default) =>
-        await _context.AportesRecorrentes.Where(a => a.UsuarioId == usuarioId && a.Ativa).ToListAsync(cancellationToken);
+        await _context.AportesRecorrentes.AsNoTracking()
+            .Where(a => a.UsuarioId == usuarioId && a.Ativa)
+            .ToListAsync(cancellationToken);
 
     public async Task AdicionarAsync(AporteRecorrente aporteRecorrente, CancellationToken cancellationToken = default) =>
         await _context.AportesRecorrentes.AddAsync(aporteRecorrente, cancellationToken);
-
-    public Task SalvarAlteracoesAsync(CancellationToken cancellationToken = default) =>
-        _context.SaveChangesAsync(cancellationToken);
 }

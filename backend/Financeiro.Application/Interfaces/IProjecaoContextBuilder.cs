@@ -1,10 +1,11 @@
+using Financeiro.Application.Projecao;
 using Financeiro.Domain.ValueObjects;
 
 namespace Financeiro.Application.Interfaces;
 
 public interface IProjecaoContextBuilder
 {
-    Task<ContextoProjecao> ConstruirAsync(
+    Task<ResultadoMontagemProjecao> MontarAsync(
         Guid usuarioId,
         DateOnly dataReferencia,
         MesReferencia mesInicial,

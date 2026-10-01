@@ -10,5 +10,4 @@ public interface IDespesaRepository
     Task<Despesa?> ObterPorIdAsync(Guid id, Guid usuarioId, CancellationToken cancellationToken = default);
     Task AdicionarAsync(Despesa despesa, CancellationToken cancellationToken = default);
     Task RemoverAsync(Despesa despesa, CancellationToken cancellationToken = default);
-    Task SalvarAlteracoesAsync(CancellationToken cancellationToken = default);
 }

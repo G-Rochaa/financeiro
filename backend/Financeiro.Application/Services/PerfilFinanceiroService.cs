@@ -1,6 +1,7 @@
 using Financeiro.Application.DTOs.Perfil;
 using Financeiro.Application.Exceptions;
 using Financeiro.Application.Interfaces;
+using Financeiro.Domain;
 using Financeiro.Domain.Entities;
 using Financeiro.Domain.Enums;
 using Financeiro.Domain.Repositories;
@@ -11,16 +12,22 @@ public class PerfilFinanceiroService : IPerfilFinanceiroService
 {
     private readonly IPerfilFinanceiroRepository _perfilRepository;
     private readonly IMovimentacaoReservaRepository _movimentacaoRepository;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUser;
+    private readonly IRelogio _relogio;
 
     public PerfilFinanceiroService(
         IPerfilFinanceiroRepository perfilRepository,
         IMovimentacaoReservaRepository movimentacaoRepository,
-        ICurrentUserService currentUser)
+        IUnitOfWork unitOfWork,
+        ICurrentUserService currentUser,
+        IRelogio relogio)
     {
         _perfilRepository = perfilRepository;
         _movimentacaoRepository = movimentacaoRepository;
+        _unitOfWork = unitOfWork;
         _currentUser = currentUser;
+        _relogio = relogio;
     }
 
     public async Task<PerfilFinanceiroResponse> ObterAsync(CancellationToken cancellationToken = default)
@@ -32,9 +39,10 @@ public class PerfilFinanceiroService : IPerfilFinanceiroService
     public async Task<PerfilFinanceiroResponse> AtualizarAsync(AtualizarPerfilRequest request, CancellationToken cancellationToken = default)
     {
         var perfil = await ObterPerfilAsync(cancellationToken);
+        var utcAgora = _relogio.UtcAgora.UtcDateTime;
 
         if (request.SaldoDisponivel.HasValue)
-            perfil.AtualizarSaldo(request.SaldoDisponivel.Value);
+            perfil.AtualizarSaldo(request.SaldoDisponivel.Value, utcAgora);
 
         if (request.SaldoMinimoDesejado.HasValue)
             perfil.AtualizarSaldoMinimoDesejado(request.SaldoMinimoDesejado.Value);
@@ -42,7 +50,7 @@ public class PerfilFinanceiroService : IPerfilFinanceiroService
         if (request.ReservaMeta.HasValue)
             perfil.AtualizarMetaReserva(request.ReservaMeta);
 
-        await _perfilRepository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
         return Map(perfil);
     }
 
@@ -51,24 +59,25 @@ public class PerfilFinanceiroService : IPerfilFinanceiroService
         CancellationToken cancellationToken = default)
     {
         var perfil = await ObterPerfilAsync(cancellationToken);
-
         var tipo = request.Tipo;
+        var utcAgora = _relogio.UtcAgora.UtcDateTime;
 
         switch (tipo)
         {
             case TipoMovimentacaoReserva.Aporte:
-                perfil.Aportar(request.Valor);
+                perfil.Aportar(request.Valor, utcAgora);
                 break;
             case TipoMovimentacaoReserva.Retirada:
-                perfil.Retirar(request.Valor);
+                perfil.Retirar(request.Valor, utcAgora);
                 break;
             default:
                 throw new AplicacaoException("Tipo de movimentação inválido. Use Aporte ou Retirada.");
         }
 
+        // Perfil + movimentação no mesmo SaveChanges (transferência atômica).
         var movimentacao = MovimentacaoReserva.Criar(_currentUser.UsuarioId, tipo, request.Valor, request.Data, request.Descricao);
         await _movimentacaoRepository.AdicionarAsync(movimentacao, cancellationToken);
-        await _movimentacaoRepository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
 
         return new MovimentacaoReservaResponse(movimentacao.Id, tipo, movimentacao.Valor, movimentacao.Data, movimentacao.Descricao);
     }

@@ -1,5 +1,6 @@
 using System.Text;
 using Financeiro.Application.Interfaces;
+using Financeiro.Domain;
 using Financeiro.Domain.Repositories;
 using Financeiro.Infrastructure.Auth;
 using Financeiro.Infrastructure.Persistence;
@@ -21,10 +22,10 @@ public static class DependencyInjection
             options.UseSqlServer(configuration.GetConnectionString("DefaultConnection")));
 
         services.AddHttpContextAccessor();
+        services.AddSingleton<IRelogio, RelogioSistema>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         services.AddScoped<ITokenService, JwtTokenService>();
         services.AddScoped<IPasswordHasher, BcryptPasswordHasher>();
-        services.AddScoped<IProjecaoContextBuilder, ProjecaoContextBuilder>();
 
         services.AddScoped<IUsuarioRepository, UsuarioRepository>();
         services.AddScoped<IPerfilFinanceiroRepository, PerfilFinanceiroRepository>();
@@ -35,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped<IParcelamentoRepository, ParcelamentoRepository>();
         services.AddScoped<IMovimentacaoReservaRepository, MovimentacaoReservaRepository>();
         services.AddScoped<IAporteRecorrenteRepository, AporteRecorrenteRepository>();
+        services.AddScoped<IUnitOfWork, UnitOfWork>();
 
         var jwtKey = configuration["Jwt:Key"];
         if (string.IsNullOrWhiteSpace(jwtKey)

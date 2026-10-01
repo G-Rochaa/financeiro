@@ -9,11 +9,16 @@ namespace Financeiro.Application.Services;
 public class DespesaRecorrenteService : IDespesaRecorrenteService
 {
     private readonly IDespesaRecorrenteRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUser;
 
-    public DespesaRecorrenteService(IDespesaRecorrenteRepository repository, ICurrentUserService currentUser)
+    public DespesaRecorrenteService(
+        IDespesaRecorrenteRepository repository,
+        IUnitOfWork unitOfWork,
+        ICurrentUserService currentUser)
     {
         _repository = repository;
+        _unitOfWork = unitOfWork;
         _currentUser = currentUser;
     }
 
@@ -35,7 +40,7 @@ public class DespesaRecorrenteService : IDespesaRecorrenteService
             request.Categoria);
 
         await _repository.AdicionarAsync(despesa, cancellationToken);
-        await _repository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
         return Map(despesa);
     }
 
@@ -43,7 +48,7 @@ public class DespesaRecorrenteService : IDespesaRecorrenteService
     {
         var despesa = await ObterAsync(id, cancellationToken);
         despesa.Atualizar(request.Descricao, request.Valor, request.DiaReferencia, request.DataInicio, request.DataFim, request.Categoria);
-        await _repository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
         return Map(despesa);
     }
 
@@ -51,7 +56,7 @@ public class DespesaRecorrenteService : IDespesaRecorrenteService
     {
         var despesa = await ObterAsync(id, cancellationToken);
         despesa.Desativar();
-        await _repository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
     }
 
     private async Task<DespesaRecorrente> ObterAsync(Guid id, CancellationToken cancellationToken)

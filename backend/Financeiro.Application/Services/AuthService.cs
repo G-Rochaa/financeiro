@@ -1,6 +1,7 @@
 using Financeiro.Application.DTOs.Auth;
 using Financeiro.Application.Exceptions;
 using Financeiro.Application.Interfaces;
+using Financeiro.Domain;
 using Financeiro.Domain.Entities;
 using Financeiro.Domain.Repositories;
 
@@ -10,19 +11,25 @@ public class AuthService : IAuthService
 {
     private readonly IUsuarioRepository _usuarioRepository;
     private readonly IPerfilFinanceiroRepository _perfilRepository;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly IPasswordHasher _passwordHasher;
     private readonly ITokenService _tokenService;
+    private readonly IRelogio _relogio;
 
     public AuthService(
         IUsuarioRepository usuarioRepository,
         IPerfilFinanceiroRepository perfilRepository,
+        IUnitOfWork unitOfWork,
         IPasswordHasher passwordHasher,
-        ITokenService tokenService)
+        ITokenService tokenService,
+        IRelogio relogio)
     {
         _usuarioRepository = usuarioRepository;
         _perfilRepository = perfilRepository;
+        _unitOfWork = unitOfWork;
         _passwordHasher = passwordHasher;
         _tokenService = tokenService;
+        _relogio = relogio;
     }
 
     public async Task<AuthResponse> RegistrarAsync(RegistrarRequest request, CancellationToken cancellationToken = default)
@@ -35,9 +42,9 @@ public class AuthService : IAuthService
         var usuario = Usuario.Criar(request.Nome, email, _passwordHasher.Hash(request.Senha));
         await _usuarioRepository.AdicionarAsync(usuario, cancellationToken);
 
-        var perfil = PerfilFinanceiro.Criar(usuario.Id, saldoDisponivel: 0);
+        var perfil = PerfilFinanceiro.Criar(usuario.Id, saldoDisponivel: 0, utcAgora: _relogio.UtcAgora.UtcDateTime);
         await _perfilRepository.AdicionarAsync(perfil, cancellationToken);
-        await _usuarioRepository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
 
         var token = _tokenService.GerarToken(usuario.Id, usuario.Email, usuario.Nome);
         return new AuthResponse(token, usuario.Id, usuario.Nome, usuario.Email);

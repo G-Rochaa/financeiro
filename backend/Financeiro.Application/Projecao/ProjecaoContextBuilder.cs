@@ -1,9 +1,10 @@
+using Financeiro.Application.Exceptions;
 using Financeiro.Application.Interfaces;
 using Financeiro.Domain.Repositories;
 using Financeiro.Domain.Projecao;
 using Financeiro.Domain.ValueObjects;
 
-namespace Financeiro.Infrastructure.Services;
+namespace Financeiro.Application.Projecao;
 
 public class ProjecaoContextBuilder : IProjecaoContextBuilder
 {
@@ -33,7 +34,7 @@ public class ProjecaoContextBuilder : IProjecaoContextBuilder
         _aporteRecorrenteRepository = aporteRecorrenteRepository;
     }
 
-    public async Task<ContextoProjecao> ConstruirAsync(
+    public async Task<ResultadoMontagemProjecao> MontarAsync(
         Guid usuarioId,
         DateOnly dataReferencia,
         MesReferencia mesInicial,
@@ -42,7 +43,7 @@ public class ProjecaoContextBuilder : IProjecaoContextBuilder
         CancellationToken cancellationToken = default)
     {
         var perfil = await _perfilRepository.ObterPorUsuarioAsync(usuarioId, cancellationToken)
-            ?? throw new Application.Exceptions.NotFoundException("Perfil financeiro não encontrado.");
+            ?? throw new NotFoundException("Perfil financeiro não encontrado.");
 
         var receitas = await _receitaRepository.ListarAtivasFuturasAsync(usuarioId, dataReferencia, cancellationToken);
         var receitasRecorrentes = await _receitaRecorrenteRepository.ListarAtivasAsync(usuarioId, cancellationToken);
@@ -63,12 +64,21 @@ public class ProjecaoContextBuilder : IProjecaoContextBuilder
             aportesRecorrentes,
             fluxosExtras);
 
-        return new ContextoProjecao(
+        var contexto = new ContextoProjecao(
             perfil.SaldoDisponivel,
             perfil.Reserva.ValorAtual,
             perfil.SaldoMinimoDesejado,
             mesInicial,
             quantidadeMeses,
             fluxos);
+
+        return new ResultadoMontagemProjecao
+        {
+            Contexto = contexto,
+            Perfil = perfil,
+            ReceitasRecorrentes = receitasRecorrentes,
+            DespesasRecorrentes = despesasRecorrentes,
+            Parcelamentos = parcelamentos
+        };
     }
 }

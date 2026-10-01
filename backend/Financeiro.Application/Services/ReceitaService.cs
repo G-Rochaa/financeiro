@@ -9,11 +9,16 @@ namespace Financeiro.Application.Services;
 public class ReceitaService : IReceitaService
 {
     private readonly IReceitaRepository _receitaRepository;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUser;
 
-    public ReceitaService(IReceitaRepository receitaRepository, ICurrentUserService currentUser)
+    public ReceitaService(
+        IReceitaRepository receitaRepository,
+        IUnitOfWork unitOfWork,
+        ICurrentUserService currentUser)
     {
         _receitaRepository = receitaRepository;
+        _unitOfWork = unitOfWork;
         _currentUser = currentUser;
     }
 
@@ -27,7 +32,7 @@ public class ReceitaService : IReceitaService
     {
         var receita = Receita.Criar(_currentUser.UsuarioId, request.Descricao, request.Valor, request.DataPrevista, request.Categoria);
         await _receitaRepository.AdicionarAsync(receita, cancellationToken);
-        await _receitaRepository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
         return Map(receita);
     }
 
@@ -35,7 +40,7 @@ public class ReceitaService : IReceitaService
     {
         var receita = await ObterAsync(id, cancellationToken);
         receita.Atualizar(request.Descricao, request.Valor, request.DataPrevista, request.Categoria);
-        await _receitaRepository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
         return Map(receita);
     }
 
@@ -43,14 +48,14 @@ public class ReceitaService : IReceitaService
     {
         var receita = await ObterAsync(id, cancellationToken);
         receita.Concluir();
-        await _receitaRepository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
     }
 
     public async Task CancelarAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var receita = await ObterAsync(id, cancellationToken);
         receita.Cancelar();
-        await _receitaRepository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
     }
 
     private async Task<Receita> ObterAsync(Guid id, CancellationToken cancellationToken)

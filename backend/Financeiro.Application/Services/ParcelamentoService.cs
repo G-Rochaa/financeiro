@@ -10,12 +10,20 @@ namespace Financeiro.Application.Services;
 public class ParcelamentoService : IParcelamentoService
 {
     private readonly IParcelamentoRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUser;
+    private readonly IRelogio _relogio;
 
-    public ParcelamentoService(IParcelamentoRepository repository, ICurrentUserService currentUser)
+    public ParcelamentoService(
+        IParcelamentoRepository repository,
+        IUnitOfWork unitOfWork,
+        ICurrentUserService currentUser,
+        IRelogio relogio)
     {
         _repository = repository;
+        _unitOfWork = unitOfWork;
         _currentUser = currentUser;
+        _relogio = relogio;
     }
 
     public async Task<IReadOnlyList<ParcelamentoResponse>> ListarAsync(CancellationToken cancellationToken = default)
@@ -35,7 +43,7 @@ public class ParcelamentoService : IParcelamentoService
             request.DiaVencimentoParcela);
 
         await _repository.AdicionarAsync(parcelamento, cancellationToken);
-        await _repository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
         return Map(parcelamento);
     }
 
@@ -46,14 +54,14 @@ public class ParcelamentoService : IParcelamentoService
             ?? throw new NotFoundException("Parcela não encontrada.");
 
         parcela.Concluir();
-        await _repository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
     }
 
     public async Task CancelarParcelasFuturasAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var parcelamento = await ObterAsync(id, cancellationToken);
-        parcelamento.CancelarParcelasFuturas(DataReferenciaProjecao.Hoje());
-        await _repository.SalvarAlteracoesAsync(cancellationToken);
+        parcelamento.CancelarParcelasFuturas(_relogio.Hoje());
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
     }
 
     private async Task<Parcelamento> ObterAsync(Guid id, CancellationToken cancellationToken)

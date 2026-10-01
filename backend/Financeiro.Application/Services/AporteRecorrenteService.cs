@@ -9,11 +9,16 @@ namespace Financeiro.Application.Services;
 public class AporteRecorrenteService : IAporteRecorrenteService
 {
     private readonly IAporteRecorrenteRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUser;
 
-    public AporteRecorrenteService(IAporteRecorrenteRepository repository, ICurrentUserService currentUser)
+    public AporteRecorrenteService(
+        IAporteRecorrenteRepository repository,
+        IUnitOfWork unitOfWork,
+        ICurrentUserService currentUser)
     {
         _repository = repository;
+        _unitOfWork = unitOfWork;
         _currentUser = currentUser;
     }
 
@@ -41,7 +46,7 @@ public class AporteRecorrenteService : IAporteRecorrenteService
             request.DataFim);
 
         await _repository.AdicionarAsync(aporte, cancellationToken);
-        await _repository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
 
         return Map(aporte);
     }
@@ -52,7 +57,7 @@ public class AporteRecorrenteService : IAporteRecorrenteService
             ?? throw new NotFoundException("Aporte recorrente não encontrado.");
 
         aporte.Atualizar(request.Descricao, request.Valor, request.DiaReferencia, request.DataInicio, request.DataFim);
-        await _repository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
         return Map(aporte);
     }
 
@@ -62,7 +67,7 @@ public class AporteRecorrenteService : IAporteRecorrenteService
             ?? throw new NotFoundException("Aporte recorrente não encontrado.");
 
         aporte.Ativar();
-        await _repository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
     }
 
     public async Task DesativarAsync(Guid id, CancellationToken cancellationToken = default)
@@ -71,7 +76,7 @@ public class AporteRecorrenteService : IAporteRecorrenteService
             ?? throw new NotFoundException("Aporte recorrente não encontrado.");
 
         aporte.Desativar();
-        await _repository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
     }
 
     private static AporteRecorrenteResponse Map(AporteRecorrente aporte) =>

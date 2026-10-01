@@ -2,6 +2,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using Financeiro.Application.Interfaces;
+using Financeiro.Domain;
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
 
@@ -10,8 +11,13 @@ namespace Financeiro.Infrastructure.Auth;
 public class JwtTokenService : ITokenService
 {
     private readonly IConfiguration _configuration;
+    private readonly IRelogio _relogio;
 
-    public JwtTokenService(IConfiguration configuration) => _configuration = configuration;
+    public JwtTokenService(IConfiguration configuration, IRelogio relogio)
+    {
+        _configuration = configuration;
+        _relogio = relogio;
+    }
 
     public string GerarToken(Guid usuarioId, string email, string nome)
     {
@@ -32,20 +38,9 @@ public class JwtTokenService : ITokenService
             issuer: _configuration["Jwt:Issuer"],
             audience: _configuration["Jwt:Audience"],
             claims: claims,
-            expires: DateTime.UtcNow.AddHours(expirationHours),
+            expires: _relogio.UtcAgora.UtcDateTime.AddHours(expirationHours),
             signingCredentials: credentials);
 
         return new JwtSecurityTokenHandler().WriteToken(token);
     }
-}
-
-public class BcryptPasswordHasher : IPasswordHasher
-{
-    public string Hash(string password) => BCrypt.Net.BCrypt.HashPassword(password);
-
-    private static readonly string HashFicticio = BCrypt.Net.BCrypt.HashPassword("hash-ficticio-para-tempo-constante");
-
-    public bool Verificar(string password, string hash) => BCrypt.Net.BCrypt.Verify(password, hash);
-
-    public void SimularVerificacao(string password) => BCrypt.Net.BCrypt.Verify(password, HashFicticio);
 }

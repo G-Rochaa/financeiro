@@ -9,11 +9,16 @@ namespace Financeiro.Application.Services;
 public class ReceitaRecorrenteService : IReceitaRecorrenteService
 {
     private readonly IReceitaRecorrenteRepository _repository;
+    private readonly IUnitOfWork _unitOfWork;
     private readonly ICurrentUserService _currentUser;
 
-    public ReceitaRecorrenteService(IReceitaRecorrenteRepository repository, ICurrentUserService currentUser)
+    public ReceitaRecorrenteService(
+        IReceitaRecorrenteRepository repository,
+        IUnitOfWork unitOfWork,
+        ICurrentUserService currentUser)
     {
         _repository = repository;
+        _unitOfWork = unitOfWork;
         _currentUser = currentUser;
     }
 
@@ -35,7 +40,7 @@ public class ReceitaRecorrenteService : IReceitaRecorrenteService
             request.Categoria);
 
         await _repository.AdicionarAsync(receita, cancellationToken);
-        await _repository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
         return Map(receita);
     }
 
@@ -43,7 +48,7 @@ public class ReceitaRecorrenteService : IReceitaRecorrenteService
     {
         var receita = await ObterAsync(id, cancellationToken);
         receita.Atualizar(request.Descricao, request.Valor, request.DiaReferencia, request.DataInicio, request.DataFim, request.Categoria);
-        await _repository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
         return Map(receita);
     }
 
@@ -51,7 +56,7 @@ public class ReceitaRecorrenteService : IReceitaRecorrenteService
     {
         var receita = await ObterAsync(id, cancellationToken);
         receita.Desativar();
-        await _repository.SalvarAlteracoesAsync(cancellationToken);
+        await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
     }
 
     private async Task<ReceitaRecorrente> ObterAsync(Guid id, CancellationToken cancellationToken)
