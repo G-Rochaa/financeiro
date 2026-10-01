@@ -60,8 +60,3 @@ Decisão adotada: manter o contrato `{ message }` (o Angular lê `error.error.me
 - [x] Variáveis EN em auth: `chave`, `credenciais`, `declaracoes`, `valorIdentificador`, `horasExpiracao`
 - [x] DTOs: `Request`/`Response`→`Requisicao`/`Resposta` (contrato JSON inalterado)
 - [x] `Ativa` padronizada (mantida; ver decisão acima)
-
-## Depois
-- [ ] Mesma análise no frontend Angular (além do que já entrou na Fase 4)
-- [ ] Testes (quando você quiser)
-- [ ] Pendências da Fase 2 que mexem no contrato do front (`Location`, enums tipados nas respostas)
