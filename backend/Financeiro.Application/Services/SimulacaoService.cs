@@ -40,7 +40,8 @@ public class SimulacaoService : ISimulacaoService
             request.DiaVencimentoParcela,
             mesInicial,
             MesesPadrao,
-            hoje);
+            hoje,
+            request.DataPrimeiraParcela);
 
         var montagem = await _contextBuilder.MontarAsync(
             _currentUser.UsuarioId,

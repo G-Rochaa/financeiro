@@ -742,13 +742,12 @@ Valores aceitos pela API:
 -   senha: de 8 a 72 caracteres;
 -   textos: descrição até 200 caracteres, categoria até 100.
 
-## 17.4 Pendências de regra
+## 17.4 Decisões de regra (complemento)
 
--   **Parcelamento (seção 4.3):** o documento pede "data da primeira
-    parcela" e "valor da parcela"; a implementação atual usa `DataCompra` +
-    `DiaVencimentoParcela`, com valor da parcela calculado (resto na última).
-    **Proposta (Fase 4):** aceitar `DataPrimeiraParcela` opcional na
-    requisição de criação (e na simulação), mantendo o formato atual quando
-    omitida. Se informada, as parcelas começam nessa data (respeitando o dia
-    de vencimento). Aguardar confirmação antes de alterar o front Angular.
+-   **Parcelamento (seção 4.3):** a API aceita `DataPrimeiraParcela` opcional
+    na criação e na simulação. Se omitida, a primeira parcela continua
+    derivada de `DataCompra` + `DiaVencimentoParcela`. Se informada, as
+    parcelas começam no mês/ano dessa data, no `DiaVencimentoParcela`
+    (não pode ser anterior à compra). O valor de cada parcela continua
+    calculado (resto na última). O front Angular ainda pode omitir o campo.
 

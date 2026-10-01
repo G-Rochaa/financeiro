@@ -38,7 +38,7 @@ Decisão adotada: manter o contrato `{ message }` (o Angular lê `error.error.me
 - [ ] Pendente: `Location` nos 201 (só Aportes tem GET por id); enums tipados nas *respostas* (`Status`, `Origem`...) — mexe no contrato do front
 
 ## Fase 3 — Bugs de regra
-- [x] Parcelamento vs §4.3 (data da primeira parcela / valor da parcela) — **proposta aberta**: ver pendência abaixo
+- [x] Parcelamento vs §4.3 (`DataPrimeiraParcela` opcional no backend)
 - [x] Dashboard: critérios de data coerentes e respeitar DataInicio/DataFim
 - [x] Permitir limpar meta da reserva (`null`)
 - [x] Validar transições de status (concluir despesa cancelada)
@@ -52,9 +52,10 @@ Decisão adotada: manter o contrato `{ message }` (o Angular lê `error.error.me
 - [x] `IRelogio` (+ `RelogioSistema`); `DataReferenciaProjecao.Hoje(DateTimeOffset)` puro; timestamps de perfil via relógio
 - [x] Um tipo por arquivo (configs EF, repositórios, exceptions, interfaces de auth); middleware já estava fora do `Program.cs`
 - [x] `AporteRecorrenteConfiguration` (precisão `Valor`, MaxLength, `Frequencia` como string) + migration `ConfigurarAporteRecorrente`
-- [ ] **Pendência §4.3:** propor `DataPrimeiraParcela` opcional na requisição (manter formato atual) — **aguardar OK antes de mexer no front**
+- [x] `DataPrimeiraParcela` opcional na criação/simulação (backend; front pode omitir — sem breaking)
 - [ ] Aplicar migration `ConfigurarAporteRecorrente` (Development aplica ao subir)
 - [ ] `EntityBase.CriadoEm` / `Usuario.CriadoEm` ainda usam `DateTime.UtcNow` (metadado de persistência; alinhar na Fase 5 se quiser)
+- [ ] Front: campo opcional de data da primeira parcela no formulário de parcelamento/simulação
 
 ## Fase 5 — Nomes em português (por último)
 - [ ] `PasswordHash`->`SenhaHash`, `Map`->`Mapear`, `CurrentUser`->`UsuarioAtual`, `EntityBase`->`EntidadeBase`, etc.
@@ -63,4 +64,3 @@ Decisão adotada: manter o contrato `{ message }` (o Angular lê `error.error.me
 
 ## Depois
 - [ ] Mesma análise no frontend Angular
-- [ ] Testes (quando você quiser)

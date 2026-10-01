@@ -21,7 +21,8 @@ public class Parcelamento : EntityBase
         decimal valorTotal,
         int numeroParcelas,
         DateOnly dataCompra,
-        int diaVencimentoParcela)
+        int diaVencimentoParcela,
+        DateOnly? dataPrimeiraParcela = null)
     {
         if (string.IsNullOrWhiteSpace(descricao))
             throw new DominioException("Descrição é obrigatória.");
@@ -35,6 +36,9 @@ public class Parcelamento : EntityBase
         if (diaVencimentoParcela is < 1 or > 28)
             throw new DominioException("Dia de vencimento deve estar entre 1 e 28.");
 
+        if (dataPrimeiraParcela.HasValue && dataPrimeiraParcela.Value < dataCompra)
+            throw new DominioException("Data da primeira parcela não pode ser anterior à data da compra.");
+
         var parcelamento = new Parcelamento
         {
             UsuarioId = usuarioId,
@@ -45,7 +49,7 @@ public class Parcelamento : EntityBase
             DiaVencimentoParcela = diaVencimentoParcela
         };
 
-        parcelamento.GerarParcelas();
+        parcelamento.GerarParcelas(dataPrimeiraParcela);
         return parcelamento;
     }
 
@@ -57,24 +61,35 @@ public class Parcelamento : EntityBase
         }
     }
 
-    private void GerarParcelas()
+    private void GerarParcelas(DateOnly? dataPrimeiraParcela)
     {
         var valorBase = Math.Floor(ValorTotal / NumeroParcelas * 100) / 100;
         var resto = ValorTotal - valorBase * NumeroParcelas;
+        var primeira = ResolverPrimeiraDataVencimento(dataPrimeiraParcela);
 
         for (var i = 0; i < NumeroParcelas; i++)
         {
             var valor = valorBase + (i == NumeroParcelas - 1 ? resto : 0);
-            var mesOffset = DataCompra.Day <= DiaVencimentoParcela ? i : i + 1;
-            var dataBase = dataCompraPrimeiroVencimento().AddMonths(mesOffset);
-
-            _parcelas.Add(Parcela.Criar(Id, i + 1, valor, dataBase));
+            _parcelas.Add(Parcela.Criar(Id, i + 1, valor, primeira.AddMonths(i)));
         }
     }
 
-    private DateOnly dataCompraPrimeiroVencimento()
+    /// <summary>
+    /// Com <paramref name="dataPrimeiraParcela"/>: usa o mês/ano informados e o dia de vencimento.
+    /// Sem ela: comportamento legado a partir de <see cref="DataCompra"/>.
+    /// </summary>
+    private DateOnly ResolverPrimeiraDataVencimento(DateOnly? dataPrimeiraParcela)
     {
-        var dia = Math.Min(DiaVencimentoParcela, DateTime.DaysInMonth(DataCompra.Year, DataCompra.Month));
-        return new DateOnly(DataCompra.Year, DataCompra.Month, dia);
+        if (dataPrimeiraParcela.HasValue)
+        {
+            var baseData = dataPrimeiraParcela.Value;
+            var dia = Math.Min(DiaVencimentoParcela, DateTime.DaysInMonth(baseData.Year, baseData.Month));
+            return new DateOnly(baseData.Year, baseData.Month, dia);
+        }
+
+        var mesOffset = DataCompra.Day <= DiaVencimentoParcela ? 0 : 1;
+        var referencia = DataCompra.AddMonths(mesOffset);
+        var diaLegado = Math.Min(DiaVencimentoParcela, DateTime.DaysInMonth(referencia.Year, referencia.Month));
+        return new DateOnly(referencia.Year, referencia.Month, diaLegado);
     }
 }

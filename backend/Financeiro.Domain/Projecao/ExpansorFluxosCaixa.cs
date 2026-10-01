@@ -143,7 +143,8 @@ public static class ExpansorFluxosCaixa
         int diaVencimentoParcela,
         MesReferencia mesInicial,
         int quantidadeMeses,
-        DateOnly? dataReferencia = null)
+        DateOnly? dataReferencia = null,
+        DateOnly? dataPrimeiraParcela = null)
     {
         var parcelamento = Parcelamento.Criar(
             Guid.Empty,
@@ -151,7 +152,8 @@ public static class ExpansorFluxosCaixa
             valorTotal,
             numeroParcelas,
             dataCompra,
-            diaVencimentoParcela);
+            diaVencimentoParcela,
+            dataPrimeiraParcela);
 
         var fim = mesInicial;
         for (var i = 1; i < quantidadeMeses; i++)

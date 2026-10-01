@@ -14,7 +14,9 @@ public record CriarParcelamentoRequest(
     int NumeroParcelas,
     DateOnly DataCompra,
     [Range(LimitesEntrada.DiaReferenciaMinimo, LimitesEntrada.DiaReferenciaMaximo, ErrorMessage = "Dia deve estar entre {1} e {2}.")]
-    int DiaVencimentoParcela);
+    int DiaVencimentoParcela,
+    /// <summary>Opcional (§4.3). Se omitida, a primeira parcela é derivada de DataCompra + DiaVencimentoParcela.</summary>
+    DateOnly? DataPrimeiraParcela = null);
 
 public record ParcelaResponse(int Numero, decimal Valor, DateOnly DataVencimento, StatusItem Status);
 public record ParcelamentoResponse(

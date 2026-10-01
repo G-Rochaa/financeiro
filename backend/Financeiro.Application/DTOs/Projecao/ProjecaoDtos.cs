@@ -74,7 +74,9 @@ public record SimularCompraRequest(
     int NumeroParcelas,
     DateOnly DataCompra,
     [Range(LimitesEntrada.DiaReferenciaMinimo, LimitesEntrada.DiaReferenciaMaximo, ErrorMessage = "Dia deve estar entre {1} e {2}.")]
-    int DiaVencimentoParcela);
+    int DiaVencimentoParcela,
+    /// <summary>Opcional (§4.3). Se omitida, a primeira parcela é derivada de DataCompra + DiaVencimentoParcela.</summary>
+    DateOnly? DataPrimeiraParcela = null);
 
 public record ComparacaoProjecaoResponse(
     ProjecaoResponse ProjecaoAtual,

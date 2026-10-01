@@ -40,7 +40,8 @@ public class ParcelamentoService : IParcelamentoService
             request.ValorTotal,
             request.NumeroParcelas,
             request.DataCompra,
-            request.DiaVencimentoParcela);
+            request.DiaVencimentoParcela,
+            request.DataPrimeiraParcela);
 
         await _repository.AdicionarAsync(parcelamento, cancellationToken);
         await _unitOfWork.SalvarAlteracoesAsync(cancellationToken);
